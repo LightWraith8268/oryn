@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | The fifteen rows marked Missing were checked the same way, and five of them do not describe the code: remove background and design ideas were present when the checklist was scored, handout masters and printing landed after it, and icons exist while 3-D models do not. The published figure is a floor, not a ceiling. No row was re-scored — two of the five need a judgement only the owner can make. |
 | 2026-12-10 | Twelve P0 rows the inherited checklist marks Done were put to the running application through its control channel: all twelve are backed by a registered command, so each is reachable without a person at the keyboard. It does not show any of them behaves as PowerPoint does — that is what re-scoring means — but it is the first independent check of a figure that arrived with the code. |
 | 2026-12-10 | Every public repository in the organisation this was forked from had its licence read from its own files, not from GitHub's field. Eighteen applications and five support repositories are MIT OR Apache-2.0; `tokencraft` is AGPL-3.0, `acadrust` is MPL-2.0, `autocraft` reserves two brand marks, and five repositories carry no licence at all. `stencilcraft`, the next import, is forkable. |
 | 2026-12-10 | Each application now has a directory of its own: `crates/` and `apps/` moved to `deck/`, so the next import can keep its own upstream-relative paths. 563 renames, and `deck/` is a prefix rather than a rename, so comparison with upstream still works. |

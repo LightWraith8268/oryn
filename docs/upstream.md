@@ -29,6 +29,18 @@ is kept so a later import can see what has changed since.
 |---|---|
 | `storytold/craft-i18n` → `i18n/locales` | `bfed1eb8df6f6fa9afe6e1c6b4683e110fd9560d` |
 
+## The upstream remote is fetched shallow by default
+
+`git clone --depth 1` leaves `upstream-deckcraft` with a single commit, so
+every command below returns the import date and looks like an answer rather
+than a failure. Before mining history, deepen it once:
+
+    git fetch --unshallow upstream-deckcraft
+
+For deckcraft that is 16 MB and 3,126 commits, and takes `.git` from 6 MB to
+22 MB. Dating a feature against upstream is how a parity row gets checked
+rather than inherited; see `docs/known-issues.md`.
+
 ## Why `crates/<name>` paths never move
 
 The rebrand renames crate *names* and all product-facing identity, but never

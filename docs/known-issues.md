@@ -418,3 +418,47 @@ That is a real choice, not an oversight: a per-commit result is what you want
 when bisecting a failure later. Changing it is one line (group by
 `github.ref` on pushes too, and cancel in progress), and it is the owner's to
 make now that the cost has a number: this session alone queued five runs.
+
+## The inherited checklist understates the code, in at least five rows
+
+The worry about the published figure was that it might be too high. Checking it
+turned up the opposite, which is worth as much care.
+
+Fifteen rows are marked Missing. Putting each to the running application's 388
+commands, then reading the code behind every hit and dating it against the
+upstream history, five of the fifteen do not describe the code we have:
+
+| Row, as marked `M` | What is actually there | Why the row says otherwise |
+|---|---|---|
+| Remove background | `picture.removeBackground`, 249 lines, a classical matte | Present a day before the scoring; the row is simply wrong |
+| Designer layout suggestions (offline) | `design.applyIdea`, 560 lines, 14 commits | Same — present at scoring |
+| Icons, 3-D models, stock content | `insert.icon`, `insert.icons` | Icons were present at scoring. 3-D models and stock content are genuinely absent, so the row is partial, not missing |
+| Handout and Notes masters | `view.handoutMaster`, `handout.placeholders`, 510 lines | Landed 2026-10-26, twelve days *after* the scoring. Stale, not wrong |
+| Print (slides, handouts, notes, outline) | A 392-line print pane: Full Page Slides, Notes Pages, handouts at 1, 2, 3, 4, 6 and 9 per page, slide scope and ranges, printed through a PDF handed to the system viewer | Landed after the scoring. Three of the four the row names are there; only outline is not |
+
+So the 84% is a floor rather than a ceiling, and `docs/gaps.md` still carries a
+section saying there is no printing.
+
+**Nothing here was re-scored.** `cargo xtask parity` computes the summary from
+the rows, and the house rule is that a parity number is never hand-edited up —
+a row is re-scored by the person who works through the feature and finds it
+good, not by an agent that found a command with a promising name. Two of these
+need a judgement a reader has to make: whether handout masters are complete
+enough to call done, and whether printing through the system PDF viewer is
+parity with a print dialogue. That judgement is the owner's.
+
+### How it was checked, so it can be repeated
+
+    oryn-deck --sample --control <port> --control-token <64 hex>
+    oryn-deck-cli app --port <port> --control-token <tok> --method engine.commands
+
+Then, for each candidate: find the id in `deck/crates/engine/src/cmd/` or
+`deck/crates/ui-egui/src/`, read it, and date it with
+`git log --reverse upstream-deckcraft/main -- <path without the deck/ prefix>`.
+
+That last command needs upstream's history, and the remote was fetched shallow
+on import — one commit, so every `git log` against it returned the import date
+and looked like an answer. `git fetch --unshallow upstream-deckcraft` fixes it:
+16 MB, 3,126 commits, and `.git` grows from 6 to 22 MB. Worth knowing, because
+`docs/upstream.md` rests its case for never renaming a directory on exactly
+this history being minable, and until now it was not.
