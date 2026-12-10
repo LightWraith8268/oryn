@@ -949,3 +949,21 @@ slide. Rewritten to 75 characters, it reads in full:
 Both were found by looking at a screenshot of the running program. Neither
 would have failed a test, because a test that asserts the text is somewhere
 cannot see that it is cut in half.
+
+### The macro warning was truncated too
+
+Having found the status line truncates, the obvious next question was what else
+goes to it. The macro warning did: a real `.pptm`, built by exporting the
+sample deck and rewriting its content types, opened with
+
+    This presentation contains macros. Oryn Deck doesn't run them, and they
+    are left out of anything it saves.
+
+and the window showed "…and they are left out of an…". It is now
+"This deck has macros: they aren't run, and saving leaves them out.", 66
+characters, which reads in full.
+
+**The working limit is about 84 characters** on this window at this size. The
+status line is the only place a one-off message appears, so anything written
+for it should be shorter than that, and should be looked at in a window before
+it is called done.

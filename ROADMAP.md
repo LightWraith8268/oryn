@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | Opened a real .pptm and found the macro warning truncated in the same way. Cut it from 106 characters to 66. The status line holds about 84. |
 | 2026-12-10 | Ran the application and looked at the SVG notice: a notice card did not appear in a real window, and the status line truncated the message at 124 characters. Moved it to the status line and cut it to 75, verified in a screenshot of the running program. |
 | 2026-12-10 | There is no release workflow — one CI file, and packaging scripts referring to a release workflow that does not exist. A package built without CRAFT_FONTS_DIR now says it embeds no fonts rather than returning quietly. |
 | 2026-12-10 | Messages the engine builds now go through the catalog, looked up where they are shown rather than where they are built. Both notices added tonight would otherwise have been English in every language. |

@@ -172,7 +172,7 @@ fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Damage)> {
         oryn_deck_format::repair(&mut p);
         probe_clips(&mut p);
         let notes = if oryn_deck_pptx::has_macros(bytes) {
-            vec!["This presentation contains macros. Oryn Deck doesn't run them, and they are left out of anything it saves.".to_string()]
+            vec!["This deck has macros: they aren't run, and saving leaves them out.".to_string()]
         } else {
             Vec::new()
         };
