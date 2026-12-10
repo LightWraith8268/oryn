@@ -298,7 +298,7 @@ fn refit_list(old: Option<&Vec<Shape>>, list: &mut [Shape], depth: usize) {
         let ShapeKind::Group { children, child } = &mut sh.kind else { continue };
         refit_list(old_children, children, depth + 1);
         if smart {
-            // A SmartArt graphic's box is its own; its shapes are regenerated inside it.
+            // A diagram's box is its own; its shapes are regenerated inside it.
             continue;
         }
         let (Some(old_children), Some((old_x, old_child))) = (old_children, own_before) else { continue };

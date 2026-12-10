@@ -21,18 +21,18 @@ mod effect_presets;
 pub mod format_shape;
 mod preset_grid;
 // PLAN: plan error: panels-w13 must supply panels/revisions.rs and revisions(app, ui).
+mod diagram;
 mod revisions;
-mod smartart;
 mod thesaurus;
 
 use animation::animation;
 use background::background;
 use comments::comments;
 use designer::designer;
+use diagram::diagram;
 use format_shape::format_shape;
 pub(crate) use format_shape::text_transparency_slider;
 use revisions::revisions;
-use smartart::smartart;
 use thesaurus::thesaurus;
 
 craft::ui::words! {
@@ -44,7 +44,7 @@ craft::ui::words! {
         selection: plain = "Selection";
         comments: plain = "Comments";
         designer: plain = "Design Ideas";
-        smartart: plain = "Text Pane";
+        diagram: plain = "Text Pane";
         thesaurus: plain = "Thesaurus";
         revisions: plain = "Revisions";
         pane: plain = "Pane";
@@ -87,7 +87,7 @@ impl Content<'_, '_> {
                 "selection" => &words.selection,
                 "comments" => &words.comments,
                 "designer" => &words.designer,
-                "smartart" => &words.smartart,
+                "diagram" => &words.diagram,
                 "thesaurus" => &words.thesaurus,
                 "revisions" => &words.revisions,
                 _ => &words.pane,
@@ -160,7 +160,7 @@ impl PaneContent<Pane> for Content<'_, '_> {
                 "selection" => selpane::show(&mut app, ui),
                 "comments" => comments(&mut app, ui),
                 "designer" => designer(&mut app, ui),
-                "smartart" => smartart(&mut app, ui),
+                "diagram" => diagram(&mut app, ui),
                 "thesaurus" => thesaurus(&mut app, ui),
                 "revisions" => revisions(&mut app, ui),
                 _ => {}
@@ -211,11 +211,11 @@ pub mod thumbs;
 #[cfg(test)]
 mod background_tests;
 #[cfg(test)]
+mod diagram_tests;
+#[cfg(test)]
 mod effect_presets_tests;
 #[cfg(test)]
 mod pattern_fill_tests;
-#[cfg(test)]
-mod smartart_tests;
 #[cfg(test)]
 mod thesaurus_tests;
 // PLAN: plan error: panels-w8 must supply panels/format_shape_tests.rs with the moved tests.

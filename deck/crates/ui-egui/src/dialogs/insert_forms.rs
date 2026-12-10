@@ -204,7 +204,7 @@ pub(crate) mod equation {
 }
 
 /// The diagram insertion form.
-pub(crate) mod smartart {
+pub(crate) mod diagram {
     use super::*;
 
     /// Opens diagram kinds as segments alongside the item editor.
@@ -232,7 +232,7 @@ pub(crate) mod smartart {
         .opens_with("process");
         form(
             ctx,
-            "smartart",
+            "diagram",
             "Choose a Diagram Graphic",
             DialogFields::new(),
             vec![
@@ -248,8 +248,8 @@ pub(crate) mod smartart {
     pub(crate) fn finish(app: &mut SlideApp, result: &ParamResult, _: &mut DialogHost) -> Result<(), String> {
         let fields = &result.fields;
         let items: Vec<_> = fields.text("text").unwrap_or_default().lines().filter(|line| !line.trim().is_empty()).collect();
-        app.run("insert.smartArt", json!({"kind": fields.text("kind"), "items": items}))?;
-        app.ui.pane = Some("smartart".into());
+        app.run("insert.diagram", json!({"kind": fields.text("kind"), "items": items}))?;
+        app.ui.pane = Some("diagram".into());
         Ok(())
     }
 }

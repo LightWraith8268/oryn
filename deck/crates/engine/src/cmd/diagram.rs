@@ -1,6 +1,6 @@
-//! SmartArt: a diagram's outline (the Text Pane) and the shapes generated from it.
+//! Diagram: a diagram's outline (the Text Pane) and the shapes generated from it.
 //!
-//! A SmartArt graphic is a group whose `diagram` holds its layout and its nodes (text + outline
+//! A diagram is a group whose `diagram` holds its layout and its nodes (text + outline
 //! level). Every edit changes the nodes and regenerates the group's children inside the group's
 //! child rectangle, so the diagram keeps its size and place. Text typed straight into a diagram
 //! shape is read back into the nodes before each regeneration.
@@ -87,7 +87,7 @@ pub const LAYOUTS: [(&str, &str); 45] = [
     ("stackedVenn", "Stacked Venn"),
     ("nestedTarget", "Nested Target"),
 ];
-/// SmartArt Styles.
+/// Diagram Styles.
 pub const STYLES: [(&str, &str); 9] = [
     ("flat", "Simple Fill"),
     ("subtle", "Subtle Effect"),
@@ -120,7 +120,7 @@ pub const COLORS: [(&str, &str); 17] = [
     ("accent6Grad", "Gradient Range - Accent 6"),
 ];
 
-/// The gallery category a layout is shown under in Convert to SmartArt and Change Layout.
+/// The gallery category a layout is shown under in Convert to Diagram and Change Layout.
 pub fn category(kind: &str) -> &'static str {
     match kind {
         "pictureList" | "pictureCaption" | "pictureProcess" | "pictureHList" => "picture",
@@ -192,7 +192,7 @@ fn has_diagram_node(s: &Session) -> std::result::Result<(), String> {
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(
-            query "smartArt.nodes",
+            query "diagram.nodes",
             "Text Pane",
             ["Diagram Design", "Create Graphic"],
             None,
@@ -201,7 +201,7 @@ pub fn specs() -> Vec<CommandSpec> {
             nodes
         ),
         cmd!(
-            "smartArt.setNodes",
+            "diagram.setNodes",
             "Edit Diagram Text",
             ["Diagram Design", "Create Graphic"],
             None,
@@ -210,7 +210,7 @@ pub fn specs() -> Vec<CommandSpec> {
             set_nodes
         ),
         cmd!(
-            "smartArt.addNode",
+            "diagram.addNode",
             "Add Shape",
             ["Diagram Design", "Create Graphic"],
             None,
@@ -219,7 +219,7 @@ pub fn specs() -> Vec<CommandSpec> {
             add_node
         ),
         cmd!(
-            "smartArt.removeNode",
+            "diagram.removeNode",
             "Remove Shape",
             ["Diagram Design", "Create Graphic"],
             None,
@@ -227,10 +227,10 @@ pub fn specs() -> Vec<CommandSpec> {
             has_diagram,
             remove_node
         ),
-        cmd!("smartArt.promote", "Promote", ["Diagram Design", "Create Graphic"], None, "{id?, index}", has_diagram_node, promote),
-        cmd!("smartArt.demote", "Demote", ["Diagram Design", "Create Graphic"], None, "{id?, index}", has_diagram_node, demote),
+        cmd!("diagram.promote", "Promote", ["Diagram Design", "Create Graphic"], None, "{id?, index}", has_diagram_node, promote),
+        cmd!("diagram.demote", "Demote", ["Diagram Design", "Create Graphic"], None, "{id?, index}", has_diagram_node, demote),
         cmd!(
-            "smartArt.layout",
+            "diagram.layout",
             "Change Layout",
             ["Diagram Design", "Layouts"],
             None,
@@ -239,7 +239,7 @@ pub fn specs() -> Vec<CommandSpec> {
             change_layout
         ),
         cmd!(
-            "smartArt.fromText",
+            "diagram.fromText",
             "Convert to Diagram",
             ["Home", "Paragraph"],
             None,
@@ -248,7 +248,7 @@ pub fn specs() -> Vec<CommandSpec> {
             from_text
         ),
         cmd!(
-            "smartArt.toText",
+            "diagram.toText",
             "Convert to Text",
             ["Diagram Design", "Reset"],
             None,
@@ -257,7 +257,7 @@ pub fn specs() -> Vec<CommandSpec> {
             to_text
         ),
         cmd!(
-            "smartArt.toShapes",
+            "diagram.toShapes",
             "Convert to Shapes",
             ["Diagram Design", "Reset"],
             None,
@@ -266,7 +266,7 @@ pub fn specs() -> Vec<CommandSpec> {
             to_shapes
         ),
         cmd!(
-            "smartArt.picture",
+            "diagram.picture",
             "Insert Picture in Diagram",
             ["Diagram Design", "Create Graphic"],
             None,
@@ -275,7 +275,7 @@ pub fn specs() -> Vec<CommandSpec> {
             set_picture
         ),
         cmd!(
-            "smartArt.style",
+            "diagram.style",
             "Diagram Styles",
             ["Diagram Design", "Diagram Styles"],
             None,
@@ -284,7 +284,7 @@ pub fn specs() -> Vec<CommandSpec> {
             change_style
         ),
         cmd!(
-            "smartArt.colors",
+            "diagram.colors",
             "Change Colors",
             ["Diagram Design", "Diagram Styles"],
             None,
@@ -313,28 +313,28 @@ mod tests {
     #[test]
     fn command_eligibility_follows_the_selected_diagram_and_its_nodes() -> Result<()> {
         let edits = [
-            "smartArt.nodes",
-            "smartArt.setNodes",
-            "smartArt.addNode",
-            "smartArt.removeNode",
-            "smartArt.layout",
-            "smartArt.toText",
-            "smartArt.toShapes",
-            "smartArt.picture",
-            "smartArt.style",
-            "smartArt.colors",
+            "diagram.nodes",
+            "diagram.setNodes",
+            "diagram.addNode",
+            "diagram.removeNode",
+            "diagram.layout",
+            "diagram.toText",
+            "diagram.toShapes",
+            "diagram.picture",
+            "diagram.style",
+            "diagram.colors",
         ];
-        let node_edits = ["smartArt.promote", "smartArt.demote"];
+        let node_edits = ["diagram.promote", "diagram.demote"];
         let enabled = |s: &Session, id: &str| crate::find_command(id).is_some_and(|spec| spec.info(s).enabled);
         let mut s = Session::with_new();
         s.execute("slide.new", &json!({"layout": "blank"}))?;
         assert!(edits.iter().chain(&node_edits).all(|id| !enabled(&s, id)));
-        assert!(enabled(&s, "insert.smartArt"));
+        assert!(enabled(&s, "insert.diagram"));
 
         s.execute("insert.textBox", &json!({"text": "Plan\nBuild"}))?;
         assert!(edits.iter().chain(&node_edits).all(|id| !enabled(&s, id)));
-        assert!(enabled(&s, "smartArt.fromText"));
-        let graphic = s.execute("smartArt.fromText", &json!({"kind": "process"}))?["id"].clone();
+        assert!(enabled(&s, "diagram.fromText"));
+        let graphic = s.execute("diagram.fromText", &json!({"kind": "process"}))?["id"].clone();
         assert!(edits.iter().chain(&node_edits).all(|id| enabled(&s, id)));
 
         let child = s
@@ -348,32 +348,32 @@ mod tests {
             .ok_or_else(|| EngineError::Other("diagram has no child".into()))?;
         s.execute("selection.select", &json!({"id": child}))?;
         assert!(edits.iter().chain(&node_edits).all(|id| enabled(&s, id)));
-        assert_eq!(s.execute("smartArt.nodes", &json!({}))?["id"], graphic);
+        assert_eq!(s.execute("diagram.nodes", &json!({}))?["id"], graphic);
 
-        s.execute("smartArt.setNodes", &json!({"nodes": []}))?;
+        s.execute("diagram.setNodes", &json!({"nodes": []}))?;
         assert!(edits.iter().all(|id| enabled(&s, id)));
         assert!(node_edits.iter().all(|id| !enabled(&s, id)));
-        assert!(s.execute("smartArt.promote", &json!({"index": 0})).is_err());
-        assert!(s.execute("smartArt.demote", &json!({"index": 0})).is_err());
+        assert!(s.execute("diagram.promote", &json!({"index": 0})).is_err());
+        assert!(s.execute("diagram.demote", &json!({"index": 0})).is_err());
         s.execute("selection.select", &json!({"id": graphic, "toggle": true}))?;
         assert!(edits.iter().chain(&node_edits).all(|id| !enabled(&s, id)));
-        assert_eq!(s.execute("smartArt.nodes", &json!({"id": graphic}))?["id"], graphic);
-        assert!(s.execute("smartArt.promote", &json!({"id": graphic, "index": 0})).is_err());
-        assert!(s.execute("smartArt.demote", &json!({"id": graphic, "index": 0})).is_err());
-        s.execute("smartArt.addNode", &json!({"id": graphic, "index": null, "text": "Ship"}))?;
+        assert_eq!(s.execute("diagram.nodes", &json!({"id": graphic}))?["id"], graphic);
+        assert!(s.execute("diagram.promote", &json!({"id": graphic, "index": 0})).is_err());
+        assert!(s.execute("diagram.demote", &json!({"id": graphic, "index": 0})).is_err());
+        s.execute("diagram.addNode", &json!({"id": graphic, "index": null, "text": "Ship"}))?;
         assert!(node_edits.iter().all(|id| enabled(&s, id)));
 
         let text = s.execute("insert.textBox", &json!({"text": "Notes"}))?["id"].clone();
         assert!(edits.iter().chain(&node_edits).all(|id| !enabled(&s, id)));
-        assert!(s.execute("smartArt.style", &json!({"id": text, "style": "outline"})).is_err());
-        s.execute("smartArt.style", &json!({"id": graphic, "style": "outline"}))?;
+        assert!(s.execute("diagram.style", &json!({"id": text, "style": "outline"})).is_err());
+        s.execute("diagram.style", &json!({"id": graphic, "style": "outline"}))?;
         assert!(selected(s.doc()?).is_some_and(|(_, diagram)| diagram.style == "outline"));
-        assert!(s.execute("smartArt.promote", &json!({"id": graphic, "index": 100})).is_err());
+        assert!(s.execute("diagram.promote", &json!({"id": graphic, "index": 100})).is_err());
         s.execute("selection.select", &json!({"id": graphic, "toggle": true}))?;
         assert!(edits.iter().chain(&node_edits).all(|id| !enabled(&s, id)));
-        s.execute("smartArt.nodes", &json!({"id": graphic}))?;
-        assert!(enabled(&s, "insert.smartArt"));
-        s.execute("insert.smartArt", &json!({"kind": "cycle", "items": ["A", "B"]}))?;
+        s.execute("diagram.nodes", &json!({"id": graphic}))?;
+        assert!(enabled(&s, "insert.diagram"));
+        s.execute("insert.diagram", &json!({"kind": "cycle", "items": ["A", "B"]}))?;
         assert!(edits.iter().chain(&node_edits).all(|id| enabled(&s, id)));
         Ok(())
     }

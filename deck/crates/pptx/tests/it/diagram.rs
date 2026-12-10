@@ -1,6 +1,6 @@
-//! SmartArt drawings: the text of each pre-drawn shape is laid out on its `dsp:txXfrm`.
+//! Diagram drawings: the text of each pre-drawn shape is laid out on its `dsp:txXfrm`.
 //!
-//! The deck is built here: an export of a new presentation with a SmartArt frame, data part and
+//! The deck is built here: an export of a new presentation with a Diagram frame, data part and
 //! drawing part written by the test.
 
 use std::io::{Cursor, Read, Write};
@@ -63,8 +63,8 @@ fn replace(files: &mut [(String, Vec<u8>)], name: &str, from: &str, to: &str) {
     *d = s.replacen(from, to, 1).into_bytes();
 }
 
-/// A deck whose first slide holds a SmartArt frame drawn by `shapes`.
-fn smartart_deck(shapes: &[String]) -> Vec<u8> {
+/// A deck whose first slide holds a Diagram frame drawn by `shapes`.
+fn diagram_deck(shapes: &[String]) -> Vec<u8> {
     let mut files = entries(&oryn_deck_pptx::export(&defaults::new_presentation(None)).expect("export"));
     let (fx, fy, fw, fh) = FRAME;
     let frame = format!(
@@ -132,8 +132,8 @@ fn check(p: &Presentation, expected: &[(&str, Rect)]) {
 }
 
 #[test]
-fn smartart_text_follows_tx_xfrm() {
-    let deck = smartart_deck(&[
+fn diagram_text_follows_tx_xfrm() {
+    let deck = diagram_deck(&[
         // A narrow shape whose text rectangle is three times wider.
         drawing_shape("rect", (0.0, 0.0, 0.0, 72.0, 144.0), (0.0, 0.0, 36.0, 216.0, 72.0), "wider than its shape"),
         // A tall shape turned by 90° (wide on the slide), its text rectangle turned back: horizontal text.

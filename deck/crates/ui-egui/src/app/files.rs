@@ -90,8 +90,8 @@ fn open_request(purpose: &str) -> PickRequest {
             // appear in the Open dialog instead of being filtered out of it.
             .filter("Presentations", PRESENTATION_EXTENSIONS)
             .filter("Oryn Deck", OWN_EXTENSIONS)
-            .filter("PowerPoint", &["pptx", "potx", "ppsx"])
-            .filter("PowerPoint 97-2003", &["ppt", "pot", "pps"])
+            .filter("Presentation", &["pptx", "potx", "ppsx"])
+            .filter("Legacy presentation", &["ppt", "pot", "pps"])
             .filter("Outline", &["txt", "md", "rtf"]),
     }
 }

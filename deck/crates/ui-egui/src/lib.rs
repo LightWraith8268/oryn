@@ -193,7 +193,7 @@ pub struct SlideApp {
     /// Comments pane's transient editing state.
     pub comments_pane: craft::review::ui::CommentsPanelState,
     pane_menu: Option<(String, u64)>,
-    smartart_focus: Option<usize>,
+    diagram_focus: Option<usize>,
     slide_reveal: Option<SlideId>,
     /// Slide zoom insertion's pending choices.
     pub(crate) insert_zoom: ribbon::ZoomPick,

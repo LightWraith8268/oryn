@@ -18,7 +18,7 @@ use serde_json::{Value, json};
 
 use super::arrange::arrange_menu;
 use super::galleries::{
-    self, LayoutPick, apply_fill, cref_param, effects_menu, layout_gallery, outline_menu, quick_styles, shapes_gallery, smartart_gallery,
+    self, LayoutPick, apply_fill, cref_param, diagram_gallery, effects_menu, layout_gallery, outline_menu, quick_styles, shapes_gallery,
 };
 use super::{fmt_state, fonts};
 use crate::SlideApp;
@@ -368,15 +368,15 @@ fn paragraph(app: &mut SlideApp, ui: &mut Ui) {
                     MenuItem::command(CommandRef::with_params("format.anchor", json!({"anchor": anchor}))).label(Word::plain(tl!(label))).show(ui);
                 }
             });
-            let diagram = IconButton::new(Icon::SmartArt.id())
+            let diagram = IconButton::new(Icon::Diagram.id())
                 .label(Word::plain(tl!("Convert to Diagram")))
                 .popup(PopupKind::Menu)
                 .popup_mark(PopupMark::Menu)
-                .enabled(commands::resolve(ui.ctx(), "smartArt.fromText").enabled)
+                .enabled(commands::resolve(ui.ctx(), "diagram.fromText").enabled)
                 .show(ui);
             Menu::new(Word::plain(tl!("Convert to Diagram"))).opened_by(&diagram.response, Trigger::Click).show(ui, |ui, cx| {
-                let pick = LayoutPick { cmd: "smartArt.fromText", extra: json!({}), current: "", style: "", colors: "", nodes: None };
-                smartart_gallery(app, ui, cx, pick);
+                let pick = LayoutPick { cmd: "diagram.fromText", extra: json!({}), current: "", style: "", colors: "", nodes: None };
+                diagram_gallery(app, ui, cx, pick);
             });
             Button::command("format.paragraphDialog").label(Word::plain(tl!("Paragraph…"))).show(ui);
         });

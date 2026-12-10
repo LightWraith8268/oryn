@@ -1,7 +1,7 @@
-//! Owned corpus: SmartArt and OLE kept as XML, audio and video bookmarks and trims, a section with a
+//! Owned corpus: Diagram and OLE kept as XML, audio and video bookmarks and trims, a section with a
 //! hidden slide, slide-number and date fields, ink, 3-D models, and animation repeat, bounce and triggers.
 //!
-//! Relationship-bearing SmartArt and OLE parts stay with issue #203. Media playback options stay
+//! Relationship-bearing Diagram and OLE parts stay with issue #203. Media playback options stay
 //! with #74. Animation rewind (`cTn fill="remove"`) stays with #77. This file does not assert those.
 
 use std::io::{Cursor, Read, Write};
@@ -63,7 +63,7 @@ fn corpus() -> (Presentation, Vec<u8>, Vec<u8>, Vec<u8>) {
 
     let mut objects = new_slide(&mut p, "Objects");
     let mut diagram = shape(&mut p, "Diagram", 40.0, 80.0, 288.0, 144.0);
-    diagram.kind = ShapeKind::Opaque { xml: SMARTART.into(), preview: None, label: "SmartArt".into(), parts: vec![] };
+    diagram.kind = ShapeKind::Opaque { xml: SMARTART.into(), preview: None, label: "Diagram".into(), parts: vec![] };
     let mut embedded = shape(&mut p, "Embedded", 340.0, 80.0, 144.0, 72.0);
     embedded.kind = ShapeKind::Opaque { xml: OLE.into(), preview: None, label: "Oryn Deck.Note.1".into(), parts: vec![] };
     let mut block_shape = shape(&mut p, "Block", 40.0, 240.0, 120.0, 90.0);
@@ -209,7 +209,7 @@ fn object_corpus_round_trips() {
 fn opaque_parts_survive(q: &Presentation) {
     let diagram = by_name(q, "Diagram");
     let ShapeKind::Opaque { xml, label, .. } = &diagram.kind else { panic!("{:?}", diagram.kind) };
-    assert_eq!(label, "SmartArt");
+    assert_eq!(label, "Diagram");
     assert!(xml.contains("Quarter"), "{xml}");
     assert!(!xml.contains("r:dm"), "diagram parts are not part of this corpus");
 

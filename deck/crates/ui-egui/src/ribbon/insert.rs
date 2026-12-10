@@ -101,9 +101,9 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         Popover::new(tl!("Icons"), Bind::kept()).overlay(|overlay| overlay.opened_by(&icons.response, Trigger::Click)).show(ui, |ui, cx| {
             icons_popup(app, ui, cx);
         });
-        Button::command(CommandRef::with_params("app.dialog", json!({"id": "smartart"})))
+        Button::command(CommandRef::with_params("app.dialog", json!({"id": "diagram"})))
             .label(tl!("Diagram"))
-            .icon(Icon::SmartArt.id())
+            .icon(Icon::Diagram.id())
             .arrangement(Arrangement::Stacked)
             .show(ui);
         let chart = Button::new(tl!("Chart"))
@@ -178,11 +178,11 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         let decorative = Button::new(tl!("Decorative Text"))
             .icon(Icon::WordArt.id())
             .arrangement(Arrangement::Stacked)
-            .enabled(commands::resolve(ui.ctx(), "insert.wordArt").enabled)
+            .enabled(commands::resolve(ui.ctx(), "insert.decorativeText").enabled)
             .show(ui);
         Menu::new("Decorative Text styles").opened_by(&decorative.response, Trigger::Click).show(ui, |ui, _| {
             for style in 0..6 {
-                MenuItem::command(CommandRef::with_params("insert.wordArt", json!({"style": style})))
+                MenuItem::command(CommandRef::with_params("insert.decorativeText", json!({"style": style})))
                     .label(crate::i18n::fmt(tl!("Decorative Text style {n}"), &[("n", (style + 1).to_string().as_str())]))
                     .show(ui);
             }

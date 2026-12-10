@@ -338,11 +338,11 @@ impl SlideApp {
                 return Ok(json!({"recent": self.ui.recent}));
             }
             "app.insertPictureDialog" => self.pick_and_insert("picture", "insert.picture"),
-            "app.smartArtPictureDialog" => {
+            "app.diagramPictureDialog" => {
                 if !self.host.files().can_pick() {
                     return Err("picking a Diagram picture needs the desktop app".into());
                 }
-                self.pick_and_run("picture", "smartArt.picture", p.clone());
+                self.pick_and_run("picture", "diagram.picture", p.clone());
             }
             "app.changePictureDialog" => self.pick_and_insert("picture", "picture.change"),
             "app.insertAudioDialog" => self.pick_and_insert("audio", "insert.audio"),

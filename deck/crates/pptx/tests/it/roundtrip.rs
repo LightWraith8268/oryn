@@ -2136,9 +2136,9 @@ fn compress_pictures_shrinks_the_file_and_keeps_shared_originals() {
     assert!(s.execute("picture.compress", &json!({"ppi": 5, "all": true})).is_err());
 }
 
-/// #203: SmartArt we can't draw kept its XML but lost its diagram parts on save.
+/// #203: Diagram we can't draw kept its XML but lost its diagram parts on save.
 #[test]
-fn smartart_without_a_drawing_keeps_its_parts() {
+fn diagram_without_a_drawing_keeps_its_parts() {
     let mut p = defaults::new_presentation(None);
     let data = p.add_media(
         "data1.xml",
@@ -2154,9 +2154,9 @@ fn smartart_without_a_drawing_keeps_its_parts() {
         parts.push((format!("rId{}", i + 3), format!("http://schemas.openxmlformats.org/officeDocument/2006/relationships/diagram{kind}"), m));
     }
     let xml = r#"<p:graphicFrame xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:nvGraphicFramePr><p:cNvPr id="4" name="Diagram 3"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/diagram"><dgm:relIds xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" r:dm="rId2" r:lo="rId3" r:qs="rId4" r:cs="rId5"/></a:graphicData></a:graphic></p:graphicFrame>"#;
-    let mut s = new_slide(&mut p, "SmartArt");
+    let mut s = new_slide(&mut p, "Diagram");
     let mut frame = shape(&mut p, "Diagram 3", 0.0, 0.0, 72.0, 72.0);
-    frame.kind = ShapeKind::Opaque { xml: xml.into(), preview: None, label: "SmartArt".into(), parts };
+    frame.kind = ShapeKind::Opaque { xml: xml.into(), preview: None, label: "Diagram".into(), parts };
     s.shapes.push(frame);
     p.slides.push(Arc::new(s));
 

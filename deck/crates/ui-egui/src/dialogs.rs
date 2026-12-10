@@ -147,7 +147,7 @@ pub(crate) const FORMS: &[(&str, FormSpec)] = &[
     ("renameShape", FormSpec::new(insert_forms::rename_shape::open, insert_forms::rename_shape::finish, false)),
     ("renameLayout", FormSpec::new(insert_forms::rename_layout::open, insert_forms::rename_layout::finish, false)),
     ("equation", FormSpec::new(insert_forms::equation::open, insert_forms::equation::finish, false)),
-    ("smartart", FormSpec::new(insert_forms::smartart::open, insert_forms::smartart::finish, false)),
+    ("diagram", FormSpec::new(insert_forms::diagram::open, insert_forms::diagram::finish, false)),
     ("slideSize", FormSpec::new(slide_size::open, slide_size::finish, false)),
     ("headerFooter", FormSpec::new(header_footer::open, header_footer::finish, false)),
     ("setupShow", FormSpec::new(choice_forms::setup_show::open, choice_forms::setup_show::finish, false)),

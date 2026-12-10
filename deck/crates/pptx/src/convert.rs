@@ -1846,9 +1846,23 @@ fn shape_kind_from(k: craft_pptx::ShapeKind) -> oryn_deck_model::ShapeKind {
         craft_pptx::ShapeKind::Opaque { xml, preview, label, parts } => oryn_deck_model::ShapeKind::Opaque {
             xml,
             preview: preview.map(media_id_from),
-            label,
+            label: our_name_for(label),
             parts: parts.into_iter().map(|(r, t, m)| (r, t, media_id_from(m))).collect(),
         },
+    }
+}
+
+/// The label an opaque object shows, in Oryn Deck's words.
+///
+/// The library that reads the file names a few object kinds after the program that writes the
+/// format. Those names are that company's, not ours, and this is the boundary where a label stops
+/// being a thing read out of a file and becomes a thing shown to a person. Anything we have no
+/// name of our own for is passed through: a label an author typed is theirs, and is left alone.
+fn our_name_for(label: String) -> String {
+    match label.as_str() {
+        "SmartArt" => "Diagram".to_string(),
+        "WordArt" => "Decorative Text".to_string(),
+        _ => label,
     }
 }
 

@@ -30,7 +30,7 @@ pub(super) fn shade(d: &Diagram, i: usize) -> Option<ColorTransform> {
     d.colors.ends_with("Grad").then(|| ColorTransform::LumMod(100_000 - (i % 4) as i32 * 15_000))
 }
 
-/// The 3-D XML (`scene3d` + `sp3d`) for a 3-D SmartArt Style: a top bevel (`w`, `h` in points)
+/// The 3-D XML (`scene3d` + `sp3d`) for a 3-D Diagram Style: a top bevel (`w`, `h` in points)
 /// lit by the three-point rig.
 fn three_d(bevel: &str, w: f64, h: f64, camera: &str) -> String {
     format!(
@@ -43,12 +43,12 @@ fn three_d(bevel: &str, w: f64, h: f64, camera: &str) -> String {
 /// Brick Scene's camera: the diagram's shapes seen from above and to the side.
 pub const BRICK_CAMERA: &str = "isometricOffAxis2Top";
 
-/// Whether `style` is one of the 3-D SmartArt Styles.
+/// Whether `style` is one of the 3-D Diagram Styles.
 pub fn is_3d(style: &str) -> bool {
     matches!(style, "polished" | "inset" | "cartoon" | "powder" | "brick")
 }
 
-/// Fill, outline, text colour and effects for the SmartArt style. `light` shapes (the bullet
+/// Fill, outline, text colour and effects for the Diagram style. `light` shapes (the bullet
 /// boxes of the bullet lists) are a pale tint of the accent with dark text.
 pub(super) fn paint(d: &Diagram, sh: &mut Shape, i: usize, light: bool) {
     let a = accent(d, i);

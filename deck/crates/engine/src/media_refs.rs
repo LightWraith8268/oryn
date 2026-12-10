@@ -4,7 +4,7 @@
 //! rewrites them in place. It covers pictures (and their artistic-effect originals), picture fills
 //! wherever a fill can sit (shapes, lines, text runs, table cells and styles, chart series and
 //! points, backgrounds, theme format schemes), media clips and their posters, 3-D models, OLE and
-//! SmartArt previews and kept parts, SmartArt node pictures, picture bullets, hyperlink, transition and
+//! Diagram previews and kept parts, Diagram node pictures, picture bullets, hyperlink, transition and
 //! animation sounds, and embedded font faces. Adding a `MediaId` field to the model means adding
 //! it here; the shape kinds are matched exhaustively so a new kind can't be missed.
 
@@ -169,7 +169,7 @@ macro_rules! walkers {
                     if let Some(p) = preview {
                         f(p);
                     }
-                    // SmartArt data, OLE embeddings… kept as media items (#209).
+                    // Diagram data, OLE embeddings… kept as media items (#209).
                     for (_, _, id) in parts {
                         f(id);
                     }
@@ -394,7 +394,7 @@ mod tests {
         assert_eq!(got, (9101..=9108).map(MediaId).collect::<Vec<_>>());
     }
 
-    /// SmartArt and OLE objects keep their parts as media items (#209); those count as used.
+    /// Diagram and OLE objects keep their parts as media items (#209); those count as used.
     #[test]
     fn kept_parts_of_unmodelled_objects_are_references() {
         let opaque = Shape {

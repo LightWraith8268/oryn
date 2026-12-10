@@ -219,7 +219,7 @@ fn draw_clipboard_to_drawing(p: &Pen, icon: Icon) -> bool {
             p.arrow((19.5, 2.5), (19.5, 9.5), B);
             p.arrow((19.5, 21.5), (19.5, 14.5), B);
         }
-        I::ConvertSmartArt => {
+        I::ConvertToDiagram => {
             for (y, x1) in [(4.0, 11.0), (8.0, 9.0), (12.0, 11.0)] {
                 p.seg((2.5, y), (x1, y), K);
             }
@@ -339,7 +339,7 @@ fn draw_insert_to_design(p: &Pen, icon: Icon) -> bool {
             p.line(&[ul, mid, ur], K);
             p.seg(mid, bot, K);
         }
-        I::SmartArt => {
+        I::Diagram => {
             p.rect((8.5, 2.5, 15.5, 8.5), 1.0, G, N);
             p.seg((12.0, 8.5), (12.0, 11.5), K);
             p.rline(&[(5.5, 14.5), (5.5, 11.5), (18.5, 11.5), (18.5, 14.5)], 1.0, K);

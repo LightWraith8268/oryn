@@ -186,7 +186,7 @@
 	Check for Updates…	Nach Updates suchen…
 	Check\nAccessibility	Barrierefreiheit\nprüfen
 	Chilly	Kühl
-	Choose a SmartArt Graphic	SmartArt-Grafik auswählen
+	Choose a Diagram	Diagram-Grafik auswählen
 	Choose a font	Wählen Sie eine Schriftart
 	Choose a slide to show it, or press G to return.	Wählen Sie eine Folie aus, um sie anzuzeigen, oder drücken Sie G, um zurückzukehren.
 	Choose where to save	Speicherort auswählen
@@ -197,7 +197,7 @@
 	Clear the tab at {pos}	Tabstopp bei {pos} löschen
 	Click a colour in the picture to make it transparent	Klicken Sie auf eine Farbe im Bild, um sie transparent zu machen
 	Click a symbol to insert it at the insertion point.	Klicken Sie auf ein Symbol, um es an der Einfügemarke einzufügen.
-	Click icon to add SmartArt graphic	Auf das Symbol klicken, um eine SmartArt-Grafik hinzuzufügen
+	Click icon to add a diagram	Auf das Symbol klicken, um eine Diagram-Grafik hinzuzufügen
 	Click icon to add chart	Auf das Symbol klicken, um ein Diagramm hinzuzufügen
 	Click icon to add media	Auf das Symbol klicken, um Medien hinzuzufügen
 	Click icon to add picture	Auf das Symbol klicken, um ein Bild hinzuzufügen
@@ -239,7 +239,6 @@
 	Contrasting	Kontrastreich
 	Convert to Diagram	In Schaubild umwandeln
 	Convert to Shapes	In Formen umwandeln
-	Convert to SmartArt	In SmartArt umwandeln
 	Convert to Text	In Text umwandeln
 	Convex	Konvex
 	Cool slant	Schräge Kante
@@ -342,7 +341,7 @@ dash style	Dash	Strich
 	Edit Data	Daten bearbeiten
 	Edit Photo Album…	Fotoalbum bearbeiten…
 	Edit Points	Punkte bearbeiten
-	Edit SmartArt Text	SmartArt-Text bearbeiten
+	Edit Diagram Text	Diagram-Text bearbeiten
 	Edit Text	Text bearbeiten
 	Edit the data: first row = series names, first column = categories.	Daten bearbeiten: erste Zeile = Namen der Datenreihen, erste Spalte = Kategorien.
 	Edit\nData	Daten\nbearbeiten
@@ -491,8 +490,8 @@ dash style	Dash	Strich
 	Insert Left	Links einfügen
 	Insert Picture	Bild einfügen
 	Insert picture from file…	Bild aus Datei einfügen…
-	Insert Picture in SmartArt	Bild in SmartArt einfügen
-	Insert Picture in SmartArt…	Bild in SmartArt einfügen…
+	Insert Picture in Diagram	Bild in Diagram einfügen
+	Insert Picture in Diagram…	Bild in Diagram einfügen…
 	Insert Placeholder	Platzhalter einfügen
 	Insert Right	Rechts einfügen
 	Insert Synonym	Synonym einfügen
@@ -889,7 +888,7 @@ dash style	Dash	Strich
 	Select a chart first.	Wählen Sie zuerst ein Diagramm aus.
 	Select a picture to rotate it or change brightness and contrast	Wählen Sie ein Bild aus, um es zu drehen oder Helligkeit und Kontrast zu ändern
 	Select a shape to format it.	Wählen Sie eine Form aus, um sie zu formatieren.
-	Select a SmartArt graphic to edit its text.	Wählen Sie eine SmartArt-Grafik aus, um ihren Text zu bearbeiten.
+	Select a diagram to edit its text.	Wählen Sie eine Diagram-Grafik aus, um ihren Text zu bearbeiten.
 	Select a word on the slide, or type one above.	Wählen Sie ein Wort auf der Folie aus oder geben Sie oben eines ein.
 	Select an object on the slide and add an animation from the Animations tab.	Wählen Sie ein Objekt auf der Folie aus und fügen Sie auf der Registerkarte „Animationen“ eine Animation hinzu.
 	Select None	Nichts auswählen
@@ -967,10 +966,6 @@ dash style	Dash	Strich
 	Slope	Abfallend
 	Small (640 px wide)	Klein (640 px breit)
 	Small caps	Kapitälchen
-	SmartArt Design	SmartArt-Entwurf
-	SmartArt items	SmartArt-Elemente
-	SmartArt Styles	SmartArt-Formatvorlagen
-	SmartArt text	SmartArt-Text
 	Smooth Corners	Abgerundete Ecken
 	Snap	Ausrichten
 	Snap objects to grid	Objekte am Raster ausrichten

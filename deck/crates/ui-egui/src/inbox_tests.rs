@@ -334,8 +334,8 @@ fn an_immediate_dialog_cancel_changes_nothing_and_releases_the_slot() {
 fn async_only_dialogs_apply_diagram_pictures_themes_and_comparisons() {
     let (mut h, files) = setup();
     let app = h.state_mut();
-    app.session.execute("insert.smartArt", &json!({"kind": "pictureCaption", "items": ["Lake", "Hill"]})).unwrap();
-    app.run("app.smartArtPictureDialog", json!({"index": 0})).unwrap();
+    app.session.execute("insert.diagram", &json!({"kind": "pictureCaption", "items": ["Lake", "Hill"]})).unwrap();
+    app.run("app.diagramPictureDialog", json!({"index": 0})).unwrap();
     deliver(&files, app.pending_files[0].ticket, "lake.png", png());
     app.take_file_answers();
     let diagram = app.session.active().unwrap().current_slide().unwrap().shapes.iter().find_map(|s| s.diagram.as_ref()).unwrap();

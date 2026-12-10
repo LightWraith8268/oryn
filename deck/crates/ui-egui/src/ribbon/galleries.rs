@@ -82,8 +82,8 @@ pub(crate) struct LayoutPick<'a> {
 }
 
 /// Shows diagram layouts by category, with a preview of the graphic's outline in each tooltip.
-pub(crate) fn smartart_gallery(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>, pick: LayoutPick<'_>) {
-    use oryn_deck_engine::cmd::smartart::{LAYOUTS, category};
+pub(crate) fn diagram_gallery(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>, pick: LayoutPick<'_>) {
+    use oryn_deck_engine::cmd::diagram::{LAYOUTS, category};
     let LayoutPick { cmd, extra, current, style, colors, nodes } = pick;
     let Some((doc, slide)) = app.session.active().map(|active| (active.doc.clone(), active.selection.slide)) else { return };
     let thumbs = super::diagram_thumbs::thumbnails(ui.ctx());

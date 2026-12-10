@@ -26,7 +26,7 @@ pub(super) fn word_art(s: &mut Session, p: &Value) -> Result<Value> {
             }
         }
     }
-    let id = add_shape(s, "insert.wordArt", shape, true)?;
+    let id = add_shape(s, "insert.decorativeText", shape, true)?;
     crate::cmd::text::fit_text_box(s, id)?;
     Ok(json!({"id": id}))
 }

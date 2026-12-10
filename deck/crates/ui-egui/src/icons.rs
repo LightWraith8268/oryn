@@ -118,7 +118,7 @@ icons! {
     Justify => "justify",
     TextDirection => "text-direction",
     AlignText => "align-text",
-    ConvertSmartArt => "convert-smart-art",
+    ConvertToDiagram => "convert-to-diagram",
     // Drawing
     Shapes => "shapes",
     Arrange => "arrange",
@@ -137,7 +137,7 @@ icons! {
     Screenshot => "screenshot",
     Icons => "icons",
     Models3d => "models-3d",
-    SmartArt => "smart-art",
+    Diagram => "diagram",
     Chart => "chart",
     Zoom => "zoom",
     Link => "link",

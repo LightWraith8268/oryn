@@ -4,7 +4,7 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-/// The SmartArt layout thumbnail source.
+/// The Diagram layout thumbnail source.
 pub(crate) struct DiagramThumbs<'a> {
     doc: &'a Arc<Presentation>,
     slide: usize,
@@ -24,7 +24,7 @@ impl ThumbSource<u64> for DiagramThumbs<'_> {
         Revision::of(&(key, Arc::as_ptr(self.doc).addr(), self.slide))
     }
     fn render(&self, key: &u64, request: &ThumbRequest) -> ThumbRender {
-        let Some((kind, outline)) = oryn_deck_engine::cmd::smartart::LAYOUTS
+        let Some((kind, outline)) = oryn_deck_engine::cmd::diagram::LAYOUTS
             .iter()
             .find_map(|(kind, _)| [false, true].into_iter().find(|outline| self.key(kind, *outline) == *key).map(|outline| (*kind, outline)))
         else {
@@ -34,7 +34,7 @@ impl ThumbSource<u64> for DiagramThumbs<'_> {
             return ThumbRender::Blank;
         };
         let mut slide = slide.as_ref().clone();
-        let graphic = oryn_deck_engine::cmd::smartart::preview(kind, self.style, self.colors, if outline { self.nodes } else { None });
+        let graphic = oryn_deck_engine::cmd::diagram::preview(kind, self.style, self.colors, if outline { self.nodes } else { None });
         let id = graphic.id;
         slide.shapes = vec![graphic];
         match oryn_deck_render::render_shape(self.doc, &slide, id, f64::from(request.side) / 336.0) {

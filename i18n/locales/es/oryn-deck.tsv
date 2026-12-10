@@ -3,7 +3,6 @@
 #	context	usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
 #			word is a label that tells apart two meanings of the same English.
 #	escapes	\n	\t	\\	inside a column. `{name}` placeholders must appear in both columns (in any
-#			order), and a trailing "…" in one needs one in the other.
 #	@plural	English `one|other`; the translation lists this language's plural forms, `|`-separated.
 #	Lines starting with # and blank lines are ignored. A missing entry shows in English.
 #
@@ -113,7 +112,7 @@
 	Chart…	Gráfico…
 	Check for Updates…	Buscar actualizaciones…
 	Check\nAccessibility	Comprobar\naccesibilidad
-	Choose a SmartArt Graphic	Elegir un gráfico SmartArt
+	Choose a Diagram	Elegir un gráfico Diagram
 	Choosing a presentation to reuse needs the desktop app	Elegir una presentación para reutilizar requiere la aplicación de escritorio
 	Choosing a sound file needs the desktop app	Elegir un archivo de sonido requiere la aplicación de escritorio
 	Clear All Formatting	Borrar todo el formato
@@ -136,7 +135,7 @@
 	Compression options	Opciones de compresión
 	Connect Shapes	Conectar formas
 	Convert to Shapes	Convertir a formas
-	Convert to SmartArt	Convertir a SmartArt
+	Convert to Diagram	Convertir a Diagram
 	Convert to Text	Convertir a texto
 	Copy path	Copiar ruta
 	Correct accidental use of cAPS LOCK key	Corregir uso accidental de la tecla bLOQ MAYÚS
@@ -204,7 +203,7 @@
 	Edit Data	Editar datos
 	Edit Photo Album…	Editar álbum de fotografías…
 	Edit Points	Editar puntos
-	Edit SmartArt Text	Editar texto de SmartArt
+	Edit Diagram Text	Editar texto de Diagram
 	Edit Text	Editar texto
 	Edit the data: first row = series names, first column = categories.	Edite los datos: primera fila = nombres de series, primera columna = categorías.
 	Edit\nData	Editar\ndatos
@@ -295,8 +294,8 @@
 	Insert Left	Insertar a la izquierda
 	Insert Picture	Insertar imagen
 	Insert picture from file…	Insertar imagen desde archivo…
-	Insert Picture in SmartArt	Insertar imagen en SmartArt
-	Insert Picture in SmartArt…	Insertar imagen en SmartArt…
+	Insert Picture in Diagram	Insertar imagen en Diagram
+	Insert Picture in Diagram…	Insertar imagen en Diagram…
 	Insert Placeholder	Insertar marcador de posición
 	Insert Right	Insertar a la derecha
 	Insert Synonym	Insertar sinónimo
@@ -537,7 +536,7 @@
 	Segment Type	Tipo de segmento
 	Select a chart first.	Seleccione un gráfico primero.
 	Select a shape to format it.	Seleccione una forma para aplicarle formato.
-	Select a SmartArt graphic to edit its text.	Seleccione un gráfico SmartArt para editar su texto.
+	Select a diagram to edit its text.	Seleccione un gráfico Diagram para editar su texto.
 	Select a word on the slide, or type one above.	Seleccione una palabra en la diapositiva o escriba una arriba.
 	Select an object on the slide and add an animation from the Animations tab.	Seleccione un objeto en la diapositiva y agregue una animación desde la pestaña Animaciones.
 	Select None	No seleccionar nada
@@ -586,10 +585,10 @@
 	Slides sized for:	Tamaño de diapositivas para:
 	Slides:	Diapositivas:
 	Small caps	Versalitas
-	SmartArt Design	Diseño de SmartArt
-	SmartArt items	Elementos de SmartArt
-	SmartArt Styles	Estilos SmartArt
-	SmartArt text	Texto de SmartArt
+	Diagram Design	Diseño de Diagram
+	Diagram items	Elementos de Diagram
+	Diagram Styles	Estilos Diagram
+	Diagram text	Texto de Diagram
 	Smooth Corners	Esquinas redondeadas
 	Snap	Ajustar
 	Snap objects to grid	Ajustar objetos a la cuadrícula

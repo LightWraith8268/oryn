@@ -29,7 +29,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Insert Left",
             ["Table Layout", "Rows & Columns"],
             None,
-            "{col?, keepWidth?: bool (default false, as in PowerPoint: the table grows by the new column and the other widths stay; true: the other columns shrink in proportion so the table keeps its width), id?} the new column takes the width and cell formatting (fill, margins, anchor, text properties) of the column it is inserted beside",
+            "{col?, keepWidth?: bool (default false, as other presentation apps do: the table grows by the new column and the other widths stay; true: the other columns shrink in proportion so the table keeps its width), id?} the new column takes the width and cell formatting (fill, margins, anchor, text properties) of the column it is inserted beside",
             has_selection,
             |s, p| rows_cols(s, p, "colLeft", "table.insertColumnLeft")
         ),
@@ -38,7 +38,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Insert Right",
             ["Table Layout", "Rows & Columns"],
             None,
-            "{col?, keepWidth?: bool (default false, as in PowerPoint: the table grows by the new column and the other widths stay; true: the other columns shrink in proportion so the table keeps its width), id?} the new column takes the width and cell formatting (fill, margins, anchor, text properties) of the column it is inserted beside",
+            "{col?, keepWidth?: bool (default false, as other presentation apps do: the table grows by the new column and the other widths stay; true: the other columns shrink in proportion so the table keeps its width), id?} the new column takes the width and cell formatting (fill, margins, anchor, text properties) of the column it is inserted beside",
             has_selection,
             |s, p| rows_cols(s, p, "colRight", "table.insertColumnRight")
         ),

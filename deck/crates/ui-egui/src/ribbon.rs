@@ -17,6 +17,7 @@ mod animations;
 mod arrange;
 mod chart;
 mod design;
+mod diagram;
 pub(crate) mod diagram_thumbs;
 mod draw;
 pub(crate) mod fonts;
@@ -30,7 +31,6 @@ pub mod qat;
 mod review;
 mod shape_format;
 mod slide_show;
-mod smartart;
 pub(crate) mod states;
 mod table;
 mod title_bar;
@@ -41,6 +41,7 @@ use animations::animations;
 use chart::chart_design;
 use design::design;
 pub use design::paint_theme_tile;
+use diagram::diagram_design;
 use draw::draw;
 pub use galleries::{cref_param, preset_outline};
 use home::home;
@@ -51,7 +52,6 @@ use playback::playback;
 use review::review;
 use shape_format::shape_format;
 use slide_show::{record, slide_show};
-use smartart::smartart_design;
 pub use states::fmt_state;
 use table::{table_design, table_layout};
 pub use title_bar::title_bar;
@@ -83,7 +83,7 @@ fn contextual(app: &SlideApp) -> Vec<&'static str> {
         v.push("Table Design");
         v.push("Layout");
     }
-    if oryn_deck_engine::cmd::smartart::selected(st).is_some() {
+    if oryn_deck_engine::cmd::diagram::selected(st).is_some() {
         v.push(DIAGRAM_TAB_ID);
     }
     if shapes.iter().any(|s| matches!(s.kind, ShapeKind::Chart(_))) {
@@ -96,7 +96,7 @@ fn contextual(app: &SlideApp) -> Vec<&'static str> {
 }
 
 // This is an existing saved/control-channel key, not the displayed label.
-const DIAGRAM_TAB_ID: &str = "SmartArt Design";
+const DIAGRAM_TAB_ID: &str = "Diagram Design";
 
 fn tab_label(id: &str) -> &str {
     if id == DIAGRAM_TAB_ID { "Diagram Design" } else { id }
@@ -219,7 +219,7 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
             TabKey::Tab("Table Design") => table_design(app, row),
             TabKey::Tab("Layout") => table_layout(app, row),
             TabKey::Tab("Chart Design") => chart_design(app, row),
-            TabKey::Tab(DIAGRAM_TAB_ID) => smartart_design(app, row),
+            TabKey::Tab(DIAGRAM_TAB_ID) => diagram_design(app, row),
             TabKey::Tab("Playback") => playback(app, row),
             TabKey::Tab("Slide Master") => slide_master(app, row),
             TabKey::Tab("Handout Master") => handout_master(app, row),
@@ -331,7 +331,7 @@ mod feature_name_tests {
     fn diagram_tab_keeps_its_saved_identity() {
         let mut session = Session::with_new();
         session.execute("slide.new", &json!({"layout": "blank"})).unwrap();
-        session.execute("insert.smartArt", &json!({"kind": "process", "items": ["Plan", "Build"]})).unwrap();
+        session.execute("insert.diagram", &json!({"kind": "process", "items": ["Plan", "Build"]})).unwrap();
         let (tx, rx) = std::sync::mpsc::channel();
         let mut h = crate::test_harness::harness_with(
             session,
@@ -339,7 +339,7 @@ mod feature_name_tests {
             egui_kittest::Harness::builder().with_size(egui::vec2(1440.0, 900.0)),
             |p| p.control = Some(craft::automation::control::ControlChannel::new(rx)),
         );
-        let saved = "SmartArt Design";
+        let saved = "Diagram Design";
         let (request, reply) = craft::automation::control::ControlRequest::new("ui.set", json!({"tab": saved}));
         tx.send(request).unwrap();
         h.run_steps(3);

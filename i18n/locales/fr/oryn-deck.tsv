@@ -109,13 +109,13 @@
 	Chart Elements	Éléments de graphique
 	Chart…	Graphique…
 	Check for Updates…	Rechercher des mises à jour…
-	Choose a SmartArt Graphic	Choisir un graphique SmartArt
+	Choose a Diagram	Choisir un graphique Diagram
 	Choosing a presentation to reuse needs the desktop app	Le choix d'une présentation à réutiliser nécessite l'application de bureau
 	Choosing a sound file needs the desktop app	Le choix d'un fichier audio nécessite l'application de bureau
 	Clear All Formatting	Effacer toute la mise en forme
 	Click a colour in the picture to make it transparent	Cliquez sur une couleur dans l'image pour la rendre transparente
 	Click a symbol to insert it at the insertion point.	Cliquez sur un symbole pour l'insérer au point d'insertion.
-	Click icon to add SmartArt graphic	Cliquez sur l'icône pour ajouter un graphique SmartArt
+	Click icon to add a diagram	Cliquez sur l'icône pour ajouter un graphique Diagram
 	Click icon to add chart	Cliquez sur l'icône pour ajouter un graphique
 	Click icon to add media	Cliquez sur l'icône pour ajouter un média
 	Click icon to add picture	Cliquez sur l'icône pour ajouter une image
@@ -140,7 +140,7 @@
 	Compression options	Options de compression
 	Connect Shapes	Connecter les formes
 	Convert to Shapes	Convertir en formes
-	Convert to SmartArt	Convertir en SmartArt
+	Convert to Diagram	Convertir en Diagram
 	Convert to Text	Convertir en texte
 	Copy path	Copier le tracé
 	Correct accidental use of cAPS LOCK key	Corriger l'utilisation accidentelle de la touche VERR. MAJ
@@ -208,7 +208,7 @@
 	Edit Data	Modifier les données
 	Edit Photo Album…	Modifier l'album photo…
 	Edit Points	Modifier les points
-	Edit SmartArt Text	Modifier le texte SmartArt
+	Edit Diagram Text	Modifier le texte Diagram
 	Edit Text	Modifier le texte
 	Edit the data: first row = series names, first column = categories.	Modifiez les données : première ligne = noms des séries, première colonne = catégories.
 	Edit\nData	Modifier\nles données
@@ -299,8 +299,8 @@
 	Insert Left	Insérer à gauche
 	Insert Picture	Insérer une image
 	Insert picture from file…	Insérer une image à partir d'un fichier…
-	Insert Picture in SmartArt	Insérer une image dans SmartArt
-	Insert Picture in SmartArt…	Insérer une image dans SmartArt…
+	Insert Picture in Diagram	Insérer une image dans Diagram
+	Insert Picture in Diagram…	Insérer une image dans Diagram…
 	Insert Placeholder	Insérer un espace réservé
 	Insert Right	Insérer à droite
 	Insert Synonym	Insérer un synonyme
@@ -538,7 +538,7 @@
 	Segment Type	Type de segment
 	Select a chart first.	Sélectionnez d'abord un graphique.
 	Select a shape to format it.	Sélectionnez une forme pour la formater.
-	Select a SmartArt graphic to edit its text.	Sélectionnez un graphique SmartArt pour modifier son texte.
+	Select a diagram to edit its text.	Sélectionnez un graphique Diagram pour modifier son texte.
 	Select a word on the slide, or type one above.	Sélectionnez un mot sur la diapositive, ou tapez-en un ci-dessus.
 	Select an object on the slide and add an animation from the Animations tab.	Sélectionnez un objet sur la diapositive et ajoutez une animation à partir de l'onglet Animations.
 	Select None	Ne rien sélectionner
@@ -584,10 +584,10 @@
 	Slides sized for:	Taille des diapositives pour :
 	Slides:	Diapositives :
 	Small caps	Petites capitales
-	SmartArt Design	Conception SmartArt
-	SmartArt items	Éléments SmartArt
-	SmartArt Styles	Styles SmartArt
-	SmartArt text	Texte SmartArt
+	Diagram Design	Conception Diagram
+	Diagram items	Éléments Diagram
+	Diagram Styles	Styles Diagram
+	Diagram text	Texte Diagram
 	Smooth Corners	Coins arrondis
 	Snap	Magnétisme
 	Snap objects to grid	Magnétiser les objets sur la grille

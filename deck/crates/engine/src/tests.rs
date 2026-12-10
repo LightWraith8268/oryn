@@ -4606,9 +4606,9 @@ fn table_borders_margins_and_cell_alignment() {
 }
 
 #[test]
-fn smartart_text_pane_edits_regenerate_the_diagram() {
+fn diagram_text_pane_edits_regenerate_the_diagram() {
     let mut s = session();
-    let r = s.execute("insert.smartArt", &json!({"kind": "blockList", "items": ["Plan", "\tScope", "Build"]})).unwrap();
+    let r = s.execute("insert.diagram", &json!({"kind": "blockList", "items": ["Plan", "\tScope", "Build"]})).unwrap();
     let gid = r["id"].as_u64().unwrap();
     let kids = |s: &Session| match s.doc().unwrap().shape(oryn_deck_model::ShapeId(gid as u32)).map(|x| &x.kind) {
         Some(oryn_deck_model::ShapeKind::Group { children, .. }) => children.clone(),
@@ -4621,27 +4621,27 @@ fn smartart_text_pane_edits_regenerate_the_diagram() {
     let build = kids(&s)[1].id.0;
     s.execute("text.edit", &json!({"id": build, "end": true})).unwrap();
     s.execute("text.insert", &json!({"text": " it"})).unwrap();
-    let r = s.execute("smartArt.addNode", &json!({"id": gid, "index": 2, "position": "after", "text": "Ship"})).unwrap();
+    let r = s.execute("diagram.addNode", &json!({"id": gid, "index": 2, "position": "after", "text": "Ship"})).unwrap();
     assert_eq!(r["index"], 3);
-    let n = s.execute("smartArt.nodes", &json!({"id": gid})).unwrap();
+    let n = s.execute("diagram.nodes", &json!({"id": gid})).unwrap();
     let texts: Vec<&str> = n["nodes"].as_array().unwrap().iter().map(|x| x["text"].as_str().unwrap()).collect();
     assert_eq!(texts, ["Plan", "Scope", "Build it", "Ship"]);
     assert_eq!(kids(&s).len(), 3);
 
     // Demote Ship under Build, promote Scope, remove Plan.
-    s.execute("smartArt.demote", &json!({"id": gid, "index": 3})).unwrap();
+    s.execute("diagram.demote", &json!({"id": gid, "index": 3})).unwrap();
     assert_eq!(kids(&s).len(), 2);
-    s.execute("smartArt.promote", &json!({"id": gid, "index": 1})).unwrap();
+    s.execute("diagram.promote", &json!({"id": gid, "index": 1})).unwrap();
     assert_eq!(kids(&s).len(), 3);
-    assert!(s.execute("smartArt.promote", &json!({"id": gid, "index": 0})).is_err());
-    s.execute("smartArt.removeNode", &json!({"id": gid, "index": 0})).unwrap();
-    let n = s.execute("smartArt.nodes", &json!({"id": gid})).unwrap();
+    assert!(s.execute("diagram.promote", &json!({"id": gid, "index": 0})).is_err());
+    s.execute("diagram.removeNode", &json!({"id": gid, "index": 0})).unwrap();
+    let n = s.execute("diagram.nodes", &json!({"id": gid})).unwrap();
     let lv: Vec<u64> = n["nodes"].as_array().unwrap().iter().map(|x| x["level"].as_u64().unwrap()).collect();
     assert_eq!(lv, [0, 0, 1]);
 
     // A child shape also finds its diagram; layouts switch; the box stays put; undo works.
     let child = kids(&s)[0].id.0;
-    s.execute("smartArt.layout", &json!({"id": child, "kind": "hierarchy"})).unwrap();
+    s.execute("diagram.layout", &json!({"id": child, "kind": "hierarchy"})).unwrap();
     assert_eq!(kids(&s).len(), 3 + 1, "three boxes and one link");
     assert_eq!(s.doc().unwrap().shape(oryn_deck_model::ShapeId(gid as u32)).unwrap().xfrm, box_before);
     s.execute("edit.undo", &json!({})).unwrap();
@@ -4655,12 +4655,12 @@ fn smartart_text_pane_edits_regenerate_the_diagram() {
 }
 
 #[test]
-fn smartart_round_trips_through_pptx_as_a_diagram() {
+fn diagram_round_trips_through_pptx_as_a_diagram() {
     let mut s = session();
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
-    s.execute("insert.smartArt", &json!({"kind": "hierarchy", "items": ["CEO", "\tCTO", "\t\tDev", "\tCFO"]})).unwrap();
-    s.execute("smartArt.style", &json!({"style": "intense"})).unwrap();
-    s.execute("smartArt.colors", &json!({"colors": "accent3"})).unwrap();
+    s.execute("insert.diagram", &json!({"kind": "hierarchy", "items": ["CEO", "\tCTO", "\t\tDev", "\tCFO"]})).unwrap();
+    s.execute("diagram.style", &json!({"style": "intense"})).unwrap();
+    s.execute("diagram.colors", &json!({"colors": "accent3"})).unwrap();
     let doc = s.doc().unwrap().doc.as_ref().clone();
     let bytes = oryn_deck_pptx::export(&doc).unwrap();
     let names: Vec<String> = {
@@ -4683,23 +4683,23 @@ fn smartart_round_trips_through_pptx_as_a_diagram() {
 
     // The Text Pane works on the imported diagram, and a second round trip keeps the edit.
     let gid = g.id.0;
-    let path = std::env::temp_dir().join(format!("oryn-deck-smartart-{}.pptx", std::process::id()));
+    let path = std::env::temp_dir().join(format!("oryn-deck-diagram-{}.pptx", std::process::id()));
     std::fs::write(&path, &bytes).unwrap();
     let mut s2 = Session::new();
     s2.execute("file.open", &json!({"path": path.to_string_lossy()})).unwrap();
     let _ = std::fs::remove_file(&path);
     s2.execute("slide.go", &json!({"index": 1})).unwrap();
-    s2.execute("smartArt.addNode", &json!({"id": gid, "index": 3, "position": "after", "text": "COO"})).unwrap();
+    s2.execute("diagram.addNode", &json!({"id": gid, "index": 3, "position": "after", "text": "COO"})).unwrap();
     let again = oryn_deck_pptx::import(&oryn_deck_pptx::export(s2.doc().unwrap().doc.as_ref()).unwrap()).unwrap();
     let d = again.slides[1].shapes.iter().find_map(|x| x.diagram.clone()).unwrap();
     assert_eq!(d.nodes.last().map(|n| (n.text.as_str(), n.level)), Some(("COO", 1)));
 }
 
 #[test]
-fn smartart_pictures_3d_styles_and_colour_variants() {
+fn diagram_pictures_3d_styles_and_colour_variants() {
     let mut s = session();
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
-    s.execute("insert.smartArt", &json!({"kind": "pictureCaption", "items": ["Lakes", "\tBlue", "Hills"]})).unwrap();
+    s.execute("insert.diagram", &json!({"kind": "pictureCaption", "items": ["Lakes", "\tBlue", "Hills"]})).unwrap();
     let pics = |s: &Session| -> Vec<oryn_deck_model::Shape> {
         let st = s.doc().unwrap();
         let g = st.doc.slides[1].shapes.iter().find(|x| x.diagram.is_some()).unwrap().clone();
@@ -4709,12 +4709,12 @@ fn smartart_pictures_3d_styles_and_colour_variants() {
     assert!(pics(&s).iter().all(|p| !matches!(p.fill, Some(oryn_deck_model::Fill::Picture(_)))));
     // A 1×1 PNG put in through a sub-point lands in its top-level node.
     let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
-    s.execute("smartArt.picture", &json!({"index": 1, "name": "p.png", "data": png})).unwrap();
+    s.execute("diagram.picture", &json!({"index": 1, "name": "p.png", "data": png})).unwrap();
     let p = pics(&s);
     assert!(matches!(p[0].fill, Some(oryn_deck_model::Fill::Picture(_))));
     assert!(!matches!(p[1].fill, Some(oryn_deck_model::Fill::Picture(_))));
     // Text edits keep the picture; reset removes it.
-    s.execute("smartArt.addNode", &json!({"text": "Woods"})).unwrap();
+    s.execute("diagram.addNode", &json!({"text": "Woods"})).unwrap();
     assert!(matches!(pics(&s)[0].fill, Some(oryn_deck_model::Fill::Picture(_))));
     assert_eq!(pics(&s).len(), 3);
     // The picture is written to the .pptx drawing.
@@ -4727,18 +4727,18 @@ fn smartart_pictures_3d_styles_and_colour_variants() {
     let m = bd.nodes[0].picture.expect("node picture read back");
     assert!(back.media(m).is_some_and(|x| !x.data.is_empty()));
     assert!(bd.nodes.iter().skip(1).all(|n| n.picture.is_none()));
-    s.execute("smartArt.picture", &json!({"index": 0, "reset": true})).unwrap();
+    s.execute("diagram.picture", &json!({"index": 0, "reset": true})).unwrap();
     assert!(pics(&s).iter().all(|p| !matches!(p.fill, Some(oryn_deck_model::Fill::Picture(_)))));
 
     // 3-D styles carry a lit bevel; colour variants round trip through .pptx.
-    s.execute("smartArt.style", &json!({"style": "cartoon"})).unwrap();
+    s.execute("diagram.style", &json!({"style": "cartoon"})).unwrap();
     let st = s.doc().unwrap();
     let g = st.doc.slides[1].shapes.iter().find(|x| x.diagram.is_some()).unwrap().clone();
     let raw = g.children().iter().find_map(|c| c.effects.as_ref().and_then(|e| e.raw3d.clone())).expect("3-D XML");
     assert!(raw.contains("scene3d") && raw.contains("softRound"));
     for (style, colors) in [("polished", "range34"), ("powder", "accent5Grad"), ("brick", "accent2")] {
-        s.execute("smartArt.style", &json!({"style": style})).unwrap();
-        s.execute("smartArt.colors", &json!({"colors": colors})).unwrap();
+        s.execute("diagram.style", &json!({"style": style})).unwrap();
+        s.execute("diagram.colors", &json!({"colors": colors})).unwrap();
         let back = oryn_deck_pptx::import(&oryn_deck_pptx::export(s.doc().unwrap().doc.as_ref()).unwrap()).unwrap();
         let d = back.slides[1].shapes.iter().find_map(|x| x.diagram.clone()).unwrap();
         assert_eq!((d.style.as_str(), d.colors.as_str()), (style, colors));
@@ -4746,25 +4746,25 @@ fn smartart_pictures_3d_styles_and_colour_variants() {
 }
 
 #[test]
-fn smartart_converts_to_and_from_text_and_shapes() {
+fn diagram_converts_to_and_from_text_and_shapes() {
     let mut s = session();
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
     s.execute("insert.textBox", &json!({"text": "Goals\nRevenue\nGrowth"})).unwrap();
     let before = s.doc().unwrap().doc.slides[1].shapes.len();
-    let gid = s.execute("smartArt.fromText", &json!({"kind": "blockList"})).unwrap()["id"].as_u64().unwrap();
+    let gid = s.execute("diagram.fromText", &json!({"kind": "blockList"})).unwrap()["id"].as_u64().unwrap();
     let st = s.doc().unwrap();
     assert_eq!(st.doc.slides[1].shapes.len(), before, "the text box is replaced, not added to");
     let d = st.doc.slides[1].shapes.iter().find_map(|x| x.diagram.clone()).unwrap();
     assert_eq!(d.nodes.iter().map(|n| n.text.as_str()).collect::<Vec<_>>(), ["Goals", "Revenue", "Growth"]);
 
     // Name and Title: titles show in their own box and survive a .pptx round trip.
-    s.execute("smartArt.layout", &json!({"id": gid, "kind": "nameTitleOrgChart"})).unwrap();
-    s.execute("smartArt.setNodes", &json!({"id": gid, "index": 0, "title": "Lead"})).unwrap();
+    s.execute("diagram.layout", &json!({"id": gid, "kind": "nameTitleOrgChart"})).unwrap();
+    s.execute("diagram.setNodes", &json!({"id": gid, "index": 0, "title": "Lead"})).unwrap();
     let back = oryn_deck_pptx::import(&oryn_deck_pptx::export(s.doc().unwrap().doc.as_ref()).unwrap()).unwrap();
     let bd = back.slides[1].shapes.iter().find_map(|x| x.diagram.clone()).unwrap();
     assert_eq!((bd.kind.as_str(), bd.nodes[0].title.as_str()), ("nameTitleOrgChart", "Lead"));
 
-    let tid = s.execute("smartArt.toText", &json!({"id": gid})).unwrap()["id"].as_u64().unwrap();
+    let tid = s.execute("diagram.toText", &json!({"id": gid})).unwrap()["id"].as_u64().unwrap();
     let st = s.doc().unwrap();
     let tb = st.doc.slides[1].shapes.iter().find(|x| x.id.0 as u64 == tid).unwrap();
     assert!(tb.diagram.is_none());
@@ -4773,7 +4773,7 @@ fn smartart_converts_to_and_from_text_and_shapes() {
     assert!(tb.text.as_ref().unwrap().paragraphs.iter().all(|p| p.runs.iter().all(|r| r.props.size.is_some_and(|z| z > 10.0))));
 
     s.execute("edit.undo", &json!({})).unwrap();
-    s.execute("smartArt.toShapes", &json!({"id": gid})).unwrap();
+    s.execute("diagram.toShapes", &json!({"id": gid})).unwrap();
     let st = s.doc().unwrap();
     let g = st.doc.slides[1].shapes.iter().find(|x| x.id.0 as u64 == gid).unwrap();
     assert!(g.diagram.is_none() && !g.children().is_empty(), "a plain group of the same shapes");
@@ -6160,7 +6160,7 @@ fn an_exhausted_id_space_refuses_growth() {
     assert!(s.execute("shape.insert", &json!({"preset": "rect", "rect": [10, 10, 100, 50]})).is_err());
     assert!(s.execute("slide.duplicate", &json!({})).is_err());
     assert!(s.execute("edit.duplicate", &json!({})).is_err());
-    assert!(s.execute("insert.smartArt", &json!({"kind": "blockList", "items": ["Plan", "Build"]})).is_err());
+    assert!(s.execute("insert.diagram", &json!({"kind": "blockList", "items": ["Plan", "Build"]})).is_err());
     assert!(s.execute("insert.textBox", &json!({"text": "Hi"})).is_err());
     // What the deck holds is untouched: same slides, same ids, no duplicates.
     let after = s.doc().unwrap().doc.clone();
@@ -8370,14 +8370,14 @@ fn shape_connect_glues_to_a_shape_inside_a_group() {
 }
 
 #[test]
-fn flip_is_refused_on_a_smartart_graphic_and_leaves_it_a_graphic() {
+fn flip_is_refused_on_a_diagram_graphic_and_leaves_it_a_graphic() {
     let mut s = session();
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
     s.execute("insert.textBox", &json!({"text": "Goals\nRevenue"})).unwrap();
-    let gid = s.execute("smartArt.fromText", &json!({"kind": "blockList"})).unwrap()["id"].as_u64().unwrap();
+    let gid = s.execute("diagram.fromText", &json!({"kind": "blockList"})).unwrap()["id"].as_u64().unwrap();
     for cmd in ["arrange.flipHorizontal", "arrange.flipVertical", "shape.flip"] {
         let e = s.execute(cmd, &json!({"ids": [gid]})).unwrap_err().to_string();
-        assert!(e.contains("Diagram") && e.contains("smartArt.layout"), "{cmd}: {e}");
+        assert!(e.contains("Diagram") && e.contains("diagram.layout"), "{cmd}: {e}");
     }
     // Grouped with another shape it cannot be flipped either: ungrouping would hand it the flip.
     let other = s.execute("insert.textBox", &json!({"text": "x"})).unwrap()["id"].as_u64().unwrap();
@@ -8385,8 +8385,8 @@ fn flip_is_refused_on_a_smartart_graphic_and_leaves_it_a_graphic() {
     let e = s.execute("shape.flip", &json!({"ids": [group]})).unwrap_err().to_string();
     assert!(e.contains("Diagram"), "{e}");
     s.execute("arrange.ungroup", &json!({"ids": [group]})).unwrap();
-    // Still a SmartArt graphic: smartArt commands keep working.
-    s.execute("smartArt.layout", &json!({"id": gid, "kind": "cycle"})).unwrap();
+    // Still a diagram: diagram commands keep working.
+    s.execute("diagram.layout", &json!({"id": gid, "kind": "cycle"})).unwrap();
     // Ordinary shapes still flip.
     let b = s.execute("insert.textBox", &json!({"text": "x"})).unwrap();
     let id = b["id"].as_u64().unwrap();
@@ -8576,14 +8576,14 @@ fn editor_replacements_report_autocorrection_and_cancel_only_the_open_session() 
 }
 
 #[test]
-fn smartart_colors_layout_and_style_answer_the_regenerated_ids() {
+fn diagram_colors_layout_and_style_answer_the_regenerated_ids() {
     let mut s = session();
-    let r = s.execute("insert.smartArt", &json!({"kind": "process"})).unwrap();
+    let r = s.execute("insert.diagram", &json!({"kind": "process"})).unwrap();
     let gid = r["id"].clone();
     for (cmd, params) in [
-        ("smartArt.colors", json!({"id": gid, "colors": "colorful"})),
-        ("smartArt.layout", json!({"id": gid, "kind": "cycle"})),
-        ("smartArt.style", json!({"id": gid, "style": "intense"})),
+        ("diagram.colors", json!({"id": gid, "colors": "colorful"})),
+        ("diagram.layout", json!({"id": gid, "kind": "cycle"})),
+        ("diagram.style", json!({"id": gid, "style": "intense"})),
     ] {
         let a = s.execute(cmd, &params).unwrap();
         assert_eq!(a["id"], gid, "{cmd}: {a}");

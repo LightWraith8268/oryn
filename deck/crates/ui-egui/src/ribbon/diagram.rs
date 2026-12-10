@@ -1,5 +1,5 @@
 use super::arrange::arrange_group;
-use super::galleries::{LayoutPick, smartart_gallery};
+use super::galleries::{LayoutPick, diagram_gallery};
 use super::{Icon, SlideApp, Value, json};
 use craft::menu::ribbon::{RibbonGroup, RibbonRow};
 use craft::ui::buttons::{Arrangement, Button};
@@ -15,9 +15,9 @@ fn menu_enabled(ui: &egui::Ui, command: &str) -> bool {
 }
 
 /// Opens the diagram's outline, layout, style and arrangement groups.
-pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    let sel = app.session.active().and_then(oryn_deck_engine::cmd::smartart::selected);
-    let selected_row = app.ui.smartart_row;
+pub(crate) fn diagram_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    let sel = app.session.active().and_then(oryn_deck_engine::cmd::diagram::selected);
+    let selected_row = app.ui.diagram_row;
     let (gid, n, kind, style, colors) = match &sel {
         Some((id, d)) => (Some(id.0), d.nodes.len(), d.kind.clone(), d.style.clone(), d.colors.clone()),
         None => (None, 0, String::new(), String::new(), String::new()),
@@ -26,9 +26,9 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     let add_index = if n == 0 { Value::Null } else { json!(at) };
     let outline = sel.map(|(_, d)| d.nodes);
 
-    row.group(RibbonGroup::new("diagram.create", "Create Graphic", Icon::SmartArt.id().into()), |ui| {
-        Button::command(CommandRef::with_params("view.pane", json!({"pane": "smartart", "toggle": true})))
-            .icon(Icon::SmartArt.id())
+    row.group(RibbonGroup::new("diagram.create", "Create Graphic", Icon::Diagram.id().into()), |ui| {
+        Button::command(CommandRef::with_params("view.pane", json!({"pane": "diagram", "toggle": true})))
+            .icon(Icon::Diagram.id())
             .label(tl!("Text Pane"))
             .arrangement(Arrangement::Stacked)
             .tooltip(tl!("Type and organise the diagram's text"))
@@ -39,9 +39,9 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 let opener = Button::new(tl!("Add Shape"))
                     .icon(Icon::Plus.id())
                     .trailing_icon(DisclosureGlyph::menu_button())
-                    .enabled(menu_enabled(ui, "smartArt.addNode"))
+                    .enabled(menu_enabled(ui, "diagram.addNode"))
                     .show(ui);
-                Button::command(CommandRef::with_params("app.smartArtPictureDialog", json!({"id": gid, "index": at})))
+                Button::command(CommandRef::with_params("app.diagramPictureDialog", json!({"id": gid, "index": at})))
                     .icon(Icon::Picture.id())
                     .label(tl!("Insert Picture"))
                     .enabled(kind.starts_with("picture") && n > 0)
@@ -58,7 +58,7 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     ("Add Shape Below", "below"),
                     ("Add Assistant", "assistant"),
                 ] {
-                    if MenuItem::command(CommandRef::with_params("smartArt.addNode", json!({"id": gid, "index": add_index, "position": position})))
+                    if MenuItem::command(CommandRef::with_params("diagram.addNode", json!({"id": gid, "index": add_index, "position": position})))
                         .label(label)
                         .show(ui)
                         .ran
@@ -67,8 +67,7 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     }
                 }
             });
-            for (label, command, icon) in [("Promote", "smartArt.promote", Icon::DecreaseIndent), ("Demote", "smartArt.demote", Icon::IncreaseIndent)]
-            {
+            for (label, command, icon) in [("Promote", "diagram.promote", Icon::DecreaseIndent), ("Demote", "diagram.demote", Icon::IncreaseIndent)] {
                 Button::command(CommandRef::with_params(command, json!({"id": gid, "index": at}))).icon(icon.id()).label(tl!(label)).show(ui);
             }
         });
@@ -77,55 +76,55 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         let opener = Button::new(tl!("Layouts"))
             .icon(Icon::Layout.id())
             .trailing_icon(DisclosureGlyph::menu_button())
-            .enabled(menu_enabled(ui, "smartArt.layout"))
+            .enabled(menu_enabled(ui, "diagram.layout"))
             .show(ui);
         Menu::new(tl!("Layouts")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
             let pick = LayoutPick {
-                cmd: "smartArt.layout",
+                cmd: "diagram.layout",
                 extra: json!({"id": gid}),
                 current: &kind,
                 style: &style,
                 colors: &colors,
                 nodes: outline.as_deref(),
             };
-            smartart_gallery(app, ui, cx, pick);
+            diagram_gallery(app, ui, cx, pick);
         });
         let opener = Button::new(tl!("Convert"))
             .icon(Icon::Layout.id())
             .trailing_icon(DisclosureGlyph::menu_button())
-            .enabled(menu_enabled(ui, "smartArt.toText"))
+            .enabled(menu_enabled(ui, "diagram.toText"))
             .show(ui);
         Menu::new(tl!("Convert")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
-            for (command, label) in [("smartArt.toText", "Convert to Text"), ("smartArt.toShapes", "Convert to Shapes")] {
+            for (command, label) in [("diagram.toText", "Convert to Text"), ("diagram.toShapes", "Convert to Shapes")] {
                 if MenuItem::command(CommandRef::with_params(command, json!({"id": gid}))).label(tl!(label)).show(ui).ran {
                     cx.request_close();
                 }
             }
         });
     });
-    row.group(RibbonGroup::new("diagram.styles", "Diagram Styles", Icon::SmartArt.id().into()), |ui| {
+    row.group(RibbonGroup::new("diagram.styles", "Diagram Styles", Icon::Diagram.id().into()), |ui| {
         let opener = Button::new(tl!("Change Colors"))
             .icon(Icon::ChangeChartType.id())
             .trailing_icon(DisclosureGlyph::menu_button())
-            .enabled(menu_enabled(ui, "smartArt.colors"))
+            .enabled(menu_enabled(ui, "diagram.colors"))
             .show(ui);
         let mut entries = Vec::new();
-        for (key, label) in oryn_deck_engine::cmd::smartart::COLORS {
+        for (key, label) in oryn_deck_engine::cmd::diagram::COLORS {
             if matches!(key, "range23" | "accent1" | "accent1Grad") {
                 entries.push(Entry::separator());
             }
             entries.push(Entry::new(key, label).checked(colors == key || (colors.is_empty() && key == "colorful")));
         }
         if let Some(colors) = Menu::new(tl!("Change Colors")).values().opened_by(&opener.response, Trigger::Click).pick(ui, &entries).picked {
-            let _ = app.run("smartArt.colors", json!({"id": gid, "colors": colors}));
+            let _ = app.run("diagram.colors", json!({"id": gid, "colors": colors}));
         }
         let opener = Button::new(tl!("Diagram Styles"))
-            .icon(Icon::SmartArt.id())
+            .icon(Icon::Diagram.id())
             .trailing_icon(DisclosureGlyph::menu_button())
-            .enabled(menu_enabled(ui, "smartArt.style"))
+            .enabled(menu_enabled(ui, "diagram.style"))
             .show(ui);
         let mut entries = Vec::new();
-        for (key, label) in oryn_deck_engine::cmd::smartart::STYLES {
+        for (key, label) in oryn_deck_engine::cmd::diagram::STYLES {
             if key == "polished" {
                 entries.push(Entry::separator());
                 entries.push(Entry::heading(tl!("3-D")));
@@ -133,7 +132,7 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             entries.push(Entry::new(key, label).checked(style == key || (style.is_empty() && key == "flat")));
         }
         if let Some(style) = Menu::new(tl!("Diagram Styles")).values().opened_by(&opener.response, Trigger::Click).pick(ui, &entries).picked {
-            let _ = app.run("smartArt.style", json!({"id": gid, "style": style}));
+            let _ = app.run("diagram.style", json!({"id": gid, "style": style}));
         }
     });
     arrange_group(app, row);

@@ -5,7 +5,7 @@ use super::{
     ShapeId, ShapeKind, TextBody, Value, Xfrm, bad, bool_or, current_shapes, is_kind, json, shape_of, str_param, targets, xfrm_of,
 };
 
-/// The SmartArt group that `id` is, or is inside.
+/// The Diagram group that `id` is, or is inside.
 fn diagram_group(shapes: &[Shape], id: ShapeId) -> Option<&Shape> {
     for sh in shapes {
         if sh.id == id && sh.diagram.is_some() {
@@ -23,7 +23,7 @@ fn diagram_group(shapes: &[Shape], id: ShapeId) -> Option<&Shape> {
     None
 }
 
-/// The SmartArt graphic the selection is (or is inside), with its outline as the Text Pane shows it.
+/// The diagram the selection is (or is inside), with its outline as the Text Pane shows it.
 pub fn selected(st: &crate::DocState) -> Option<(ShapeId, Diagram)> {
     let shapes = current_shapes(&st.doc, &st.selection)?;
     let g = st.selection.shapes.iter().find_map(|id| diagram_group(shapes, *id))?;
@@ -75,7 +75,7 @@ fn index(p: &Value, cmd: &str) -> Result<usize> {
     p.get("index").and_then(Value::as_u64).and_then(|v| usize::try_from(v).ok()).ok_or_else(|| bad(cmd, "index is required"))
 }
 
-/// Insert a new SmartArt graphic (`insert.smartArt`).
+/// Insert a new diagram (`insert.diagram`).
 pub fn insert(s: &mut Session, kind: &str, mut nodes: Vec<DiagramNode>) -> Result<Value> {
     let kind = if is_kind(kind) { kind } else { "process" };
     if nodes.is_empty() {
@@ -86,8 +86,8 @@ pub fn insert(s: &mut Session, kind: &str, mut nodes: Vec<DiagramNode>) -> Resul
     let size = s.doc()?.doc.slide_size;
     let area = Xfrm::new(size.width * 0.1, size.height * 0.28, size.width * 0.8, size.height * 0.6);
     let id = s.edit(|doc, sel| {
-        let children = regenerate("insert.smartArt", doc, &d, area)?;
-        let id = ShapeId(doc.alloc_id().ok_or_else(|| bad("insert.smartArt", NO_ID_SPACE))?);
+        let children = regenerate("insert.diagram", doc, &d, area)?;
+        let id = ShapeId(doc.alloc_id().ok_or_else(|| bad("insert.diagram", NO_ID_SPACE))?);
         let g = Shape {
             id,
             name: format!("Diagram ({kind})"),
@@ -105,7 +105,7 @@ pub fn insert(s: &mut Session, kind: &str, mut nodes: Vec<DiagramNode>) -> Resul
 }
 
 pub(super) fn nodes(s: &mut Session, p: &Value) -> Result<Value> {
-    let gid = target_group(s, p, "smartArt.nodes")?;
+    let gid = target_group(s, p, "diagram.nodes")?;
     let g = shape_of(s, gid)?;
     let mut d = g.diagram.unwrap_or_default();
     if let ShapeKind::Group { children, .. } = &g.kind {
@@ -115,7 +115,7 @@ pub(super) fn nodes(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 pub(super) fn set_nodes(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.setNodes";
+    const CMD: &str = "diagram.setNodes";
     let given: Option<Vec<DiagramNode>> = match (p.get("nodes"), p.get("lines").and_then(Value::as_array)) {
         (Some(v), _) => Some(serde_json::from_value(v.clone()).map_err(|e| bad(CMD, e.to_string()))?),
         (None, Some(a)) => Some(nodes_from_lines(a.iter().filter_map(Value::as_str))),
@@ -142,34 +142,34 @@ pub(super) fn add_node(s: &mut Session, p: &Value) -> Result<Value> {
     let i = p.get("index").and_then(Value::as_u64).and_then(|v| usize::try_from(v).ok());
     let pos = str_param(p, "position").unwrap_or("after").to_string();
     let text = str_param(p, "text").unwrap_or("").to_string();
-    edit_diagram(s, p, "smartArt.addNode", |d| {
+    edit_diagram(s, p, "diagram.addNode", |d| {
         let at = add(&mut d.nodes, i, &pos, &text);
         Ok(json!({"index": at}))
     })
 }
 
 pub(super) fn remove_node(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.removeNode";
+    const CMD: &str = "diagram.removeNode";
     let i = index(p, CMD)?;
     edit_diagram(s, p, CMD, |d| if remove(&mut d.nodes, i) { Ok(Value::Null) } else { Err(bad(CMD, "no such node")) })
 }
 
 pub(super) fn promote(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.promote";
+    const CMD: &str = "diagram.promote";
     let i = index(p, CMD)?;
     edit_diagram(s, p, CMD, |d| if promote_node(&mut d.nodes, i) { Ok(Value::Null) } else { Err(bad(CMD, "already at the top level")) })
 }
 
 pub(super) fn demote(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.demote";
+    const CMD: &str = "diagram.demote";
     let i = index(p, CMD)?;
     edit_diagram(s, p, CMD, |d| if demote_node(&mut d.nodes, i) { Ok(Value::Null) } else { Err(bad(CMD, "nothing above to demote under")) })
 }
 
-/// Convert to SmartArt: the selected text shape's paragraphs become the nodes of a new graphic in
+/// Convert to Diagram: the selected text shape's paragraphs become the nodes of a new graphic in
 /// the shape's place.
 pub(super) fn from_text(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.fromText";
+    const CMD: &str = "diagram.fromText";
     let kind = str_param(p, "kind").filter(|k| is_kind(k)).unwrap_or("list").to_string();
     let id = *targets(s, p)?.first().ok_or_else(|| bad(CMD, "select a text box"))?;
     let (area, nodes) = {
@@ -220,7 +220,7 @@ pub(super) fn from_text(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// Convert to Text: a text box with the outline, one bulleted paragraph per node.
 pub(super) fn to_text(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.toText";
+    const CMD: &str = "diagram.toText";
     let gid = target_group(s, p, CMD)?;
     let (_, d) = selected_for(s, gid).ok_or_else(|| bad(CMD, "select a Diagram graphic"))?;
     // The sizes the graphic's text shows at: its titles' and its bullets' (shrunk to fit included).
@@ -267,7 +267,7 @@ pub(super) fn to_text(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// Convert to Shapes: keep the drawing as an ordinary group.
 pub(super) fn to_shapes(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.toShapes";
+    const CMD: &str = "diagram.toShapes";
     let gid = target_group(s, p, CMD)?;
     s.edit(|doc, sel| {
         let shapes = crate::shapes_mut(doc, sel).ok_or_else(|| bad(CMD, "no slide"))?;
@@ -320,7 +320,7 @@ fn selected_for(s: &Session, gid: ShapeId) -> Option<(ShapeId, Diagram)> {
 }
 
 pub(super) fn set_picture(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.picture";
+    const CMD: &str = "diagram.picture";
     let i = index(p, CMD)?;
     let media = if bool_or(p, "reset", false) {
         None
@@ -349,7 +349,7 @@ fn regenerated(s: &Session, gid: ShapeId) -> Value {
 }
 
 pub(super) fn change_style(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.style";
+    const CMD: &str = "diagram.style";
     let v = str_param(p, "style").filter(|k| STYLES.iter().any(|(id, _)| id == k)).ok_or_else(|| bad(CMD, "unknown style"))?.to_string();
     let gid = target_group(s, p, CMD)?;
     edit_diagram(s, p, CMD, |d| {
@@ -363,7 +363,7 @@ pub(super) fn change_style(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 pub(super) fn change_colors(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.colors";
+    const CMD: &str = "diagram.colors";
     let v = str_param(p, "colors").filter(|k| COLORS.iter().any(|(id, _)| id == k)).ok_or_else(|| bad(CMD, "unknown colours"))?.to_string();
     let gid = target_group(s, p, CMD)?;
     edit_diagram(s, p, CMD, |d| {
@@ -377,7 +377,7 @@ pub(super) fn change_colors(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 pub(super) fn change_layout(s: &mut Session, p: &Value) -> Result<Value> {
-    const CMD: &str = "smartArt.layout";
+    const CMD: &str = "diagram.layout";
     let kind = str_param(p, "kind").filter(|k| is_kind(k)).ok_or_else(|| bad(CMD, "unknown layout"))?.to_string();
     let gid = target_group(s, p, CMD)?;
     edit_diagram(s, p, CMD, |d| {

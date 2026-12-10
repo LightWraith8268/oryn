@@ -10,7 +10,7 @@ use crate::{Services, SlideApp};
 
 fn levels(h: &Harness<'_, SlideApp>) -> Vec<(String, u8)> {
     let st = h.state().session.active().unwrap();
-    let (_, d) = oryn_deck_engine::cmd::smartart::selected(st).unwrap();
+    let (_, d) = oryn_deck_engine::cmd::diagram::selected(st).unwrap();
     d.nodes.into_iter().map(|n| (n.text, n.level)).collect()
 }
 
@@ -22,9 +22,9 @@ fn line<'a>(h: &'a Harness<'_, SlideApp>, v: &'a str) -> egui_kittest::Node<'a> 
 fn text_pane_types_adds_and_demotes() {
     let mut s = Session::with_new();
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
-    s.execute("insert.smartArt", &json!({"kind": "list", "items": ["Plan", "Build"]})).unwrap();
+    s.execute("insert.diagram", &json!({"kind": "list", "items": ["Plan", "Build"]})).unwrap();
     let mut h = harness(s, Services::default());
-    h.state_mut().ui.pane = Some("smartart".into());
+    h.state_mut().ui.pane = Some("diagram".into());
     h.run_steps(3);
     assert!(h.query_all_by_label("Text Pane").any(|n| n.accesskit_node().role() != egui::accesskit::Role::Button), "the pane is titled");
     let initial = levels(&h);
@@ -99,7 +99,7 @@ fn text_pane_types_adds_and_demotes() {
 }
 
 #[test]
-fn home_convert_to_smartart_gallery_converts_the_text() {
+fn home_convert_to_diagram_gallery_converts_the_text() {
     let mut s = Session::with_new();
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
     s.execute("insert.textBox", &json!({"text": "Goals\nRevenue\nGrowth"})).unwrap();
@@ -107,11 +107,11 @@ fn home_convert_to_smartart_gallery_converts_the_text() {
     h.run_steps(3);
     h.get_by_label("Convert to Diagram").click();
     h.run_steps(3);
-    let layout = oryn_deck_engine::cmd::smartart::LAYOUTS.iter().find(|(kind, _)| *kind == "blockList").unwrap();
+    let layout = oryn_deck_engine::cmd::diagram::LAYOUTS.iter().find(|(kind, _)| *kind == "blockList").unwrap();
     h.get_by_role_and_label(egui::accesskit::Role::ListItem, layout.1).click();
     h.run_steps(3);
     let st = h.state().session.active().unwrap();
-    let (_, d) = oryn_deck_engine::cmd::smartart::selected(st).expect("the text became a Diagram graphic");
+    let (_, d) = oryn_deck_engine::cmd::diagram::selected(st).expect("the text became a Diagram graphic");
     assert_eq!(d.kind, layout.0);
     assert_eq!(d.nodes.len(), 3);
 }
@@ -121,15 +121,15 @@ fn layout_gallery_shows_cached_pictures_and_previews_on_hover() {
     let _gpu = crate::gpu_lock::gpu_lock();
     let mut s = Session::with_new();
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
-    s.execute("insert.smartArt", &json!({"kind": "process", "items": ["Plan", "Build", "Ship"]})).unwrap();
+    s.execute("insert.diagram", &json!({"kind": "process", "items": ["Plan", "Build", "Ship"]})).unwrap();
     let mut h = harness_with(s, Services::default(), Harness::builder().with_size(egui::vec2(1600.0, 900.0)).with_step_dt(1.0 / 60.0), |_| {});
-    h.state_mut().ui.tab = "SmartArt Design".into();
+    h.state_mut().ui.tab = "Diagram Design".into();
     h.run_steps(3);
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Layouts").click();
     h.run_steps(3);
     let first = crate::ribbon::diagram_thumbs::thumbnails(&h.ctx).cache().statistics(&h.ctx);
     assert!(first.entries > 0, "gallery pictures were drawn");
-    let layout = oryn_deck_engine::cmd::smartart::LAYOUTS.iter().find(|(kind, _)| *kind == "verticalBoxList").unwrap();
+    let layout = oryn_deck_engine::cmd::diagram::LAYOUTS.iter().find(|(kind, _)| *kind == "verticalBoxList").unwrap();
     h.get_by_role_and_label(egui::accesskit::Role::ListItem, layout.1).hover();
     // The tile's rich tip opens after the pointer rests; each harness step advances 1/60 s.
     h.run_steps(60);
@@ -141,7 +141,7 @@ fn layout_gallery_shows_cached_pictures_and_previews_on_hover() {
     h.get_by_role_and_label(egui::accesskit::Role::ListItem, layout.1).click();
     h.run_steps(3);
     let st = h.state().session.active().unwrap();
-    assert_eq!(oryn_deck_engine::cmd::smartart::selected(st).unwrap().1.kind, layout.0);
+    assert_eq!(oryn_deck_engine::cmd::diagram::selected(st).unwrap().1.kind, layout.0);
 }
 
 /// The layout gallery marks the selected graphic's own layout as the current tile, and no other.
@@ -150,13 +150,13 @@ fn layout_gallery_marks_the_graphics_current_layout() {
     let _gpu = crate::gpu_lock::gpu_lock();
     let mut s = Session::with_new();
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
-    s.execute("insert.smartArt", &json!({"kind": "process", "items": ["Plan", "Build", "Ship"]})).unwrap();
+    s.execute("insert.diagram", &json!({"kind": "process", "items": ["Plan", "Build", "Ship"]})).unwrap();
     let mut h = harness_with(s, Services::default(), Harness::builder().with_size(egui::vec2(1600.0, 900.0)).with_step_dt(1.0 / 60.0), |_| {});
-    h.state_mut().ui.tab = "SmartArt Design".into();
+    h.state_mut().ui.tab = "Diagram Design".into();
     h.run_steps(3);
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Layouts").click();
     h.run_steps(3);
-    let label = |kind: &str| oryn_deck_engine::cmd::smartart::LAYOUTS.iter().find(|(key, _)| *key == kind).unwrap().1;
+    let label = |kind: &str| oryn_deck_engine::cmd::diagram::LAYOUTS.iter().find(|(key, _)| *key == kind).unwrap().1;
     let selected = |label: &str| h.get_by_role_and_label(egui::accesskit::Role::ListItem, label).accesskit_node().is_selected();
     assert_eq!(selected(label("process")), Some(true), "the graphic's layout is the current tile");
     assert_ne!(selected(label("list")), Some(true), "another layout is not marked");

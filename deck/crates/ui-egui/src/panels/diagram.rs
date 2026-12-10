@@ -14,16 +14,16 @@ struct LineAction {
     structure: Option<(&'static str, usize)>,
 }
 
-/// SmartArt Text Pane: one line per node, indented by level. Enter adds a line after, Tab and
+/// Diagram Text Pane: one line per node, indented by level. Enter adds a line after, Tab and
 /// Shift+Tab demote and promote, Backspace in an empty line removes it.
-pub(super) fn smartart(app: &mut SlideApp, ui: &mut Ui) {
-    let Some((gid, d)) = app.session.active().and_then(oryn_deck_engine::cmd::smartart::selected) else {
+pub(super) fn diagram(app: &mut SlideApp, ui: &mut Ui) {
+    let Some((gid, d)) = app.session.active().and_then(oryn_deck_engine::cmd::diagram::selected) else {
         Text::new(tl!("Select a Diagram graphic to edit its text.")).show(ui);
         return;
     };
     let mut texts: Vec<String> = d.nodes.iter().map(|node| node.text.clone()).collect();
-    let requested_focus = app.smartart_focus;
-    let active_row = app.ui.smartart_row;
+    let requested_focus = app.diagram_focus;
+    let active_row = app.ui.diagram_row;
     let mut pane = Stack::new().sizing(Sizing::FillWidth).gap(Gap::Row).show(ui, |ui, _| {
         let rows = Stack::new()
             .sizing(Sizing::FillWidth)
@@ -63,9 +63,9 @@ pub(super) fn smartart(app: &mut SlideApp, ui: &mut Ui) {
                 let add = Button::new(tl!("+ Add")).show(ui).clicked();
                 let remove = Button::new(tl!("Remove")).show(ui).clicked();
                 if remove && !d.nodes.is_empty() {
-                    Some(("smartArt.removeNode", index.saturating_sub(1)))
+                    Some(("diagram.removeNode", index.saturating_sub(1)))
                 } else if add {
-                    Some(("smartArt.addNode", index + 1))
+                    Some(("diagram.addNode", index + 1))
                 } else {
                     None
                 }
@@ -81,12 +81,12 @@ pub(super) fn smartart(app: &mut SlideApp, ui: &mut Ui) {
                 }
             }
             let structure = if out.submitted {
-                Some(("smartArt.addNode", *i + 1))
+                Some(("diagram.addNode", *i + 1))
             } else if let Some(demote) = out.tab {
-                Some((if demote { "smartArt.demote" } else { "smartArt.promote" }, *i))
+                Some((if demote { "diagram.demote" } else { "diagram.promote" }, *i))
             } else if out.empty_backspace && d.nodes.get(*i).is_some_and(|node| node.text.is_empty()) && d.nodes.len() > 1 {
                 // TextField::update reports only Backspace on an already empty draft, not the deletion that empties it.
-                Some(("smartArt.removeNode", i.saturating_sub(1)))
+                Some(("diagram.removeNode", i.saturating_sub(1)))
             } else {
                 None
             };
@@ -104,10 +104,10 @@ pub(super) fn smartart(app: &mut SlideApp, ui: &mut Ui) {
     let actions = pane
         .settle(|_, (actions, focused_row, requested_shown)| {
             if let Some(row) = *focused_row {
-                app.ui.smartart_row = row;
+                app.ui.diagram_row = row;
             }
             if *requested_shown {
-                app.smartart_focus = None;
+                app.diagram_focus = None;
             }
             std::mem::take(actions)
         })
@@ -117,20 +117,20 @@ pub(super) fn smartart(app: &mut SlideApp, ui: &mut Ui) {
             && let Some(current) = texts.get_mut(action.index)
             && *current != text
         {
-            if app.run("smartArt.setNodes", json!({"id": gid.0, "index": action.index, "text": text})).is_err() {
+            if app.run("diagram.setNodes", json!({"id": gid.0, "index": action.index, "text": text})).is_err() {
                 continue;
             }
             *current = text;
         }
         let Some((command, fallback)) = action.structure else { continue };
         let mut params = json!({"id": gid.0, "index": action.index});
-        if command == "smartArt.addNode" {
+        if command == "diagram.addNode" {
             params["position"] = json!("after");
         }
         if let Ok(result) = app.run(command, params) {
             let row = result.get("index").and_then(Value::as_u64).and_then(|index| usize::try_from(index).ok()).unwrap_or(fallback);
-            app.ui.smartart_row = row;
-            app.smartart_focus = Some(row);
+            app.ui.diagram_row = row;
+            app.diagram_focus = Some(row);
         }
     }
 }

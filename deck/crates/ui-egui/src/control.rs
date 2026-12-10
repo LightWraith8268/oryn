@@ -1246,9 +1246,9 @@ mod tests {
             Err(format!("{method} was not answered").into())
         };
         // Both requests are in the channel when the frame starts, so both are taken before its passes.
-        let smartart = json!({"command": "insert.smartArt", "params": {"kind": "process", "items": ["Plan", "Shoot", "Edit"]}});
-        let (insert, inserted) = ControlRequest::new("engine.execute", smartart);
-        let (tab, shown) = ControlRequest::new("ui.set", json!({"tab": "SmartArt Design"}));
+        let diagram = json!({"command": "insert.diagram", "params": {"kind": "process", "items": ["Plan", "Shoot", "Edit"]}});
+        let (insert, inserted) = ControlRequest::new("engine.execute", diagram);
+        let (tab, shown) = ControlRequest::new("ui.set", json!({"tab": "Diagram Design"}));
         sender.send(insert).map_err(|_| "control channel closed")?;
         sender.send(tab).map_err(|_| "control channel closed")?;
         harness.run_steps(1);

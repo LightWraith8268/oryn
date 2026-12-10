@@ -146,7 +146,7 @@ impl PhType {
             PhType::Body | PhType::Obj => "Click to add text",
             PhType::Chart => "Click icon to add chart",
             PhType::Table => "Click icon to add table",
-            PhType::Diagram => "Click icon to add SmartArt graphic",
+            PhType::Diagram => "Click icon to add a diagram",
             PhType::Media => "Click icon to add media",
             PhType::Picture | PhType::ClipArt => "Click icon to add picture",
             PhType::Date => "Date",
@@ -323,13 +323,13 @@ pub enum ShapeKind {
         #[serde(default)]
         poster: Option<MediaId>,
     },
-    /// Something we read but don't model (SmartArt without fallback, OLE…): its XML is kept and its
+    /// Something we read but don't model (Diagram without fallback, OLE…): its XML is kept and its
     /// fallback picture, if any, is shown.
     Opaque {
         xml: String,
         preview: Option<MediaId>,
         label: String,
-        /// The parts its XML points to (SmartArt data, an OLE embedding…), so a save writes them
+        /// The parts its XML points to (Diagram data, an OLE embedding…), so a save writes them
         /// back: (relationship id used in `xml`, relationship type, the part as a media item).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         parts: Vec<(String, String, MediaId)>,
@@ -368,12 +368,12 @@ pub struct Shape {
     /// Unmodelled XML kept for round-trip (extension lists etc.).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub raw_ext: Option<String>,
-    /// On a SmartArt group: the diagram's text outline, from which its shapes are regenerated.
+    /// On a Diagram group: the diagram's text outline, from which its shapes are regenerated.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub diagram: Option<Diagram>,
 }
 
-/// A SmartArt diagram's data: its layout and its outline of nodes (the Text Pane).
+/// A Diagram diagram's data: its layout and its outline of nodes (the Text Pane).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Diagram {
@@ -381,7 +381,7 @@ pub struct Diagram {
     /// blockCycle, radial, hierarchy, pyramid, invertedPyramid, matrix or titledMatrix.
     pub kind: String,
     pub nodes: Vec<DiagramNode>,
-    /// SmartArt Style: `flat` (default), `subtle`, `intense` or `outline`.
+    /// Diagram Style: `flat` (default), `subtle`, `intense` or `outline`.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub style: String,
     /// Change Colors: `colorful` (default: each shape its own accent) or `accent1`…`accent6`.

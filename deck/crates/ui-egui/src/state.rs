@@ -58,7 +58,7 @@ pub struct UiState {
     pub notes_height: f32,
     pub thumbs_width: f32,
     /// Open task pane: `format`, `animation`, `selection`, `comments`, `designer`, `background`,
-    /// `smartart` (Text Pane), `thesaurus`, `revisions`.
+    /// `diagram` (Text Pane), `thesaurus`, `revisions`.
     pub pane: Option<String>,
     pub pane_width: f32,
     pub ruler: bool,
@@ -78,8 +78,8 @@ pub struct UiState {
     pub ui_scale: f32,
     /// Format Shape pane: tab (`fill`, `effects`, `size`, `picture`, `text`).
     pub format_tab: String,
-    /// The Text Pane's current SmartArt line (Add Shape, Promote and Demote act on it).
-    pub smartart_row: usize,
+    /// The Text Pane's current Diagram line (Add Shape, Promote and Demote act on it).
+    pub diagram_row: usize,
     pub grayscale: bool,
     /// Comment the Review Previous/Next buttons last landed on: `(slide, index)`.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -115,7 +115,7 @@ impl Default for UiState {
             show_keep_cursor: false,
             ui_scale: 1.0,
             format_tab: "fill".into(),
-            smartart_row: 0,
+            diagram_row: 0,
             grayscale: false,
             comment_focus: None,
             qat: qat::defaults(),

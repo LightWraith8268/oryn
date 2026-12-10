@@ -23,7 +23,7 @@ fn harness() -> (Harness<'static, SlideApp>, Vec<ShapeId>) {
         ("shape.insert", json!({"preset": "rect", "rect": [100.0, 100.0, 200.0, 120.0]})),
         ("insert.picture", json!({"data": oryn_deck_engine::cmd::base64_encode(&png), "name": "a.png", "rect": [100, 100, 400, 200]})),
         ("insert.table", json!({"rows": 2, "cols": 2, "rect": [80, 80, 600, 160]})),
-        ("insert.smartArt", json!({"kind": "process", "items": ["Plan", "Build", "Ship"]})),
+        ("insert.diagram", json!({"kind": "process", "items": ["Plan", "Build", "Ship"]})),
         ("insert.chart", json!({})),
     ] {
         s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
@@ -114,7 +114,7 @@ fn no_collection_shares_a_scrolling_body() {
     }
     // The tallest menus are the Insert tab's galleries; the Icons library is one.
     assert!(insert.iter().any(|label| label == "Icons"), "Insert ▸ Icons is opened, among {insert:?}");
-    for (shape, tabs) in shapes.iter().zip([&["Shape Format"][..], &["Picture Format"], &["Table Design", "Layout"], &["SmartArt Design"]]) {
+    for (shape, tabs) in shapes.iter().zip([&["Shape Format"][..], &["Picture Format"], &["Table Design", "Layout"], &["Diagram Design"]]) {
         select(&mut h, *shape);
         for tab in tabs {
             open_tab_menus(&mut h, tab);
@@ -144,7 +144,7 @@ fn no_collection_shares_a_scrolling_body() {
         close_dialogs(&mut h);
     }
 
-    for pane in ["format", "background", "animation", "selection", "comments", "designer", "smartart", "thesaurus", "revisions"] {
+    for pane in ["format", "background", "animation", "selection", "comments", "designer", "diagram", "thesaurus", "revisions"] {
         let _opening = Opening(format!("the {pane} pane"));
         h.state_mut().run("view.pane", json!({"pane": pane})).unwrap();
         h.run_steps(3);

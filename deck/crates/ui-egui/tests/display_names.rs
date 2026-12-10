@@ -1,8 +1,53 @@
 //! Guard the production display surfaces without banning compatibility identifiers or notices.
 use std::path::{Path, PathBuf};
 
-const BANNED: &[&str] = &["SmartArt", "WordArt"];
-const ALLOWED: &[&str] = &["SmartArt Design"];
+// Other companies' product and feature names. None of these may reach a display surface:
+// menus, dialogs, tooltips, command labels, errors or generated object names. Describing the
+// file format in a comment is fine — the guard reads string literals only.
+//
+// Deliberately absent, because they are ordinary English and the guard matches whole words
+// only on a case-sensitive basis: Word, Access, Pages, Numbers, Sketch, Canvas. A label that
+// needs one of those words is not naming a product.
+const BANNED: &[&str] = &[
+    // The suite this one is a clean-room reimplementation of.
+    "SmartArt",
+    "WordArt",
+    "ClipArt",
+    "PowerPoint",
+    "Microsoft",
+    "Excel",
+    "OneNote",
+    "SharePoint",
+    "Keynote",
+    // The suites the other Oryn applications are measured against.
+    "Photoshop",
+    "Illustrator",
+    "InDesign",
+    "Premiere",
+    "Lightroom",
+    "Acrobat",
+    "Audition",
+    "Figma",
+    "Canva",
+    "AutoCAD",
+    "SolidWorks",
+    // The project this code was forked from. `oryn-rebrand scan` covers the tree; this covers
+    // the display surfaces it does not read.
+    "ArtCraft",
+    "DeckCraft",
+    "WordCraft",
+    "PhotoCraft",
+];
+
+// A display string that may keep a banned word, each with its reason. The compatibility
+// exception for the `SmartArt Design` tab key was retired when the identifiers were renamed;
+// see `docs/feature-names.md`.
+//
+// What remains is the disclaimer, and it is the one place the name has to appear: a notice
+// that this project is not connected to that company cannot be written without naming them,
+// and saying so protects both sides. Matched in full, so the words cannot drift into a label.
+const ALLOWED: &[&str] =
+    &["An open-source, clean-room project. Not affiliated with Microsoft.", "Open source under GPL-3.0-or-later. Not affiliated with Microsoft."];
 const ROOTS: &[&str] = &["src", "../engine/src/cmd"];
 
 fn is_word(c: char) -> bool {
@@ -181,7 +226,7 @@ fn guard_distinguishes_labels_from_identifiers_and_comments() {
     }
     assert!(!banned_display("filter.cameraRaw"));
     assert!(!banned_display("tool.guidedUpright"));
-    assert!(!banned_display("insert.smartArt"));
+    assert!(!banned_display("insert.diagram"));
     assert_eq!(literals("// \"ignored\"\n/* \"ignored\" */ \"label\""), ["label"]);
     assert_eq!(literals("r#\"raw label\"#"), ["raw label"]);
 }
