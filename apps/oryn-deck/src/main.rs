@@ -610,10 +610,10 @@ mod tests {
 
         let mut mac = plist_strings(plist, "CFBundleTypeExtensions");
         // The native type is declared by its UTI; its extension is in the exported type.
-        mac.extend(plist_strings(plist, "public.filename-extension").into_iter().filter(|e| e == "oryn-deck"));
+        mac.extend(plist_strings(plist, "public.filename-extension").into_iter().filter(|e| e == "oryndeck"));
         mac.sort();
         mac.dedup();
-        assert!(mac.iter().any(|e| e == "pptx") && mac.iter().any(|e| e == "oryn-deck"), "Info.plist.in: {mac:?}");
+        assert!(mac.iter().any(|e| e == "pptx") && mac.iter().any(|e| e == "oryndeck"), "Info.plist.in: {mac:?}");
         // Every document type names a content type too, so "Change All" in Finder's Get Info works.
         let names = plist.matches("<key>CFBundleTypeName</key>").count();
         let content_types = plist.matches("<key>LSItemContentTypes</key>").count();
@@ -629,7 +629,7 @@ mod tests {
         // One MIME type covers all three PowerPoint 97-2003 extensions.
         let mime_exts = |m: &str| -> Option<&[&str]> {
             Some(match m {
-                "application/x-oryn-deck" => &["oryn-deck"],
+                "application/x-oryn-deck" => &["oryndeck"],
                 "application/vnd.openxmlformats-officedocument.presentationml.presentation" => &["pptx"],
                 "application/vnd.openxmlformats-officedocument.presentationml.template" => &["potx"],
                 "application/vnd.openxmlformats-officedocument.presentationml.slideshow" => &["ppsx"],

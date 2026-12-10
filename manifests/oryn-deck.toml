@@ -165,6 +165,14 @@ ours = [
 # handled by a `deckcraft.` prefix rule, because the same prefix also appears in
 # filenames (`deckcraft.exe`, `deckcraft.tsv`) that must keep the hyphenated
 # form, and in egui namespace ids where either spelling is harmless.
+# The document extension written without its dot. Upstream spells it bare in
+# the macOS Info.plist and in the MIME-to-extension table, where the general
+# `deckcraft` token would produce `oryn-deck` and disagree with the `.oryndeck`
+# that Linux, Windows and the format code use. Exact strings, because a bare
+# `deckcraft` elsewhere means the application id or the binary name.
+"<array><string>deckcraft</string></array>" = "<array><string>oryndeck</string></array>"
+'e == "deckcraft"' = 'e == "oryndeck"'
+'"application/x-deckcraft" => &["deckcraft"]' = '"application/x-oryn-deck" => &["oryndeck"]'
 "deckcraft.noSynonyms" = "oryndeck.noSynonyms"
 "deckcraft.slideChanged" = "oryndeck.slideChanged"
 "deckcraft.slideDeleted" = "oryndeck.slideDeleted"

@@ -19,7 +19,7 @@ const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function stage(app) {
-  if (app.active) return { id: 'importing', label: 'importing' };
+  if (app.active) return { id: 'importing', label: 'imported, building' };
   if (app.origin === 'new') return { id: 'unwritten', label: 'not written yet' };
   return { id: 'queued', label: 'forked, not started' };
 }
@@ -487,6 +487,23 @@ function parity() {
   <p>Some formats can be read and never written, because no public specification exists:
   InDesign documents and Access databases are the clearest cases. Those are marked read-only on
   the application's own page instead of being promised and then fudged.</p>
+</section>
+
+<section class="app-sec">
+  <h2>The first real number</h2>
+  <p>Oryn Deck measures <strong>84%</strong> weighted breadth against Microsoft
+  PowerPoint for Mac 16.113, across 191 tracked features. That figure is not a
+  claim made for this page: it comes from the same checklist and the same
+  command, <code>cargo xtask parity</code>, that were inherited with the code,
+  and anyone can run it.</p>
+  <p>It is also not a verdict that the application is finished. The score is
+  weighted by priority, and the weighting is where the honesty lives: the
+  features that matter most sit at 92%, the next tier at 82%, and the long tail
+  of rarely-used features at 56%. A single number always hides a shape.</p>
+  <p class="caveat">The second gate is not met, and no amount of checklist
+  moves it. Nobody has yet done a month of real work in Oryn Deck without
+  opening PowerPoint. Until that happens the ledger says 0 at parity, and 84%
+  is a measurement rather than a promise.</p>
 </section>
 
 <section class="cta">

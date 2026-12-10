@@ -1,8 +1,12 @@
 // Single source of truth for the app ledger.
 //
 // `parity` is the measured percentage against `replaces`, recomputed in CI from
-// each app's parity checklist. `state` is derived, never written by hand.
+// each app's parity checklist by `cargo xtask parity`. `state` is derived,
+// never written by hand.
+//
 // Honesty rule: a number here is either measured or 0. Never aspirational.
+// A number may go down. If a measurement stops being true, the build is what
+// notices — that is the whole point of publishing the ledger.
 
 export const GROUPS = [
   { id: 'picture', name: 'Picture', blurb: 'Raster, raw and vector work.' },
@@ -54,10 +58,13 @@ export const APPS = [
   // ---------- Layout ----------
   {
     slug: 'deck', name: 'Oryn Deck', group: 'layout', origin: 'forked',
-    replaces: 'Microsoft PowerPoint', parity: 0, active: true,
-    formats: ['.pptx', '.potx', '.ppsx', '.pdf'],
+    // Measured by `cargo xtask parity`: weighted breadth across 191 features
+    // against Microsoft PowerPoint for Mac 16.113. Inherited with the fork,
+    // along with the harness that produced it and can reproduce it.
+    replaces: 'Microsoft PowerPoint', parity: 84, active: true,
+    formats: ['.oryndeck', '.pptx', '.potx', '.ppsx', '.pdf'],
     summary: 'Slides, masters, speaker notes, transitions and PDF export.',
-    note: 'First app through the import pipeline, because it proves a real round-trip format and a working web build.',
+    note: 'First app through the import pipeline, because it proves a real round-trip format and a working web build. The 84% is a breadth score from the feature checklist, not a verdict that it is finished: P0 features sit at 92%, P2 at 56%.',
   },
   {
     slug: 'words', name: 'Oryn Words', group: 'layout', origin: 'forked',
