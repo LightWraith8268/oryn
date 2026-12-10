@@ -28,3 +28,8 @@ Cargo.lock.bak
 .DS_Store
 Thumbs.db
 /scratch
+
+# site build output and local preview captures
+site/dist/
+site/.preview/
+.playwright-mcp/

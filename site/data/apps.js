@@ -209,9 +209,13 @@ export function parityState(app) {
   return 'none';
 }
 
+// Hub is the server, not one of the applications, so it is excluded from the
+// application counts while still appearing in the ledger.
+const APPLICATIONS = APPS.filter((a) => a.slug !== 'hub');
+
 export const COUNTS = {
-  total: APPS.length,
-  forked: APPS.filter((a) => a.origin === 'forked').length,
-  fresh: APPS.filter((a) => a.origin === 'new').length,
-  atParity: APPS.filter((a) => parityState(a) === 'parity').length,
+  total: APPLICATIONS.length,
+  forked: APPLICATIONS.filter((a) => a.origin === 'forked').length,
+  fresh: APPLICATIONS.filter((a) => a.origin === 'new').length,
+  atParity: APPLICATIONS.filter((a) => parityState(a) === 'parity').length,
 };
