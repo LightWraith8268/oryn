@@ -4,37 +4,40 @@ Things that are broken and not yet fixed, with what is actually known about
 each. A failure that is only suspected to be pre-existing is written as
 suspected; one that has been checked says so and gives the evidence.
 
-## `relative_and_traversal_profile_roots_are_refused` fails on Windows
+## Saved documents carry upstream's media type
 
-**Status:** pre-existing upstream failure, verified. Not caused by the fork.
+**Status:** real, unfixable here. Needs craft-libs forked.
 
-`apps/oryn-deck/src/profile_root.rs` asserts that a profile root containing
-`..` is refused with `ProfileError::ParentTraversalInProfileRoot`. On Windows
-it is not refused, and the assertion fails.
+Every `.oryndeck` file Oryn Deck writes contains a `mimetype` entry reading
+`application/vnd.storyteller.deckcraft+zip`. The document extension is ours and
+the application is ours, but the media type stamped inside each file still
+names upstream's vendor and product.
 
-**Evidence.** The same test was run on the pre-rebrand tree, in a git worktree
-at the commit before `oryn-rebrand apply` was run:
+**Why it survived the rebrand.** The constant is not in this repository:
 
 ```
-test profile_root::tests::relative_and_traversal_profile_roots_are_refused ... FAILED
-panicked at apps\deckcraft\src\profile_root.rs:222:9
+crates/deckcraft-format/src/lib.rs:24
+    pub const MIMETYPE: &str = "application/vnd.storyteller.deckcraft+zip";
+crates/deckcraft-format/src/lib.rs:141
+    z.add(MIMETYPE_ENTRY, MIMETYPE.as_bytes(), Stored)
 ```
 
-It fails identically there, under the original crate and path names. A diff of
-`profile_root.rs` across the rebrand shows only name substitutions — display
-strings, package ids and install-directory names — and no change to any
-control flow.
+Both lines are in `craft-libs`, which Oryn depends on by pinned revision and
+does not rewrite. `crates/format` only re-exports the constant. The brand gate
+scans this repository's source, so it cannot see a trademark that lives in a
+dependency — the same blind spot that hid the inherited updater identity, and
+caught here by reading the dependency rather than by any check.
 
-**Where the bug is.** `validate_and_prepare_root` is not in this repository.
-It comes from `craft-nightly` in craft-libs, which the rebrand does not touch
-and which is pinned by revision. Fixing it means forking craft-libs, which is
-on the list in `docs/upstream.md` but has not been done.
+**What it is not.** It is not a compatibility problem. `sniff` accepts both
+this media type and the earlier `...slidecraft+zip` one, which is why documents
+written by the application this was forked from open correctly.
 
-**Severity.** Low. The profile root is supplied by whoever launches the
-application, usually through a command-line flag, so this is a sanity check
-rather than a boundary between privileges. It is still a check that claims to
-hold and does not, which is why it is written down rather than quietly
-tolerated.
+**Fixing it** means forking `craft-libs`, which `docs/upstream.md` already
+lists as planned work. When that happens the writer should emit Oryn's own
+media type and the reader should accept all three, so that documents already
+saved by this build keep opening.
 
-**Not done:** the test is not skipped, ignored or weakened. It fails, and the
-suite is therefore red on Windows until the dependency is fixed.
+**Also affected:** `EXTENSION` in the same crate is still `"deckcraft"`. No
+code in this repository reads it — the save paths use their own literals — so
+nothing currently writes a wrongly-named file, but anything that starts using
+that constant would.

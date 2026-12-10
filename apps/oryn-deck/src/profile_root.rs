@@ -219,7 +219,25 @@ mod tests {
         let tmp = TempDir::new("lexical");
         let s = spec();
         assert!(matches!(validate_and_prepare_root(Path::new("relative/nightly"), &s), Err(ProfileError::RelativeProfileRoot(_))));
-        assert!(matches!(validate_and_prepare_root(&tmp.path().join("nightly/../escape"), &s), Err(ProfileError::ParentTraversalInProfileRoot(_))));
+        assert!(matches!(validate_and_prepare_root(&traversal_under(tmp.path()), &s), Err(ProfileError::ParentTraversalInProfileRoot(_))));
+    }
+
+    /// A path with a `..` still in it, built by hand rather than with `join`.
+    ///
+    /// `TempDir` canonicalises, which on Windows returns a verbatim `\\?\C:\…`
+    /// path, and pushing onto one of those resolves `nightly/..` away before
+    /// anything is validated: the test used to hand the validator a path that
+    /// no longer contained a traversal, then assert it was refused as one. On
+    /// Windows it failed; everywhere else it passed for the wrong reason.
+    /// Joining the components as text keeps the `..`, so the refusal being
+    /// tested is the one the validator is actually asked for.
+    fn traversal_under(base: &Path) -> PathBuf {
+        let mut path = base.as_os_str().to_os_string();
+        for part in ["nightly", "..", "escape"] {
+            path.push(std::path::MAIN_SEPARATOR_STR);
+            path.push(part);
+        }
+        PathBuf::from(path)
     }
 
     #[cfg(unix)]

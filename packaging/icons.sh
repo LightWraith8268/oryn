@@ -42,7 +42,15 @@ case " $WANT " in
       iconutil -c icns -o "$DIR/oryn-deck.icns" "$SET"
       echo "wrote $DIR/oryn-deck.icns"
     else
-      echo "warning: sips/iconutil not found (macOS only); oryn-deck.icns not regenerated" >&2
+      # Not on macOS. The icns is a container of PNGs, so it can be written
+      # from the sizes already rendered; without this the committed icns stays
+      # whatever it was, which after a fork is the other application's icon.
+      ICNS_PNGS=()
+      for s in 16 32 64 128 256 512; do
+        ICNS_PNGS+=("$s=$DIR/hicolor/${s}x${s}/apps/$ID.png")
+      done
+      ICNS_PNGS+=("1024=$SRC")
+      python3 "$ROOT/packaging/icns.py" "$DIR/oryn-deck.icns" "${ICNS_PNGS[@]}"
     fi
     ;;
 esac
