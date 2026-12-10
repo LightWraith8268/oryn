@@ -80,9 +80,10 @@ for upstream's names turns up twenty, none of them from this repository:
 
 - `not a DeckCraft file: {0}` — the error shown when a file cannot be opened.
   A user who opens the wrong file in Oryn Deck is told about DeckCraft.
-- `Documents/ArtCraft/Agents`, `ArtCraftAgents` and `ArtCraft/flags.toml` —
-  the agent and MCP support reads and writes under a folder named after
-  upstream in the user's own Documents.
+- `Documents/ArtCraft/Agents/<App>` — where agent and MCP support reads and
+  writes files, in the user's own Documents. The path is built from
+  `DEFAULT_FOLDER_PARENTS = ["ArtCraft", "Agents"]` in craft-control, and is
+  also the folder an MCP tool description tells a connected agent to look in.
 - "otherwise check that AI agents are on in ArtCraft Launcher › Settings ›
   AI agents" — guidance shown to our users, naming a product we do not ship
   and that they will not have installed.

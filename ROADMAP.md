@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | `cargo xtask ci` green for the first time since the import: formatting, dependency layering, clippy, the whole test suite, doctests, asset attribution and the WebAssembly check, on Windows with craft-fonts supplied. |
 | 2026-12-10 | Oryn Deck draws its own icon: the Oryn mark over a slide's edge, replacing the icon inherited from the application this was forked from, across the stable, nightly, Linux, macOS and Windows sets and the mark shown in About. `packaging/icns.py` lets the macOS icon be rebuilt without macOS. |
 | 2026-12-10 | Four defects the rename introduced and one it exposed: autorecover saved files it could never find again, the file dialogs offered a type the application refused, neither the desktop nor the command line could write the application's own format, and three test fonts had been renamed in source but not in the font. |
 | 2026-12-09 | Oryn Deck imported from upstream and rebranded. The workspace builds on Windows; `cargo fmt` and the brand and licence gates pass; the test suite is red on one pre-existing upstream failure, recorded in [`docs/known-issues.md`](docs/known-issues.md). Oryn Deck can still open documents written by the application it was forked from. The in-app updater was rebuilt to point at this project rather than upstream's release feed. |
