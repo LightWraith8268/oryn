@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | Oryn Deck owns its file format. The container crate is forked from craft-libs, so what the application saves carries its own media type instead of the one naming the product it was forked from; documents written by DeckCraft and SlideCraft still open. |
 | 2026-12-10 | The interface speaks its languages again. The rename moved the catalog file this build looks for, so every translation in every language had been silently failing to load since the import; the catalogs now ship in the repository with the product names rewritten. |
 | 2026-12-10 | `cargo xtask ci` green for the first time since the import: formatting, dependency layering, clippy, the whole test suite, doctests, asset attribution and the WebAssembly check, on Windows with craft-fonts supplied. |
 | 2026-12-10 | Oryn Deck draws its own icon: the Oryn mark over a slide's edge, replacing the icon inherited from the application this was forked from, across the stable, nightly, Linux, macOS and Windows sets and the mark shown in About. `packaging/icns.py` lets the macOS icon be rebuilt without macOS. |

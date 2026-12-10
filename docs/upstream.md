@@ -13,6 +13,12 @@ Pinned upstream libraries (consumed, not forked into this tree):
 |---|---|
 | `storytold/craft-libs` | `82ae5969349f2f70175011e01983eea32e4ae905` |
 
+`craft-deckcraft-format` is no longer consumed either: it was forked into
+`crates/container` at the craft-libs revision above, because it decides the
+media type stamped into every file the application saves.
+docs/craft-libs-decision.md measures what is left and why this one went
+first.
+
 The translation catalogs are no longer consumed: they were copied into
 `i18n/locales` at the revision below, with the application's catalog renamed
 and the product names rewritten, because upstream spells its own product name

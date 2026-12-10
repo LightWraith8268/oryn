@@ -1400,18 +1400,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-deckcraft-format"
-version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905#82ae5969349f2f70175011e01983eea32e4ae905"
-dependencies = [
- "craft-zip",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "zip 9.1.0",
-]
-
-[[package]]
 name = "craft-dialogs"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905#82ae5969349f2f70175011e01983eea32e4ae905"
@@ -5621,6 +5609,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "oryn-deck-container"
+version = "0.20.0"
+dependencies = [
+ "craft-zip",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "zip 9.1.0",
+]
+
+[[package]]
 name = "oryn-deck-engine"
 version = "0.20.0"
 dependencies = [
@@ -5668,8 +5667,8 @@ dependencies = [
 name = "oryn-deck-format"
 version = "0.20.0"
 dependencies = [
- "craft-deckcraft-format",
  "craft-rtf",
+ "oryn-deck-container",
  "oryn-deck-model",
  "serde_json",
  "zip 3.0.0",

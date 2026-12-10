@@ -9,7 +9,7 @@ description = "Oryn Deck native file format (.oryndeck: zip of a JSON manifest p
 workspace = true
 
 [dependencies]
-craft-deckcraft-format = { workspace = true }
+oryn-deck-container = { workspace = true }
 craft-rtf = { workspace = true }
 oryn-deck-model = { workspace = true }
 

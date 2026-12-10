@@ -85,7 +85,9 @@ Pure-Rust presentation app, PowerPoint parity target. macOS/Windows/Linux/
 FreeBSD/web (WASM).
 
 - Layers (`cargo xtask layers` enforces): L0 `geom`, `color`; L1 `model`,
-  `fonts`; L2 `text`, `media`, `anim`, `format` (.oryndeck); L3 `render`
+  `fonts`, `container` (.oryndeck package: media type, manifest envelope, bounded
+  reads — forked from craft-libs so the media type is ours); L2 `text`, `media`,
+  `anim`, `format` (maps the presentation onto the container); L3 `render`
   (vello_cpu), `pptx`, `ppt` (97-2003 import); L4 `pdf` (export); L5 `engine`
   (session, history, commands, tools, keys); L6 `ui-egui`, `mcp`. Nothing
   below L6 depends on egui/eframe/winit/rfd.

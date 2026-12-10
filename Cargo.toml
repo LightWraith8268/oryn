@@ -37,6 +37,10 @@ oryn-deck-render = { path = "crates/render" }
 oryn-deck-pdf = { path = "crates/pdf" }
 oryn-deck-pptx = { path = "crates/pptx" }
 oryn-deck-ppt = { path = "crates/ppt" }
+# The .oryndeck package layer (identity, manifest, member names, bounded reads); crates/format
+# maps the presentation onto it. Forked from craft-deckcraft-format so that what we save
+# carries our own media type rather than upstream's; see docs/craft-libs-decision.md.
+oryn-deck-container = { path = "crates/container" }
 oryn-deck-format = { path = "crates/format" }
 oryn-deck-anim = { path = "crates/anim" }
 oryn-deck-engine = { path = "crates/engine" }
@@ -69,8 +73,9 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 # Base64 for command payloads (engine); base64_compat keeps the legacy lenient decoder. Same rev as craft-deckcraft-format.
 craft-mime = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 # craft-media, craft-audio and craft-video share types and stay on one rev.
-# The .oryndeck package layer (identity, manifest, member names, bounded reads); crates/format maps the presentation onto it.
-craft-deckcraft-format = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
+# Zip reading and writing for the package container. Generic: it carries no product identity,
+# so it stays a dependency while the container itself is ours.
+craft-zip = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 craft-rtf = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 craft-media = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0", default-features = false }
 craft-audio = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0", default-features = false, features = ["opus-decode"] }

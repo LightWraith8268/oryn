@@ -122,6 +122,8 @@ ours = [
   "docs/upstream.md",
   "docs/upstream-roadmap.md",
   "docs/known-issues.md",
+  # A document about the dependency, which has to name it to be about it.
+  "docs/craft-libs-decision.md",
   "ROADMAP.md",
   "docs/superpowers/**",
   "manifests/**",

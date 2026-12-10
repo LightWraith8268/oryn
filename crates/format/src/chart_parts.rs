@@ -2,7 +2,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use craft_deckcraft_format::{MAX_ENTRY, Package, chart_part_entry, is_chart_part_entry};
+use oryn_deck_container::{MAX_ENTRY, Package, chart_part_entry, is_chart_part_entry};
 
 use oryn_deck_model::chart::ChartPart;
 use oryn_deck_model::{Master, Presentation, Shape, ShapeKind};

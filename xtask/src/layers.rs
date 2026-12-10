@@ -42,6 +42,9 @@ pub const TABLE: &[(&str, Class)] = &[
     ("fonts", Class::Layer(1)),
     ("text", Class::Layer(2)),
     ("anim", Class::Layer(2)),
+    // The package container (zip, media type, manifest envelope) sits below the mapping of
+    // the presentation onto it, and depends on nothing of ours.
+    ("container", Class::Layer(1)),
     ("format", Class::Layer(2)),
     ("render", Class::Layer(3)),
     ("pptx", Class::Layer(3)),

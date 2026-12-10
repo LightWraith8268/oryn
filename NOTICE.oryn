@@ -30,6 +30,10 @@ original files. The changes include, and are not limited to:
     craft-i18n, the application's catalog renamed from deckcraft.tsv to
     oryn-deck.tsv, and the product names rewritten in both the English
     keys and the translations, in 54 languages;
+  - crates/container forked from craft-deckcraft-format: the media type
+    written into every saved file, the manifest's format name and the
+    package extension are Oryn's, and upstream's are read but never
+    written, so documents saved by the original still open;
   - the combined work relicensed under the GNU licenses named above.
 
 See docs/upstream.md for the upstream remotes and the exact pinned revisions
