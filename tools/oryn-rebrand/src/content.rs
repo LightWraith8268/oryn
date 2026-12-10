@@ -1,0 +1,165 @@
+//! Pure content rewriting. No filesystem access lives in this module.
+
+/// The rebranding rules for one app, loaded from a manifest.
+#[derive(Debug, Clone, Default)]
+pub struct Rules {
+    /// Replacements applied to file *contents*, longest match first.
+    pub tokens: Vec<(String, String)>,
+    /// Replacements applied to file *paths*. Falls back to `tokens` when empty,
+    /// and exists because a display-name replacement may contain a space that
+    /// must never reach a filename.
+    pub path_tokens: Vec<(String, String)>,
+    /// Literals that must survive verbatim, applied before every other rule.
+    /// Upstream URLs and pinned revisions live here: rewriting them breaks the
+    /// build and erases provenance the licenses require us to keep.
+    pub protected: Vec<String>,
+    /// Build-cfg and environment identifiers, renamed as a matched set before
+    /// the general tokens so a partial match cannot corrupt them.
+    pub cfg_pairs: Vec<(String, String)>,
+    /// Tokens that must not survive anywhere. The residual scan gate uses these.
+    pub forbidden: Vec<String>,
+}
+
+const SENTINEL: char = '\u{0}';
+
+/// Replace every rule in `rules` within `content`, protecting the protected
+/// literals. Order is load-bearing and pinned by the tests: protect, then
+/// cfg pairs, then general tokens longest-first, then restore.
+pub fn rewrite(content: &str, rules: &Rules) -> String {
+    rewrite_with(content, rules, &rules.tokens)
+}
+
+/// As [`rewrite`], but for paths: uses `path_tokens` when the manifest supplies
+/// them so that no replacement can introduce a space into a filename.
+pub fn rewrite_path(path: &str, rules: &Rules) -> String {
+    let tokens = if rules.path_tokens.is_empty() {
+        &rules.tokens
+    } else {
+        &rules.path_tokens
+    };
+    rewrite_with(path, rules, tokens)
+}
+
+fn rewrite_with(input: &str, rules: &Rules, tokens: &[(String, String)]) -> String {
+    let mut out = input.to_string();
+
+    // 1. Park protected literals behind a sentinel no source file contains.
+    let mut parked: Vec<String> = Vec::new();
+    for literal in &rules.protected {
+        if out.contains(literal.as_str()) {
+            let key = format!("{SENTINEL}{}{SENTINEL}", parked.len());
+            out = out.replace(literal.as_str(), &key);
+            parked.push(literal.clone());
+        }
+    }
+
+    // 2. Build-cfg identifiers, as a matched set.
+    for (from, to) in &rules.cfg_pairs {
+        out = out.replace(from.as_str(), to.as_str());
+    }
+
+    // 3. General tokens, longest first so a specific rule beats a prefix of it.
+    let mut ordered: Vec<&(String, String)> = tokens.iter().collect();
+    ordered.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
+    for (from, to) in ordered {
+        out = out.replace(from.as_str(), to.as_str());
+    }
+
+    // 4. Restore.
+    for (i, literal) in parked.iter().enumerate() {
+        out = out.replace(&format!("{SENTINEL}{i}{SENTINEL}"), literal);
+    }
+
+    out
+}
+
+/// Whether `bytes` may be rewritten as text. Icons, fonts, model weights and
+/// compressed fixtures all contain the byte sequences we rewrite; editing them
+/// as text destroys the file.
+pub fn is_text(bytes: &[u8]) -> bool {
+    let window = &bytes[..bytes.len().min(8192)];
+    if window.contains(&0) {
+        return false;
+    }
+    std::str::from_utf8(bytes).is_ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn deck_rules() -> Rules {
+        Rules {
+            tokens: vec![
+                ("DeckCraft".into(), "Oryn Deck".into()),
+                ("DECKCRAFT".into(), "ORYN_DECK".into()),
+                ("deckcraft".into(), "oryn-deck".into()),
+                ("ai.storyteller.deckcraft".into(), "com.orynapps.oryn-deck".into()),
+            ],
+            path_tokens: vec![],
+            protected: vec!["https://github.com/storytold/deckcraft".into()],
+            cfg_pairs: vec![("deckcraft_nightly_v1".into(), "oryn_deck_nightly_v1".into())],
+            forbidden: vec![],
+        }
+    }
+
+    #[test]
+    fn display_name_is_rewritten() {
+        assert_eq!(
+            rewrite("pub const APP_NAME: &str = \"DeckCraft\";", &deck_rules()),
+            "pub const APP_NAME: &str = \"Oryn Deck\";"
+        );
+    }
+
+    #[test]
+    fn app_id_wins_over_shorter_token() {
+        assert_eq!(
+            rewrite("ai.storyteller.deckcraft.desktop", &deck_rules()),
+            "com.orynapps.oryn-deck.desktop"
+        );
+    }
+
+    #[test]
+    fn protected_upstream_url_survives_verbatim() {
+        let input = "see https://github.com/storytold/deckcraft for upstream";
+        assert_eq!(rewrite(input, &deck_rules()), input);
+    }
+
+    #[test]
+    fn cfg_token_renames_as_matched_set() {
+        let out = rewrite("#[cfg(deckcraft_nightly_v1)]", &deck_rules());
+        assert_eq!(out, "#[cfg(oryn_deck_nightly_v1)]");
+        assert!(!out.contains("oryn-deck_nightly"));
+    }
+
+    #[test]
+    fn env_var_prefix_is_rewritten() {
+        assert_eq!(rewrite("DECKCRAFT_CONFIG_DIR", &deck_rules()), "ORYN_DECK_CONFIG_DIR");
+    }
+
+    #[test]
+    fn path_tokens_keep_filenames_free_of_spaces() {
+        let mut rules = deck_rules();
+        rules.path_tokens = vec![
+            ("DeckCraft".into(), "OrynDeck".into()),
+            ("deckcraft".into(), "oryn-deck".into()),
+        ];
+        assert_eq!(
+            rewrite_path("docs/DeckCraft-notes.md", &rules),
+            "docs/OrynDeck-notes.md"
+        );
+        assert!(!rewrite_path("docs/DeckCraft-notes.md", &rules).contains(' '));
+    }
+
+    #[test]
+    fn binary_content_is_not_text() {
+        assert!(!is_text(&[0x89, 0x50, 0x4E, 0x47, 0x00, 0x00]));
+        assert!(is_text(b"plain deckcraft text"));
+    }
+
+    #[test]
+    fn unchanged_content_is_returned_untouched() {
+        let input = "nothing to see here";
+        assert_eq!(rewrite(input, &deck_rules()), input);
+    }
+}

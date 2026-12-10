@@ -1,0 +1,41 @@
+Oryn
+Copyright (c) 2026 Multi-Class Holdings LLC.
+
+Oryn is a suite of creative and productivity applications. It is a DERIVATIVE WORK.
+
+Outbound license
+----------------
+Applications, shared libraries and format crates: GNU General Public License,
+version 3 or later (LICENSE-GPL).
+Oryn Hub (server components): GNU Affero General Public License, version 3 or
+later (LICENSE-AGPL).
+
+Upstream and changes made
+-------------------------
+Portions of this work are derived from the ArtCraft "Craft" applications
+published by the ArtCraft Team at https://github.com/storytold, licensed
+"MIT OR Apache-2.0". Those licenses are retained in this repository as
+LICENSE-MIT and LICENSE-APACHE, together with the upstream NOTICE and
+ATTRIBUTION.md files and all third-party notices they carry.
+
+As required by Apache License 2.0 section 4(b), CHANGES HAVE BEEN MADE to the
+original files. The changes include, and are not limited to:
+
+  - all product-facing identity replaced (application names, binary names,
+    application identifiers, file extensions, user-visible strings, icons);
+  - all ArtCraft brand assets removed;
+  - crate names carrying an upstream product name renamed;
+  - project tooling, packaging and continuous integration replaced;
+  - the combined work relicensed under the GNU licenses named above.
+
+See docs/upstream.md for the upstream remotes and the exact pinned revisions
+each import was taken from.
+
+Trademarks
+----------
+"ArtCraft" and the ArtCraft names, wordmarks, logos and mascot characters are
+trademarks of the ArtCraft Team. They are NOT licensed to this project and are
+NOT used by it. No affiliation with or endorsement by the ArtCraft Team is
+claimed or implied.
+
+"Oryn" is used by Multi-Class Holdings LLC and is not a registered trademark.

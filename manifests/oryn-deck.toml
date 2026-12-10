@@ -1,0 +1,85 @@
+# DeckCraft -> Oryn Deck.
+#
+# Read by `oryn-rebrand`. Longest token wins, so a specific rule may safely be a
+# superstring of a general one.
+#
+# Rule of the house: `crates/<name>` directory paths are never renamed, so that
+# `git log -p upstream-deckcraft/main -- crates/model` keeps working for years.
+# Only product-facing identity changes. Internal `craft-*` crate names from
+# craft-libs are deliberately left alone for the same reason.
+
+# Retained verbatim. Upstream URLs and pinned revisions are provenance the
+# inherited licenses require us to keep, and the build breaks without them.
+protected = [
+  "https://github.com/storytold/deckcraft",
+  "https://github.com/storytold/craft-libs",
+  "https://github.com/storytold/craft-i18n",
+  "https://github.com/storytold/craft-fonts",
+  "82ae5969349f2f70175011e01983eea32e4ae905",
+  "bfed1eb8df6f6fa9afe6e1c6b4683e110fd9560d",
+]
+
+# No build may ship carrying any of these. Checked by `oryn-rebrand scan`.
+# Protected literals above are stripped before this check runs.
+forbidden = [
+  "ArtCraft",
+  "artcraft",
+  "DeckCraft",
+  "deckcraft",
+  "DECKCRAFT",
+  "ai.storyteller",
+  "storyteller.ai",
+  "getartcraft",
+  "storytold",
+]
+
+# Trademarked assets and upstream-only tooling. Deleted, never rebranded.
+delete_globs = [
+  "docs/brand/**",
+  ".coderabbit.yaml",
+  "sonar-project.properties",
+  ".github/workflows/nightly*.yml",
+  ".github/workflows/notify-services.yml",
+  ".github/workflows/sonarcloud.yml",
+  ".github/workflows/freebsd.yml",
+  ".github/workflows/nix.yml",
+  ".github/workflows/house-rules.yml",
+  ".github/workflows/windows-arm64.yml",
+  ".github/workflows/actions.lock",
+  ".github/workflows/lockfile.yml",
+  ".github/workflows/packaging-lint.yml",
+  ".github/workflows/ci.yml",
+  ".github/workflows/release.yml",
+]
+
+# Applied to file contents.
+[tokens]
+".deckcraft" = ".oryndeck"
+"ai.storyteller.deckcraft" = "com.orynapps.oryn-deck"
+"ai.storyteller" = "com.orynapps"
+"getartcraft.com" = "orynapps.com"
+"Crafting Apps" = "Oryn apps"
+"Craft App Suite" = "Oryn suite"
+"DeckCraft" = "Oryn Deck"
+"DECKCRAFT" = "ORYN_DECK"
+"deckcraft" = "oryn-deck"
+"ArtCraft" = "Oryn"
+"artcraft" = "oryn"
+"storytold" = "oryn-apps"
+
+# Applied to file paths. Separate from `tokens` because a display name contains
+# a space, which must never reach a filename.
+[path_tokens]
+"ai.storyteller.deckcraft" = "com.orynapps.oryn-deck"
+"ai.storyteller" = "com.orynapps"
+"DeckCraft" = "OrynDeck"
+"DECKCRAFT" = "ORYN_DECK"
+"deckcraft" = "oryn-deck"
+"ArtCraft" = "Oryn"
+"artcraft" = "oryn"
+
+# Build-cfg and feature identifiers, renamed as a matched set before the general
+# tokens so no partial match can corrupt them.
+[cfg_pairs]
+"deckcraft_nightly_v1" = "oryn_deck_nightly_v1"
+"deckcraft_nightly" = "oryn_deck_nightly"

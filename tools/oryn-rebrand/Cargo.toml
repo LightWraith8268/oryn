@@ -1,0 +1,23 @@
+[package]
+name = "oryn-rebrand"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Imports and rebrands an upstream Craft application into the Oryn suite."
+publish = false
+
+# Detached from the main workspace on purpose: this tool must build in seconds,
+# without compiling the application crates (egui/wgpu), because it runs before
+# and across imports.
+[workspace]
+
+[dependencies]
+toml = "0.9"
+glob = "0.3"
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "oryn-rebrand"
+path = "src/bin/oryn-rebrand.rs"

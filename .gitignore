@@ -1,0 +1,8 @@
+/target
+/dist
+**/target
+Cargo.lock.bak
+*.pdb
+.DS_Store
+Thumbs.db
+/scratch
