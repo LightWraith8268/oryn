@@ -89,6 +89,13 @@ delete_globs = [
 scan_allow = [
   ".deckcraft",
   ".slidecraft",
+  # The same two without the dot. File-dialog filters and extension lists are
+  # written without one, so the dotted spelling alone does not cover them.
+  # Only these exact lowercase words are allowed: "DeckCraft", "DECKCRAFT" and
+  # every other forbidden spelling still fails the gate, so this permits a
+  # format to be named and not a product.
+  "deckcraft",
+  "slidecraft",
 ]
 
 # Files that belong to Oryn rather than to the import.

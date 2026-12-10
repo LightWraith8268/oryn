@@ -170,7 +170,10 @@ pub fn list(dir: &Path) -> Vec<(u64, Value)> {
     let Ok(rd) = std::fs::read_dir(dir) else { return out };
     for e in rd.flatten() {
         let p = e.path();
-        if p.extension().and_then(std::ffi::OsStr::to_str) != Some("oryn-deck") {
+        // The extension written at `entry_paths`, not the format's name: files
+        // are saved as `<uid>.oryndeck`, and a scanner looking for `oryn-deck`
+        // finds none of them, so nothing is ever offered back after a crash.
+        if p.extension().and_then(std::ffi::OsStr::to_str) != Some("oryndeck") {
             continue;
         }
         if !std::fs::metadata(&p).is_ok_and(|m| m.is_file()) {

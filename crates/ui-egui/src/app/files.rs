@@ -85,8 +85,11 @@ fn open_request(purpose: &str) -> PickRequest {
         "video" => request.filter("Video", &["mp4", "m4v", "mov", "webm", "mkv", "wmv"]),
         "theme" => request.filter("Themes and presentations", &["thmx", "pptx", "potx", "ppsx"]).filter("Office Theme", &["thmx"]),
         _ => request
-            .filter("Presentations", &["oryn-deck", "pptx", "potx", "ppsx", "ppt", "pot", "pps"])
-            .filter("Oryn Deck", &["oryn-deck"])
+            // Extensions, not format names. The legacy two are the names this
+            // same container had before the fork, so documents already on disk
+            // appear in the Open dialog instead of being filtered out of it.
+            .filter("Presentations", PRESENTATION_EXTENSIONS)
+            .filter("Oryn Deck", OWN_EXTENSIONS)
             .filter("PowerPoint", &["pptx", "potx", "ppsx"])
             .filter("PowerPoint 97-2003", &["ppt", "pot", "pps"])
             .filter("Outline", &["txt", "md", "rtf"]),
@@ -101,6 +104,16 @@ fn purpose_of(purpose: &str) -> FilePurpose {
         _ => FilePurpose::Infer,
     }
 }
+
+/// The extensions the Open dialog offers for presentations, in its order.
+///
+/// Extensions, not format names: `.oryndeck` is written by the format called
+/// `oryn-deck`. The two were one word before the fork and renaming them apart
+/// left several lists naming a format where a file was meant.
+const PRESENTATION_EXTENSIONS: &[&str] = &["oryndeck", "deckcraft", "slidecraft", "pptx", "potx", "ppsx", "ppt", "pot", "pps"];
+
+/// This application's own container, under its current and earlier names.
+const OWN_EXTENSIONS: &[&str] = &["oryndeck", "deckcraft", "slidecraft"];
 
 fn is_presentation_name(lower: &str) -> bool {
     lower.ends_with(".oryndeck")
@@ -239,7 +252,7 @@ impl SlideApp {
             "pptx" => ("pptx", "pptx", false),
             "outline" | "txt" => ("txt", "outline", false),
             "rtf" => ("rtf", "rtf", false),
-            "oryn-deck" => ("oryn-deck", "oryn-deck", false),
+            "oryn-deck" => ("oryndeck", "oryn-deck", false),
             "gif" => ("gif", "gif", false),
             other => return self.file_failure(format!("Oryn Deck can't export “{other}”")),
         };
@@ -458,9 +471,11 @@ impl SlideApp {
         if self.document_save_pending(uid) {
             return self.file_failure("A save of this presentation is still waiting".into());
         }
-        let ext = if format == "pptx" { "pptx" } else { "oryn-deck" };
+        // The file's extension and the format's name are different words:
+        // `.oryndeck` is written by the format called `oryn-deck`.
+        let (ext, written_format) = if format == "pptx" { ("pptx", "pptx") } else { ("oryndeck", "oryn-deck") };
         let name = self.suggested_name(ext);
-        let bytes = match save_bytes(&snapshot, ext) {
+        let bytes = match save_bytes(&snapshot, written_format) {
             Ok(bytes) => bytes,
             Err(e) => return self.file_failure(e.to_string()),
         };
@@ -931,7 +946,7 @@ impl SlideApp {
         }));
         let target = FileTarget::Document { doc: uid, place: FilePlace::Unspecified };
         let request = |name: &str| {
-            let ext = Path::new(name).extension().and_then(|s| s.to_str()).unwrap_or("oryn-deck");
+            let ext = Path::new(name).extension().and_then(|s| s.to_str()).unwrap_or("oryndeck");
             PickRequest::save("document").file_name(name).suggested_extension(ext).filter(ext, &[ext]).save_as(save_as)
         };
         let mut tickets = Vec::new();
@@ -1109,6 +1124,27 @@ mod legacy_format_tests {
     fn the_current_extension_and_powerpoint_still_open() {
         for name in ["talk.oryndeck", "talk.pptx", "talk.ppt", "talk.potx"] {
             assert!(is_presentation_name(name), "{name} should open");
+        }
+    }
+
+    /// The dialog must not offer a file type the application then refuses to
+    /// open. These two lists are written in different places and drifted apart
+    /// once already, when a rename changed one of them.
+    #[test]
+    fn every_offered_extension_can_actually_be_opened() {
+        for extension in super::PRESENTATION_EXTENSIONS {
+            let name = format!("talk.{extension}");
+            assert!(is_presentation_name(&name), "the Open dialog offers {name}, which does not open");
+        }
+    }
+
+    #[test]
+    fn our_own_extensions_are_all_offered_as_presentations() {
+        for extension in super::OWN_EXTENSIONS {
+            assert!(
+                super::PRESENTATION_EXTENSIONS.contains(extension),
+                "{extension} is our own container but is missing from the presentations filter"
+            );
         }
     }
 

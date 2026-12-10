@@ -5679,7 +5679,7 @@ fn spelling_checks_each_run_in_its_language_and_learns_words() {
     crate::spell::install("xx-ONE", crate::spell::Dictionary::parse(b"", b"2\nhello\nworld\n"));
     crate::spell::install("xx-TWO", crate::spell::Dictionary::parse(b"", b"2\nhallo\nwelt\n"));
     let mut s = session();
-    let r = s.execute("shape.insert", &json!({"preset": "rect", "rect": [100, 100, 300, 100], "text": "hello hallo oryn-deck"})).unwrap();
+    let r = s.execute("shape.insert", &json!({"preset": "rect", "rect": [100, 100, 300, 100], "text": "hello hallo oryndeck"})).unwrap();
     let id = oryn_deck_model::ShapeId(r["id"].as_u64().unwrap() as u32);
     // The second word is in another language (as a PPTX run's `lang` gives it).
     s.edit(|doc, _| {
@@ -5702,10 +5702,12 @@ fn spelling_checks_each_run_in_its_language_and_learns_words() {
         .iter()
         .map(|w| (w["word"].as_str().unwrap().to_string(), w["lang"].as_str().unwrap().to_string(), w["start"].as_u64().unwrap()))
         .collect();
-    assert_eq!(words, vec![("oryn-deck".to_string(), "xx-ONE".to_string(), 12)]);
-    s.execute("review.addToDictionary", &json!({"word": "oryn-deck"})).unwrap();
+    // One token. The hyphenated product name is two words to a spell checker,
+    // so using it here tested the tokenizer rather than the dictionary.
+    assert_eq!(words, vec![("oryndeck".to_string(), "xx-ONE".to_string(), 12)]);
+    s.execute("review.addToDictionary", &json!({"word": "oryndeck"})).unwrap();
     assert!(s.execute("review.spelling", &json!({})).unwrap().as_array().unwrap().is_empty());
-    assert_eq!(std::fs::read_to_string(dir.join("user.dic")).unwrap(), "oryn-deck\n");
+    assert_eq!(std::fs::read_to_string(dir.join("user.dic")).unwrap(), "oryndeck\n");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

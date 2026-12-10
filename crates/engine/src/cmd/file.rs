@@ -495,7 +495,11 @@ pub fn pdf_bytes(doc: &Presentation, p: &Value) -> Result<Vec<u8>> {
 }
 
 /// The output extensions [`format_for_path`] maps to a writer of that format.
-pub const WRITABLE_EXTENSIONS: &[&str] = &["oryn-deck", "pptx", "potx", "ppsx", "pdf", "png", "jpg", "jpeg", "gif", "txt", "md", "rtf"];
+///
+/// These are extensions, not format names. The format is called `oryn-deck`
+/// and its files end in `.oryndeck`; the two were one word before the fork,
+/// and renaming them apart left this list naming a format rather than a file.
+pub const WRITABLE_EXTENSIONS: &[&str] = &["oryndeck", "pptx", "potx", "ppsx", "pdf", "png", "jpg", "jpeg", "gif", "txt", "md", "rtf"];
 
 /// The format a file named `path` is written in, or `None` when its extension names no format
 /// Oryn Deck writes (`.odp`, `.svg`, no extension …): [`format_for_path`] would save
@@ -896,6 +900,31 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use super::{parse_slide_range, write_file};
+
+    /// The application has to be able to save the format it opens. The list is
+    /// of *extensions*, and the extension is not the format's name: the name is
+    /// `oryn-deck` and the extension is `.oryndeck`. Upstream spelled both the
+    /// same way, so nothing kept them apart, and a rename that changed one and
+    /// not the other left the application unable to write its own documents.
+    #[test]
+    fn the_applications_own_extension_can_be_written() {
+        let format = super::writable_format_for_path("talk.oryndeck");
+        assert_eq!(format, Some("oryn-deck"), "the file the application saves must be writable");
+    }
+
+    #[test]
+    fn every_listed_extension_resolves_to_a_writer() {
+        for extension in super::WRITABLE_EXTENSIONS {
+            let path = format!("talk.{extension}");
+            assert!(super::writable_format_for_path(&path).is_some(), "{path} is advertised as writable but resolves to no writer");
+        }
+    }
+
+    /// Nothing in the list may be a format name that is not also an extension.
+    #[test]
+    fn the_list_holds_extensions_not_format_names() {
+        assert!(!super::WRITABLE_EXTENSIONS.contains(&"oryn-deck"), "that is the format's name, not its extension");
+    }
 
     #[test]
     fn broad_and_repeated_slide_ranges_expand_once() {
