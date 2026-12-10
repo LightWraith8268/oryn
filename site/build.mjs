@@ -42,9 +42,8 @@ function layout({ title, description, body, current = '', wide = false }) {
 <meta name="description" content="${esc(description)}">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="/oryn.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="preload" href="/fonts/archivo-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body${wide ? ' class="wide"' : ''}>
@@ -597,9 +596,13 @@ async function main() {
   await page('parity', parity());
   await page('licence', licence());
 
-  for (const f of ['styles.css', 'oryn.svg']) {
+  for (const f of ['styles.css', 'oryn.svg', 'fonts.css']) {
     await cp(path.join(ROOT, 'static', f), path.join(OUT, f));
   }
+  // The typefaces are served from here rather than from Google, so that
+  // opening a page about owning your own tools is a request to this site and
+  // to nowhere else.
+  await cp(path.join(ROOT, 'static', 'fonts'), path.join(OUT, 'fonts'), { recursive: true });
   // The applications link to their own page as /apps/oryn-<slug>, because that
   // is the product name. The site uses the short slug, because /apps/oryn-deck
   // on orynapps.com says "oryn" twice. Both resolve.
@@ -611,7 +614,7 @@ async function main() {
 
   await writeFile(
     path.join(OUT, '_headers'),
-    `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n\n/styles.css\n  Cache-Control: public, max-age=3600\n`,
+    `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n\n/styles.css\n  Cache-Control: public, max-age=3600\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n`,
     'utf8'
   );
 
