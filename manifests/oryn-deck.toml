@@ -61,6 +61,27 @@ delete_globs = [
   "CLAUDE.md",
 ]
 
+# Files that are Oryn's own and are allowed to name upstream.
+#
+# Not the same as immutable. These are ours to edit; they simply are not
+# evidence of a failed rebrand. Each one has to name ArtCraft to do its job:
+# the outbound notice and the site's licence page carry the trademark
+# disclaimer that Apache-2.0 section 6 and ordinary honesty both call for, the
+# provenance record exists to say where the code came from, and the rebrand
+# tool and its manifest list the forbidden tokens by definition.
+#
+# Deliberately narrow. Product source is never exempt, so a mark that survives
+# in an application still fails the gate.
+scan_exempt = [
+  "NOTICE.oryn",
+  "README.md",
+  "docs/upstream.md",
+  "docs/superpowers/**",
+  "manifests/**",
+  "tools/**",
+  "site/**",
+]
+
 # Applied to file contents.
 [tokens]
 ".deckcraft" = ".oryndeck"

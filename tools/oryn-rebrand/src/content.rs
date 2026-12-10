@@ -13,6 +13,12 @@ pub struct Rules {
     /// Upstream URLs and pinned revisions live here: rewriting them breaks the
     /// build and erases provenance the licenses require us to keep.
     pub protected: Vec<String>,
+    /// Globs for files that are Oryn's own and may name upstream freely: our
+    /// outbound notice, the provenance record, the rebrand tool and its
+    /// manifest, and the site pages that must carry the trademark disclaimer.
+    /// Distinct from immutability: these files are ours to edit, they simply
+    /// are not evidence of a failed rebrand.
+    pub scan_exempt: Vec<String>,
     /// Build-cfg and environment identifiers, renamed as a matched set before
     /// the general tokens so a partial match cannot corrupt them.
     pub cfg_pairs: Vec<(String, String)>,
@@ -100,6 +106,7 @@ mod tests {
             protected: vec!["https://github.com/storytold/deckcraft".into()],
             cfg_pairs: vec![("deckcraft_nightly_v1".into(), "oryn_deck_nightly_v1".into())],
             forbidden: vec![],
+            scan_exempt: vec![],
         }
     }
 

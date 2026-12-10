@@ -25,15 +25,30 @@ impl std::fmt::Display for Finding {
 /// legitimately name ArtCraft, and must. Binary files are exempt because a
 /// matching byte run in a PNG is not a brand mark. Protected literals are
 /// stripped before judging, because they are provenance we are required to keep.
+///
+/// `exempt` covers a third case, which is ours rather than upstream's: files we
+/// wrote that are *about* the fork. The trademark disclaimer on the licence
+/// page, the provenance record, this tool and its manifest all have to name
+/// ArtCraft to do their job. Without this, the gate would punish the honesty it
+/// exists to enforce. The exemption is by glob and never covers product source.
 pub fn scan_residual(
     entries: &[(PathBuf, Vec<u8>)],
     forbidden: &[String],
     protected: &[String],
+    exempt: &[String],
 ) -> Vec<Finding> {
     let mut findings = Vec::new();
+    let exempt_patterns: Vec<glob::Pattern> = exempt
+        .iter()
+        .filter_map(|g| glob::Pattern::new(g).ok())
+        .collect();
 
     for (path, bytes) in entries {
         if is_immutable(path) || !is_text(bytes) {
+            continue;
+        }
+        let rel = norm(path);
+        if exempt_patterns.iter().any(|pat| pat.matches(&rel)) {
             continue;
         }
         let Ok(text) = std::str::from_utf8(bytes) else {
@@ -78,7 +93,7 @@ mod tests {
             PathBuf::from("crates/ui-egui/src/flavor.rs"),
             b"// made with DeckCraft\n".to_vec(),
         )];
-        let f = scan_residual(&entries, &forbidden(), &[]);
+        let f = scan_residual(&entries, &forbidden(), &[], &[]);
         assert_eq!(f.len(), 1);
         assert_eq!(f[0].token, "DeckCraft");
         assert_eq!(f[0].line, 1);
@@ -90,7 +105,7 @@ mod tests {
             PathBuf::from("NOTICE"),
             b"Copyright (c) 2026 ArtCraft Team\n".to_vec(),
         )];
-        assert!(scan_residual(&entries, &forbidden(), &[]).is_empty());
+        assert!(scan_residual(&entries, &forbidden(), &[], &[]).is_empty());
     }
 
     #[test]
@@ -99,13 +114,47 @@ mod tests {
             PathBuf::from("assets/icon.png"),
             [&[0x89u8, 0x50][..], b"artcraft"].concat(),
         )];
-        assert!(scan_residual(&entries, &forbidden(), &[]).is_empty());
+        assert!(scan_residual(&entries, &forbidden(), &[], &[]).is_empty());
+    }
+
+    #[test]
+    fn our_own_attribution_prose_is_exempt() {
+        // The licence page is required to say who the trademark belongs to.
+        // Flagging it would make the honest thing fail the build.
+        let entries = vec![(
+            PathBuf::from("site/build.mjs"),
+            b"ArtCraft is a trademark of the ArtCraft Team.\n".to_vec(),
+        )];
+        let exempt = vec!["site/**".to_string()];
+        assert!(scan_residual(&entries, &forbidden(), &[], &exempt).is_empty());
+    }
+
+    #[test]
+    fn the_rebrand_manifest_is_exempt_from_its_own_rules() {
+        // The manifest lists every forbidden token by definition.
+        let entries = vec![(
+            PathBuf::from("manifests/oryn-deck.toml"),
+            b"forbidden = [\"ArtCraft\"]\n".to_vec(),
+        )];
+        let exempt = vec!["manifests/**".to_string()];
+        assert!(scan_residual(&entries, &forbidden(), &[], &exempt).is_empty());
+    }
+
+    #[test]
+    fn exemption_does_not_leak_to_product_source() {
+        // An exemption for our tooling must not excuse a mark in an app.
+        let entries = vec![(
+            PathBuf::from("crates/ui-egui/src/about.rs"),
+            b"ArtCraft\n".to_vec(),
+        )];
+        let exempt = vec!["tools/**".to_string(), "site/**".to_string()];
+        assert_eq!(scan_residual(&entries, &forbidden(), &[], &exempt).len(), 1);
     }
 
     #[test]
     fn clean_tree_yields_no_findings() {
         let entries = vec![(PathBuf::from("src/lib.rs"), b"Oryn Deck\n".to_vec())];
-        assert!(scan_residual(&entries, &forbidden(), &[]).is_empty());
+        assert!(scan_residual(&entries, &forbidden(), &[], &[]).is_empty());
     }
 
     #[test]
@@ -114,7 +163,7 @@ mod tests {
             PathBuf::from("a.rs"),
             b"clean\nclean\nai.storyteller.deck\n".to_vec(),
         )];
-        let f = scan_residual(&entries, &forbidden(), &[]);
+        let f = scan_residual(&entries, &forbidden(), &[], &[]);
         assert_eq!(f.len(), 1);
         assert_eq!(f[0].line, 3);
     }

@@ -33,3 +33,44 @@ Upstream is MIT OR Apache-2.0. Those licenses, the upstream `NOTICE` and
 `ATTRIBUTION.md`, and every third-party notice are retained verbatim; the
 rebrand tool treats them as immutable. The combined work is GPL-3.0-or-later
 (AGPL-3.0-or-later for Hub). See `NOTICE.oryn`.
+
+## Upstream repo licences — verified by file, not by API
+
+`gh repo list --json licenseInfo` returns `NONE` for every storytold repo,
+including `deckcraft`, which demonstrably ships both `LICENSE-MIT` and
+`LICENSE-APACHE`. GitHub's detector cannot resolve a dual licence, so that
+field is useless here. Licence status must be read from the repo's own files.
+
+Checked 2026-12-09 via `gh api repos/storytold/<repo>/contents`:
+
+| Repo | Licence files present | Status |
+|---|---|---|
+| `deckcraft` | LICENSE-MIT, LICENSE-APACHE, NOTICE | MIT OR Apache-2.0 — forked |
+| `craft-libs` | LICENSE-MIT, LICENSE-APACHE, NOTICE, licenses/ | MIT OR Apache-2.0 — forkable |
+| `craft-fonts` | LICENSE-MIT, LICENSE-APACHE | MIT OR Apache-2.0 — forkable |
+| `craft-i18n` | LICENSE-MIT, LICENSE-APACHE | MIT OR Apache-2.0 — forkable |
+| `craft-contrib` | none | all rights reserved — do not use |
+| `craft-common-actions` | none | all rights reserved — do not use |
+
+Consequences:
+
+- The three library repos can be forked when we want to stop depending on
+  storytold's git revs. Until then the pinned revs stay in `Cargo.toml` as
+  protected literals, which is sound: MIT/Apache inputs to a GPL work are
+  fine, and the pins are immutable.
+- `craft-contrib` and `craft-common-actions` are off limits. Every workflow
+  that calls `craft-common-actions` is deleted on import, which is why Oryn
+  writes its own CI rather than adapting theirs.
+- Font faces inside `craft-fonts` carry their own licences (OFL and similar)
+  independent of the repo's MIT/Apache wrapper. Those travel with the files
+  and must be preserved on any fork.
+
+## Fonts are optional at build time
+
+`crates/fonts/build.rs` reads `CRAFT_FONTS_DIR` (pointed at `../craft-fonts`
+by `.cargo/config.toml`). When the directory is absent it prints
+`cargo::warning=building without craft-fonts` and builds with no embedded
+faces. `CRAFT_FONTS_REQUIRED` turns that warning into an error.
+
+So the workspace builds without the font checkout, and releases must set both
+variables or they will ship an application with no embedded fonts.

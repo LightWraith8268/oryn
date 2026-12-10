@@ -81,6 +81,7 @@ mod tests {
             protected: vec![],
             cfg_pairs: vec![],
             forbidden: vec![],
+            scan_exempt: vec![],
         }
     }
 
