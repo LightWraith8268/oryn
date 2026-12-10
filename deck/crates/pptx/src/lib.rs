@@ -1349,3 +1349,86 @@ mod macro_enabled_tests {
         assert!(!super::has_macros(&saved), "the saved copy carries no macros, which is why opening one says so");
     }
 }
+
+#[cfg(test)]
+mod media_round_trip_tests {
+    use oryn_deck_model::{MediaClip, MediaItem, Presentation, Shape, ShapeKind, Xfrm};
+
+    /// A deck with one video whose show behaviour is every option turned away from its default.
+    fn deck_with_a_video() -> Presentation {
+        let mut presentation = oryn_deck_model::defaults::new_presentation(None);
+        let media = MediaItem {
+            id: oryn_deck_model::MediaId(1),
+            name: "clip.mp4".into(),
+            content_type: "video/mp4".into(),
+            data: std::sync::Arc::new(b"\x00\x00\x00\x18ftypmp42".to_vec()),
+            link: None,
+        };
+        presentation.media.push(media);
+        let clip = MediaClip {
+            media: oryn_deck_model::MediaId(1),
+            video: true,
+            volume: 0.25,
+            autoplay: true,
+            loop_play: true,
+            rewind: true,
+            play_across_slides: true,
+            hide_while_not_playing: true,
+            full_screen: true,
+            trim_start_ms: 1_500,
+            trim_end_ms: 9_000,
+            fade_in_ms: 400,
+            fade_out_ms: 600,
+            ..Default::default()
+        };
+        let slide = std::sync::Arc::make_mut(&mut presentation.slides[0]);
+        slide.shapes.push(Shape {
+            id: oryn_deck_model::ShapeId(900),
+            kind: ShapeKind::Media(clip),
+            xfrm: Some(Xfrm::new(100.0, 100.0, 320.0, 180.0)),
+            ..Default::default()
+        });
+        presentation
+    }
+
+    fn clip_of(p: &Presentation) -> Option<MediaClip> {
+        p.slides[0].shapes.iter().find_map(|s| match &s.kind {
+            ShapeKind::Media(clip) => Some(clip.clone()),
+            _ => None,
+        })
+    }
+
+    #[test]
+    fn a_videos_show_behaviour_survives_being_saved_and_opened() {
+        let before = deck_with_a_video();
+        let saved = super::export(&before).expect("export");
+        let after = super::import(&saved).expect("import");
+
+        let original = clip_of(&before).expect("the deck under test has a video");
+        let round_tripped = clip_of(&after).expect("the video is still there after a round trip");
+        assert_eq!(round_tripped.autoplay, original.autoplay, "start automatically");
+        assert_eq!(round_tripped.loop_play, original.loop_play, "loop until stopped");
+        assert_eq!(round_tripped.rewind, original.rewind, "rewind when done");
+        assert!((round_tripped.volume - original.volume).abs() < 0.01, "volume: {} became {}", original.volume, round_tripped.volume);
+
+        // Everything else PowerPoint's Playback tab offers, reported together so one run names
+        // every option that does not survive rather than stopping at the first.
+        let mut lost: Vec<&str> = Vec::new();
+        if round_tripped.play_across_slides != original.play_across_slides {
+            lost.push("play across slides");
+        }
+        if round_tripped.hide_while_not_playing != original.hide_while_not_playing {
+            lost.push("hide while not playing");
+        }
+        if round_tripped.full_screen != original.full_screen {
+            lost.push("play full screen");
+        }
+        if round_tripped.trim_start_ms != original.trim_start_ms || round_tripped.trim_end_ms != original.trim_end_ms {
+            lost.push("trim");
+        }
+        if round_tripped.fade_in_ms != original.fade_in_ms || round_tripped.fade_out_ms != original.fade_out_ms {
+            lost.push("fade in and out");
+        }
+        assert!(lost.is_empty(), "a save and an open lost: {}", lost.join(", "));
+    }
+}

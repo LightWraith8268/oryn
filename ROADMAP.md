@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | Media playback options survive a round trip: a test now sets every option the Playback tab offers on a video, saves, opens and compares. Gap #74 marked stale. Breaking convert.rs did not fail the test; the options travel through this crate's own timing-tree writer, and breaking that does. |
 | 2026-12-10 | Re-tested the open P0 items a command list cannot see. Image paste on Windows (#1414) does not reproduce: a real clipboard PNG pasted onto a slide. Contextual tabs and the Format Shape pane both exist. Corrected an earlier claim in docs/known-issues.md that the open-P0 line held up — it was checked by matching command names, which cannot answer a question about the interface or the clipboard. |
 | 2026-12-10 | The gap list's worst entry — closing an edited presentation without asking — was fixed before the fork, but nothing held it there: Quit's prompt was tested and Close's was not. Two tests now cover it, and removing the line that starts the prompt makes one fail. |
 | 2026-12-10 | Macro decks: the gap list said they could not be opened, which was wrong — the real fault was that saving dropped their macros without a word. Opening one now says so, through a new notice channel that reports something about a file without renaming it a repaired copy. |

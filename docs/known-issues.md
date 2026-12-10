@@ -729,3 +729,27 @@ No test was added for this. What it would assert is which faces a bundled font
 file happens to contain, and the rule here is to test behaviour rather than
 library or asset contents. The probe that produced the two lines above was
 removed, and `deck/crates/fonts/src/lib.rs` is byte-for-byte as it was.
+
+## Media playback options do survive a round trip
+
+`docs/gaps.md` has "Round trip loses media playback options (#74)" as a beta
+blocker: "a deck opened and saved silently loses show behaviour". Not any more.
+A test now sets every option PowerPoint's Playback tab offers on a video —
+start automatically, loop until stopped, rewind when done, volume, play across
+slides, hide while not playing, play full screen, trim start and end, fade in
+and out — saves the deck, opens it again and compares. All of them come back.
+The test reports every option that fails in one run rather than stopping at the
+first, so a regression names what it broke.
+
+One thing learned by trying to make the test fail, which is the only way to
+know a test does anything. The first attempt broke `media_clip_to` in
+`convert.rs`, which maps our `MediaClip` onto craft's, and **the test still
+passed**. Those options do not travel through that struct at all. They are
+written and read by this crate's own timing-tree code — `lib.rs:732` decides
+whether a clip needs a timing node, `lib.rs:806` writes `repeatCount` and the
+`fill` that carries rewind, and `lib.rs:306` reads them back. Breaking
+`if clip.loop_play` there fails the test with the words it was given.
+
+Worth knowing before trusting a drift test: a line that looks like the one
+under test is not the same as the line under test. Both files are byte-for-byte
+as they were.

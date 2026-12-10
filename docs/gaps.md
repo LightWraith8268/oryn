@@ -114,6 +114,10 @@ Detail in [file-format-parity.md](file-format-parity.md).
   what breaks. **Beta blocker.**
 
 ### Round trip loses media playback options (#74)
+> **Fixed before this fork, checked 2026-12-10.** Every option the Playback tab offers —
+> autoplay, loop, rewind, volume, play across slides, hide while not playing, full screen,
+> trim and fades — survives a save and an open. A test in `deck/crates/pptx` now holds it
+> there. See `docs/known-issues.md`.
 - **Evidence:** issue #74 (filed 2026-10-10 by an automated reviewer) is open: media playback options aren't written back. Animation rewind (#77) is fixed (PR #83 merged). Comment threads left with #70: the writer now emits
   the `p188` modern part next to the legacy one.
 - **Impact:** a deck opened and saved silently loses show behaviour.
