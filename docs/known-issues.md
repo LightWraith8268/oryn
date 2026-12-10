@@ -701,3 +701,31 @@ Two tests now cover it: an edited presentation is asked about and stays open
 while the question stands, then closes on Don't Save; a saved one closes with
 no question at all. Removing the one line that starts the prompt makes the
 first fail, which is the only way to know a test is doing anything.
+
+## Two more gap sections checked: one right, one half right
+
+**"PDF export rasterizes slide artwork" is correct.** Each slide is placed as
+an image with invisible glyphs laid exactly over the rasterised text, which is
+what makes a slide PDF searchable without being vector. `raster_scale` and a
+64-megapixel ceiling are right there in `deck/crates/pdf/src/lib.rs`. The one
+exception is new: an outline page is drawn as real text with an embedded font,
+so it is the only page this program writes that is not a picture of itself.
+
+**"Font weights beyond Regular, Bold and Italic" is half right.** The evidence
+says "the font database maps a family to four faces", and the database does
+nothing of the sort: it reads each file's own style names, enumerates variable
+fonts' named instances up to a ceiling of 4,096 faces, and builds legacy
+`Family Weight` pairs for anything that is not regular or bold. Asked what it
+has, it answers `Inter: ["Regular", "SemiBold", "Bold", "Italic"]` and
+`Lato: ["Regular", "Bold", "Italic"]`.
+
+So SemiBold resolves today, and the limit is partly what the bundled font set
+carries rather than what the code can express. That does not make the row Done
+— a template asking for Light or Medium still gets something else, and whether
+the interface lets a person choose SemiBold is a separate question this did not
+answer — but "maps a family to four faces" is not why.
+
+No test was added for this. What it would assert is which faces a bundled font
+file happens to contain, and the rule here is to test behaviour rather than
+library or asset contents. The probe that produced the two lines above was
+removed, and `deck/crates/fonts/src/lib.rs` is byte-for-byte as it was.
