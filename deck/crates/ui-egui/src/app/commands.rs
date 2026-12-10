@@ -69,12 +69,14 @@ impl SlideApp {
             }
         }
         // A command that did less than its name suggests says so in a `note`, and the person who
-        // ran it sees that whether they used a menu or automation.
+        // ran it sees that whether they used a menu or automation. It goes to the status line
+        // rather than a notice card: the status line was watched appearing in a running window,
+        // and a notice card was not (see docs/known-issues.md).
         if let Ok(value) = &r
             && let Some(note) = value.get("note").and_then(Value::as_str)
         {
             let note = crate::i18n::t(note).to_owned();
-            self.notify(note);
+            self.set_status(note);
         }
         self.drain_requests();
         if let Some(d) = self.session.active()

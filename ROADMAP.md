@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | Ran the application and looked at the SVG notice: a notice card did not appear in a real window, and the status line truncated the message at 124 characters. Moved it to the status line and cut it to 75, verified in a screenshot of the running program. |
 | 2026-12-10 | There is no release workflow — one CI file, and packaging scripts referring to a release workflow that does not exist. A package built without CRAFT_FONTS_DIR now says it embeds no fonts rather than returning quietly. |
 | 2026-12-10 | Messages the engine builds now go through the catalog, looked up where they are shown rather than where they are built. Both notices added tonight would otherwise have been English in every language. |
 | 2026-12-10 | Finished the gap-list audit: thirteen sections checked, seven wrong or stale, six correct. The division is the finding — sections describing partial work are accurate to the percent; sections claiming a feature is absent are as likely as not out of date. |

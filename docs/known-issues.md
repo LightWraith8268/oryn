@@ -547,8 +547,11 @@ written back to a .pptx whole — only the drawing is missing. What changed is
 that the command no longer reports a plain success. Its result carries a
 `note`:
 
-> Oryn Deck doesn't draw SVG pictures yet. This one is kept whole and saved
-> whole, but on the slide it shows as a placeholder.
+> SVG isn't drawn yet: the picture is kept and saved, shown as a placeholder.
+
+It is one line because the status line truncates: the first wording was 124
+characters and the window showed "…and saved whole, but on…", cutting off the
+half that says what will be on the slide. Seventy-five fits.
 
 The note is part of the command's result, so automation and the CLI see it, and
 `SlideApp::run` turns any result's `note` into a notice, so a person inserting
@@ -922,3 +925,27 @@ That is the last place it can be said before the package exists.
 Writing the release workflow is the owner's, and the rule should be enforced
 there — a release build with `CRAFT_FONTS_REQUIRED` unset should not start, not
 merely complain.
+
+### Watching it in a real window changed the design twice
+
+The notice was written against the window-harness test, which passed. Running
+the application and inserting an SVG over the control channel found two things
+the test could not.
+
+**A notice card did not appear.** The harness shows one; a running window,
+started detached with `--control`, showed none — not for this note, and not for
+an open that failed, whose message reached the status line in the same session.
+Whether notices are invisible only in a detached, unfocused window or more
+generally is not established here, and it is older than anything changed
+tonight: the missing-fonts notice goes the same way. The note was moved to the
+status line, which was watched working, rather than left on a channel that
+could not be seen.
+
+**Then the status line truncated it.** 124 characters became
+"…and saved whole, but on…", cutting off the half that says what will be on the
+slide. Rewritten to 75 characters, it reads in full:
+"SVG isn't drawn yet: the picture is kept and saved, shown as a placeholder."
+
+Both were found by looking at a screenshot of the running program. Neither
+would have failed a test, because a test that asserts the text is somewhere
+cannot see that it is cut in half.

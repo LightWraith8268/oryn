@@ -2085,8 +2085,9 @@ fn inserting_an_undrawable_picture_tells_the_person_in_the_window() {
     let data = oryn_deck_engine::cmd::base64_encode(&svg);
     harness.state_mut().run("insert.picture", json!({"name": "mark.svg", "data": data})).expect("an SVG is kept rather than refused");
     harness.run_steps(2);
-    assert_eq!(notices(&harness.ctx).len(), 1, "the window says the picture will not be drawn");
-    assert!(harness.query_by_label_contains("SVG").is_some(), "the notice names what was not drawn");
+    let status = harness.state().fresh_status().unwrap_or_default().to_owned();
+    assert!(status.contains("SVG"), "the window says the picture will not be drawn, got {status:?}");
+    assert!(status.contains("placeholder"), "it says what will be on the slide, got {status:?}");
 }
 
 /// Text the engine builds for a person to read is still interface text, and the rule here is that
@@ -2094,7 +2095,7 @@ fn inserting_an_undrawable_picture_tells_the_person_in_the_window() {
 /// so the lookup has to happen where the window shows it.
 #[test]
 fn a_message_the_engine_built_is_translated_before_it_is_shown() {
-    const NOTE: &str = "Oryn Deck doesn't draw SVG pictures yet. This one is kept whole and saved whole, but on the slide it shows as a placeholder.";
+    const NOTE: &str = "SVG isn't drawn yet: the picture is kept and saved, shown as a placeholder.";
     const GERMAN: &str = "Oryn Deck zeichnet SVG-Bilder noch nicht.";
     let catalog: &'static str = Box::leak(format!("@id\tlanguage.name\tDeutsch\n\t{NOTE}\t{GERMAN}\n").into_boxed_str());
     crate::i18n::use_fixture("de", catalog);
@@ -2107,8 +2108,7 @@ fn a_message_the_engine_built_is_translated_before_it_is_shown() {
     harness.state_mut().run("insert.picture", json!({"name": "mark.svg", "data": data})).expect("an SVG is kept rather than refused");
     harness.run_steps(2);
 
-    assert!(harness.query_by_label_contains(GERMAN).is_some(), "the notice was shown in the reader's language");
-    assert!(harness.query_by_label_contains("placeholder").is_none(), "the English was shown instead of the translation");
+    assert_eq!(harness.state().fresh_status(), Some(GERMAN), "the notice was shown in the reader's language");
 }
 
 /// An engine error is a sentence a person reads, so it goes through the catalog too.

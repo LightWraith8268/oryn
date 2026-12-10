@@ -110,8 +110,7 @@ fn fitted(s: &Session, bytes: &[u8]) -> (f64, f64) {
 /// An SVG is accepted — it is kept whole, saved whole, and written back to a .pptx whole — but
 /// nothing here rasterises one, so on the slide it is a placeholder. Reporting that insert as a
 /// plain success would be reporting work that did not happen.
-pub(crate) const SVG_NOT_DRAWN: &str =
-    "Oryn Deck doesn't draw SVG pictures yet. This one is kept whole and saved whole, but on the slide it shows as a placeholder.";
+pub(crate) const SVG_NOT_DRAWN: &str = "SVG isn't drawn yet: the picture is kept and saved, shown as a placeholder.";
 
 /// The note an inserted picture carries, if any.
 pub(crate) fn picture_note(content_type: &str) -> Option<&'static str> {
