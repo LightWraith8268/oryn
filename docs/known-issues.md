@@ -177,3 +177,30 @@ the computed one instead of judging how large it is.
 
 Found by reading the workflow, not from a red badge. Worth saying plainly: CI
 had been red for a reason nobody looked at.
+
+## The browser build leaks the build machine's paths to the console
+
+Verified by running it: `trunk build` in `apps/oryn-deck-web`, served locally,
+opened in a browser. Oryn Deck starts, the loading element is replaced, the
+eight-slide sample renders with its ribbon, slide panel and speaker notes, and
+the console reports no errors. That is the first time this target has been run
+rather than type-checked; `cargo xtask wasm` only runs `cargo check`.
+
+Among the nine warnings it prints, seven come from craft-libs' command board
+and carry the absolute path of the machine that built the wasm:
+
+    C:\Users\<user>\.cargo\git\checkouts\craft-libs-.../crates/ui-contract/src/runtime/commands/board.rs:1244
+
+Rust's `file!()` records the compile-time path, and a dependency's path includes
+the builder's home directory. Anyone who opens developer tools on a published
+build reads the name of the account that built it. Not a crash and not a leak of
+anything the program handles, but it is the builder's name on a public page.
+
+The fix is `--remap-path-prefix` on the release builds, which has to name paths
+that differ per machine, so it belongs with the release pipeline rather than in
+a local `.cargo/config.toml`. Recorded here rather than half-done.
+
+The seven warnings themselves ("the app catalog defines edit.copy, which a
+linked command set defines") are upstream's own: the app and a linked command
+set both define the same seven commands, and the set's definition wins. They
+are informational and the behaviour is deliberate upstream.

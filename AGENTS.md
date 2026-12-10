@@ -92,6 +92,9 @@ FreeBSD/web (WASM).
   (session, history, commands, tools, keys); L6 `ui-egui`, `mcp`. Nothing
   below L6 depends on egui/eframe/winit/rfd.
 - Apps: `apps/oryn-deck` (desktop), `apps/oryn-deck-cli`, `apps/oryn-deck-web`.
+  Browser build runs for real: `cd apps/oryn-deck-web && trunk build`, serve
+  `dist/web`, open it. `cargo xtask wasm` only type-checks — it cannot tell you
+  the app starts.
 - Commands: one file per `crates/engine/src/cmd/*` — id, label, menu place,
   shortcut, params doc, `enabled`, `run`. Pointer → `Session::pointer`, keys →
   `Session::key`. Panic guard: `crates/engine/src/guard.rs`.
