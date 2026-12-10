@@ -845,3 +845,36 @@ documents, 447 references.
 The lesson is narrow and worth keeping: a count in a document is a claim like
 any other, and the ones nobody can rerun are the ones that drift. Every number
 in that table now has the command that produces it printed underneath.
+
+## Which parts of the gap list to trust
+
+Thirteen of `docs/gaps.md`'s sections were checked against the code tonight.
+The result divides cleanly, and the division is more useful than any single
+finding.
+
+| Section | Verdict |
+|---|---|
+| Close discards an edited presentation without asking | **Stale** — fixed before the fork, now tested |
+| Macro-enabled variants aren't recognized | **Wrong** — they open; saving dropped the macros, which now warns |
+| Round trip loses media playback options | **Stale** — every option survives, now tested |
+| No printing | **Stale** — a 392-line pane; only the outline layout was missing, and it is here now |
+| Notes and Handout masters | **Stale** — landed after the scoring |
+| SmartArt editing is shallow | **Understated** — 16 commands, 28 layouts, 2,377 lines |
+| Image paste fails on Windows | **Does not reproduce** — tested on Windows 11 |
+| Font weights beyond Regular, Bold and Italic | **Half right** — the stated reason is wrong; SemiBold resolves |
+| SVG pictures don't render | **Correct** — and the insert now says so |
+| PDF export rasterizes slide artwork | **Correct** |
+| Copying text and cell ranges | **Correct** — `edit.rs:105` copies cells as tab-separated text, exactly as described |
+| Edit points, text warp, 3-D | **Correct** — and precise about what is approximate |
+| Proofing: spelling, thesaurus, AutoCorrect | **Correct** — no such command exists |
+
+The pattern: where a section describes something **partially** done, it is
+accurate and often precise to the percent — the Edit points entry names which
+segment operations exist and that arc placement differs by one to three per
+cent of path length, and the code matches. Where a section says a feature is
+**absent**, it is as likely as not to be out of date, because the thing it
+describes was built afterwards and nobody came back to the sentence.
+
+So: trust the detail, check the absences. That is also the cheaper half to
+check — four of the five stale entries above were settled by reading a file,
+not by running anything.
