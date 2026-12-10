@@ -294,7 +294,14 @@ impl SlideApp {
                 if self.session.active().is_none() {
                     return Err("nothing to print: no presentation is open".into());
                 }
-                return Ok(json!({"printed": self.print_pdf(p.clone())}));
+                // Oryn Deck does not drive a printer. It builds the print PDF and hands it to
+                // the system's viewer, or to the browser, and the person prints from there.
+                // Telling automation "printed" would claim something that did not happen.
+                let handed_over = self.print_pdf(p.clone());
+                return Ok(json!({
+                    "openedToPrint": handed_over,
+                    "how": "the print PDF was handed to the system's PDF viewer; print it from there",
+                }));
             }
             "app.about" => self.open_dialog("about", p.clone()),
             "app.checkUpdates" => {

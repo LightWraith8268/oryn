@@ -1011,3 +1011,24 @@ That is now fifteen rows checked, and the split from the audit holds: a row
 describing partial work is accurate; a row claiming absence is right about
 half the time, and when it is wrong it is usually because authoring is missing
 while reading and round-tripping are not.
+
+### `app.print` told automation the deck was printed
+
+Found by running `app.print` in the window and reading what came back:
+`{"printed": true}`, while the status line said, correctly, "Opened the
+presentation as a PDF to print". Oryn Deck does not drive a printer. On the
+desktop it writes the print PDF to a private temporary file and opens the
+system's PDF viewer; in the browser it exports a PDF. Either way the person
+prints from somewhere else.
+
+`AGENTS.md` says never to present partial behaviour as success "in the GUI and
+in CLI/automation results". The GUI half was honest and the automation half was
+not. It now answers
+
+    {"openedToPrint": true,
+     "how": "the print PDF was handed to the system's PDF viewer; print it from there"}
+
+and a test asserts there is no `printed` key, so the claim cannot come back.
+
+The print pane itself is real, as recorded earlier: `app.print` is the direct
+path that skips it.

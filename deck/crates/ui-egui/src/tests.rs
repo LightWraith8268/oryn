@@ -2130,3 +2130,14 @@ fn an_engine_error_is_translated_before_it_is_shown() {
     harness.run_steps(2);
     assert_eq!(harness.state().fresh_status(), Some(GERMAN), "the window showed the reader's language");
 }
+
+#[test]
+fn printing_says_the_deck_was_handed_over_and_not_that_it_was_printed() {
+    let mut harness = harness();
+    harness.state_mut().run("file.new", json!({})).expect("new");
+    let value = harness.state_mut().run("app.print", json!({})).expect("print");
+    assert_eq!(value.get("openedToPrint").and_then(Value::as_bool), Some(true));
+    assert!(value.get("printed").is_none(), "automation is told the deck was printed, and it was not: {value}");
+    let how = value.get("how").and_then(Value::as_str).unwrap_or_default();
+    assert!(how.contains("PDF viewer"), "it does not say where the deck went: {how:?}");
+}
