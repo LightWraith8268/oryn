@@ -137,6 +137,12 @@ ours = [
   "docs/nightly-release-preparation.md",
   "docs/egui-037-migration-plan.md",
   "ROADMAP.md",
+  # The naming policy, which has to name the companies whose names it forbids.
+  "docs/feature-names.md",
+  # The guard that keeps those names off the display surfaces. Its list of
+  # forbidden names is data, and a gate that cannot hold the word it bans
+  # cannot ban it. It is a test, so it ships in no application.
+  "deck/crates/ui-egui/tests/display_names.rs",
   "docs/superpowers/**",
   "manifests/**",
   "tools/**",
