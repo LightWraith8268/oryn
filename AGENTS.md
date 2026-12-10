@@ -112,6 +112,12 @@ FreeBSD/web (WASM).
   into an identifier, and nothing noticed.
 - `unsafe`: forbidden workspace-wide (`unsafe_code = "forbid"`).
 - Run: `cargo run --release -p oryn-deck -- --sample --control 7990`.
+  Drive and screenshot it without a person at the keyboard: start it with
+  `--control-token TOKEN` (a 64-hex string; a token *file* is refused unless its
+  permissions are owner-only, which is the check working), then
+  `oryn-deck-cli app --port 7990 --control-token TOKEN --method ui.screenshot`
+  returns the window as base64 PNG. `--method engine.commands` lists all 388.
+  A `--control` window is the operator's channel, so agent folders do not apply to it.
   Headless: `oryn-deck-cli render --sample --all --scale 1 out/`.
   MCP: `oryn-deck-cli mcp --automation-read-root DIR --automation-write-root DIR`
   — entry points MUST refuse to start without both roots, and MUST refuse file

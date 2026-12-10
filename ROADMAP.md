@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | The desktop application was run and photographed through its own control channel: it opens the sample deck, serves authenticated automation, and none of its 388 commands carries a name from the application it was forked from. The browser build was run the same day. Both delivery modes have now been seen working, rather than inferred from a successful compile. |
 | 2026-12-10 | Agents had no folder to work in. The helper the fork inherited refuses an application name that is not one plain path component, and "Oryn Deck" has a space, so it returned nothing and an agent whose folders the person had not set by hand was refused outright — while the source said it would get `Documents/Oryn/Agents/Oryn Deck`. The folder is now the application's own, defined once for both the window and the MCP server. |
 | 2026-12-10 | The browser build was run for the first time rather than type-checked: it starts, renders the sample deck and reports no errors. The published wasm carries the build machine's paths into the console, which is recorded for the release pipeline to remap. |
 | 2026-12-10 | The site job had been failing on every push, on the parity figure the project actually measured: it guarded the ledger by grepping for any high percentage. The figure is now checked against the one `cargo xtask parity` computes, and no application may publish a number with no checklist behind it. |
