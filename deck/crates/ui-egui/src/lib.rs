@@ -25,7 +25,7 @@ pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     // upstream's, and its `repo` field is the only place releases are ever
     // downloaded from: inheriting it would point Oryn Deck's updater at the
     // upstream repository and offer to install their application over ours.
-    ..craft::update::app::App::new("oryn-deck", "Oryn Deck", "Presentations and slide shows", "oryn-apps/oryn")
+    ..craft::update::app::App::new("oryn-deck", "Oryn Deck", "Presentations and slide shows", "LightWraith8268/oryn")
 };
 
 /// Agents in the open window through the Oryn Launcher's switch (desktop).

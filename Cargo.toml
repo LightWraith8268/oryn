@@ -8,7 +8,7 @@ version = "0.20.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 rust-version = "1.95"
-repository = "https://github.com/oryn-apps/oryn"
+repository = "https://github.com/LightWraith8268/oryn"
 
 [workspace.dependencies]
 # OPC part-name primitives and package reader/writer.

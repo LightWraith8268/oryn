@@ -161,7 +161,7 @@ ours = [
 # Where the app sends people: About, "report a bug", crate metadata. These must
 # reach Oryn. Longer than the bare `storytold` token, so longest-match-first
 # ordering picks it.
-"https://github.com/storytold/deckcraft" = "https://github.com/oryn-apps/oryn"
+"https://github.com/storytold/deckcraft" = "https://github.com/LightWraith8268/oryn"
 # Crate metadata and user-visible licence lines. The inherited LICENSE, NOTICE
 # and ATTRIBUTION files are immutable and keep saying MIT OR Apache-2.0, which
 # is correct: that is the licence the code arrived under. What we redistribute
@@ -178,7 +178,7 @@ ours = [
 "deckcraft" = "oryn-deck"
 "ArtCraft" = "Oryn"
 "artcraft" = "oryn"
-"storytold" = "oryn-apps"
+"storytold" = "LightWraith8268"
 
 # Applied to file paths. Separate from `tokens` because a display name contains
 # a space, which must never reach a filename.

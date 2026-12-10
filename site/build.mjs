@@ -11,12 +11,17 @@ import { APPS, GROUPS, COUNTS, parityState } from './data/apps.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const OUT = path.join(ROOT, 'dist');
-// Every link to the source on every page. The organisation does not exist yet
-// (see README.md), so set ORYN_REPO_URL to build the site against the repository
-// that does: `ORYN_REPO_URL=https://github.com/owner/name node site/build.mjs`.
-const DEFAULT_REPO = 'https://github.com/oryn-apps/oryn';
+// Every link to the source on every page. Override with ORYN_REPO_URL if the
+// repository moves: `ORYN_REPO_URL=https://github.com/owner/name node site/build.mjs`.
+const DEFAULT_REPO = 'https://github.com/LightWraith8268/oryn';
 const REPO = process.env.ORYN_REPO_URL || DEFAULT_REPO;
-const isPlaceholderRepo = REPO === DEFAULT_REPO;
+
+// Repositories the site has pointed at that were never created. A build against one of
+// these writes links that go nowhere, which is worth refusing to call deployable. The
+// list is literal on purpose: "is the default" was the old test, and it went wrong the
+// moment the default became a repository that exists.
+const PLACEHOLDER_REPOS = ['https://github.com/oryn-apps/oryn'];
+const isPlaceholderRepo = PLACEHOLDER_REPOS.includes(REPO);
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -661,8 +666,8 @@ async function main() {
   if (isPlaceholderRepo) {
     const links = await pageLinkCount(REPO);
     console.warn(
-      `\nWARNING: ${links} link${links === 1 ? '' : 's'} point at ${REPO}, which does not exist yet.\n` +
-        `Create that organisation, or build with ORYN_REPO_URL=https://github.com/owner/name to point them somewhere real.\n` +
+      `\nWARNING: ${links} link${links === 1 ? '' : 's'} point at ${REPO}, which does not exist.\n` +
+        `Build with ORYN_REPO_URL=https://github.com/owner/name to point them somewhere real.\n` +
         `This build is fine to look at locally and is not fit to deploy.`,
     );
   }

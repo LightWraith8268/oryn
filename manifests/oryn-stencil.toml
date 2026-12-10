@@ -128,7 +128,7 @@ ours = [
 "ai.storyteller" = "com.orynapps"
 "getartcraft.com" = "orynapps.com"
 "storyteller.ai" = "orynapps.com"
-"https://github.com/storytold/stencilcraft" = "https://github.com/oryn-apps/oryn"
+"https://github.com/storytold/stencilcraft" = "https://github.com/LightWraith8268/oryn"
 # Crate metadata and user-visible licence lines. The inherited LICENSE, NOTICE
 # and ATTRIBUTION files are immutable and keep saying MIT OR Apache-2.0, which
 # is correct: that is the licence the code arrived under. What we redistribute
@@ -142,7 +142,7 @@ ours = [
 "stencilcraft" = "oryn-stencil"
 "ArtCraft" = "Oryn"
 "artcraft" = "oryn"
-"storytold" = "oryn-apps"
+"storytold" = "LightWraith8268"
 
 # Applied to file paths. Separate from `tokens` because a display name contains
 # a space, which must never reach a filename.
