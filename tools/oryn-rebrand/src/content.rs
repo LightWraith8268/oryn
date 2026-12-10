@@ -13,12 +13,20 @@ pub struct Rules {
     /// Upstream URLs and pinned revisions live here: rewriting them breaks the
     /// build and erases provenance the licenses require us to keep.
     pub protected: Vec<String>,
-    /// Globs for files that are Oryn's own and may name upstream freely: our
-    /// outbound notice, the provenance record, the rebrand tool and its
-    /// manifest, and the site pages that must carry the trademark disclaimer.
-    /// Distinct from immutability: these files are ours to edit, they simply
-    /// are not evidence of a failed rebrand.
-    pub scan_exempt: Vec<String>,
+    /// Globs for files that belong to Oryn rather than to the import: our
+    /// outbound notice, the provenance record, the site, and the rebrand tool
+    /// with its manifest.
+    ///
+    /// These are never rewritten, never renamed and never scanned. They are
+    /// already in Oryn's voice, so every upstream name in them is deliberate:
+    /// a trademark disclaimer, a provenance record, or a rule listing the very
+    /// tokens being removed. Rewriting them corrupts them — the manifest in
+    /// particular collapses into `"oryn-deck" = "oryn-deck"` and a forbidden
+    /// list of Oryn's own names.
+    ///
+    /// Distinct from immutable, which means an inherited licence we are not
+    /// permitted to alter. These are ours; we simply do not want them touched.
+    pub ours: Vec<String>,
     /// Build-cfg and environment identifiers, renamed as a matched set before
     /// the general tokens so a partial match cannot corrupt them.
     pub cfg_pairs: Vec<(String, String)>,
@@ -106,7 +114,7 @@ mod tests {
             protected: vec!["https://github.com/storytold/deckcraft".into()],
             cfg_pairs: vec![("deckcraft_nightly_v1".into(), "oryn_deck_nightly_v1".into())],
             forbidden: vec![],
-            scan_exempt: vec![],
+            ours: vec![],
         }
     }
 

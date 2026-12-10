@@ -92,7 +92,7 @@ pub fn load_manifest(path: &Path) -> Result<(Rules, Vec<String>), ManifestError>
             protected: strings("protected"),
             cfg_pairs: pairs("cfg_pairs")?,
             forbidden,
-            scan_exempt: strings("scan_exempt"),
+            ours: strings("ours"),
         },
         strings("delete_globs"),
     ))
@@ -155,7 +155,7 @@ mod tests {
 protected = ["https://github.com/storytold/deckcraft"]
 forbidden = ["ArtCraft"]
 delete_globs = ["docs/brand/**"]
-scan_exempt = ["tools/**"]
+ours = ["tools/**"]
 
 [tokens]
 "DeckCraft" = "Oryn Deck"
@@ -175,6 +175,6 @@ scan_exempt = ["tools/**"]
         assert_eq!(rules.protected.len(), 1);
         assert_eq!(rules.forbidden, vec!["ArtCraft".to_string()]);
         assert_eq!(globs, vec!["docs/brand/**".to_string()]);
-        assert_eq!(rules.scan_exempt, vec!["tools/**".to_string()]);
+        assert_eq!(rules.ours, vec!["tools/**".to_string()]);
     }
 }

@@ -77,7 +77,7 @@ fn apply_then_scan_leaves_no_residual_marks() {
     apply_plan(root, &plan, &rules).unwrap();
 
     let after = read_tree(root).unwrap();
-    let findings = scan_residual(&after, &rules.forbidden, &rules.protected, &rules.scan_exempt);
+    let findings = scan_residual(&after, &rules.forbidden, &rules.protected, &rules.ours);
     assert!(findings.is_empty(), "residual marks: {findings:#?}");
 }
 

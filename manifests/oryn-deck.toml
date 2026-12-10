@@ -61,18 +61,23 @@ delete_globs = [
   "CLAUDE.md",
 ]
 
-# Files that are Oryn's own and are allowed to name upstream.
+# Files that belong to Oryn rather than to the import.
 #
-# Not the same as immutable. These are ours to edit; they simply are not
-# evidence of a failed rebrand. Each one has to name ArtCraft to do its job:
-# the outbound notice and the site's licence page carry the trademark
-# disclaimer that Apache-2.0 section 6 and ordinary honesty both call for, the
-# provenance record exists to say where the code came from, and the rebrand
-# tool and its manifest list the forbidden tokens by definition.
+# Never rewritten, never renamed, never scanned. They are already in Oryn's
+# voice, so every upstream name inside them is deliberate: the outbound notice
+# and the site's licence page carry the trademark disclaimer, the provenance
+# record exists to say where the code came from, and this manifest lists the
+# forbidden tokens by definition.
 #
-# Deliberately narrow. Product source is never exempt, so a mark that survives
-# in an application still fails the gate.
-scan_exempt = [
+# Leaving the manifest out of this list is not a cosmetic mistake. The rebrand
+# runs from inside the repository it rewrites, so it would rewrite its own
+# rules into identities ("oryn-deck" = "oryn-deck") and turn the forbidden list
+# into a list of Oryn's own names, which then fails the gate against the entire
+# project.
+#
+# Deliberately narrow. Product source is never ours, so a mark that survives in
+# an application still fails the gate.
+ours = [
   "NOTICE.oryn",
   "README.md",
   "docs/upstream.md",

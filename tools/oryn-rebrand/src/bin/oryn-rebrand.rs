@@ -71,7 +71,7 @@ fn run(cmd: &str, root: &Path, manifest: &Path) -> ExitCode {
 
     match cmd {
         "scan" => {
-            let findings = scan::scan_residual(&entries, &rules_set.forbidden, &rules_set.protected, &rules_set.scan_exempt);
+            let findings = scan::scan_residual(&entries, &rules_set.forbidden, &rules_set.protected, &rules_set.ours);
             if findings.is_empty() {
                 println!("scan: clean, {} files checked", entries.len());
                 return ExitCode::SUCCESS;

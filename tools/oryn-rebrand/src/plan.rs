@@ -23,15 +23,21 @@ pub fn norm(p: &Path) -> String {
 ///
 /// Order of precedence, pinned by the tests:
 /// 1. matches a delete glob  -> deletion, and nothing else
-/// 2. immutable              -> untouched entirely, not even renamed
-/// 3. path contains a token  -> rename
-/// 4. text and content moves -> edit
+/// 2. ours                   -> untouched entirely; the file is not from the import
+/// 3. immutable              -> untouched entirely, not even renamed
+/// 4. path contains a token  -> rename
+/// 5. text and content moves -> edit
 pub fn build_plan(
     entries: &[(PathBuf, Vec<u8>)],
     rules: &Rules,
     delete_globs: &[String],
 ) -> RebrandPlan {
     let patterns: Vec<glob::Pattern> = delete_globs
+        .iter()
+        .filter_map(|g| glob::Pattern::new(g).ok())
+        .collect();
+    let ours: Vec<glob::Pattern> = rules
+        .ours
         .iter()
         .filter_map(|g| glob::Pattern::new(g).ok())
         .collect();
@@ -43,6 +49,11 @@ pub fn build_plan(
 
         if patterns.iter().any(|p| p.matches(&rel)) {
             plan.deletions.push(path.clone());
+            continue;
+        }
+
+        // Ours, not the import's. Every upstream name inside is deliberate.
+        if ours.iter().any(|pat| pat.matches(&rel)) {
             continue;
         }
 
@@ -81,8 +92,34 @@ mod tests {
             protected: vec![],
             cfg_pairs: vec![],
             forbidden: vec![],
-            scan_exempt: vec![],
+            ours: vec![],
         }
+    }
+
+    /// The rebrand runs from inside the repository it rewrites, so its own
+    /// manifest is a file in the tree. Rewriting it turns every rule into an
+    /// identity (`"oryn-deck" = "oryn-deck"`) and turns the forbidden list into
+    /// a list of Oryn's own names, which then fails the gate against the whole
+    /// project. The tool must leave everything that is ours alone.
+    #[test]
+    fn our_own_files_are_never_edited_or_renamed() {
+        let mut rules = deck_rules();
+        rules.ours = vec!["manifests/**".into(), "tools/**".into()];
+
+        let entries = vec![
+            (
+                PathBuf::from("manifests/oryn-deck.toml"),
+                b"\"deckcraft\" = \"oryn-deck\"\n".to_vec(),
+            ),
+            (
+                PathBuf::from("tools/oryn-rebrand/src/deckcraft_notes.rs"),
+                b"// DeckCraft is the first import\n".to_vec(),
+            ),
+        ];
+
+        let plan = build_plan(&entries, &rules, &[]);
+        assert!(plan.edits.is_empty(), "ours must not be edited: {:?}", plan.edits);
+        assert!(plan.renames.is_empty(), "ours must not be renamed: {:?}", plan.renames);
     }
 
     #[test]
