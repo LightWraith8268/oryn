@@ -534,6 +534,18 @@ table.ledger tbody th a:hover {
   font-size: 0.9rem;
   text-align: right;
 }
+/* Narrow enough and both halves wrap, so a long name on the left runs into a long
+   counterpart on the right. Stack the pair instead of pulling them apart. */
+@media (max-width: 30rem) {
+  .siblings li {
+    display: block;
+  }
+  .siblings span {
+    display: block;
+    text-align: left;
+    margin-top: 0.15rem;
+  }
+}
 
 .grp {
   margin: var(--gap) 0;

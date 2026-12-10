@@ -779,3 +779,16 @@ whether a clip needs a timing node, `lib.rs:806` writes `repeatCount` and the
 Worth knowing before trusting a drift test: a line that looks like the one
 under test is not the same as the line under test. Both files are byte-for-byte
 as they were.
+
+### A sixth false reading, for completeness
+
+Checking the narrow-screen fix above, the browser kept showing the old layout
+after three rebuilds. The stylesheet it had loaded was a cached copy from
+before the edit — `curl` got the new one from the same server, and the page's
+own `document.styleSheets` had no trace of the new rule. A cache-busting query
+on the page's URL does not refresh a stylesheet it links to.
+
+The screenshot looked exactly like a change that did not work. The rule was
+confirmed by injecting it into the live page and watching the list stack, then
+left in the source where it belongs. Sixth tonight, same shape as the others:
+the way the answer arrived was broken, not the answer.
