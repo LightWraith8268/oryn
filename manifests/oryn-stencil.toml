@@ -1,0 +1,177 @@
+# StencilCraft -> Oryn Stencil.
+#
+# Read by `oryn-rebrand`. Longest token wins, so a specific rule may safely be a
+# superstring of a general one. Written against the clone at
+# `storytold/stencilcraft`, whose licence files were read on 2026-12-10:
+# LICENSE-MIT, LICENSE-APACHE and NOTICE, so MIT OR Apache-2.0 and forkable.
+#
+# Rule of the house: `crates/<name>` directory paths are never renamed, so that
+# `git log -p upstream-stencilcraft/main -- crates/engine` keeps working for
+# years. This application's tree hangs below `stencil/`, which is a prefix, not
+# a rename. Only product-facing identity changes; internal `craft-*` crate
+# names from craft-libs are deliberately left alone for the same reason.
+
+# Retained verbatim. Upstream URLs and pinned revisions are provenance the
+# inherited licenses require us to keep, and the build breaks without them.
+protected = [
+  "https://github.com/storytold/craft-libs",
+  # Upstream maintains its own forks of these two, pinned by rev. Rewriting the
+  # organisation points at repositories that do not exist and cargo fails with
+  # a 404 before compiling anything. Listed without the `.git` suffix so both
+  # spellings are covered by the literal match.
+  "https://github.com/storytold/egui",
+  "https://github.com/storytold/winit",
+  # One of upstream's own applications, used here as a library: this
+  # application edits vector paths through VectorCraft's engine. Its crate
+  # names are upstream's name for upstream's code, so renaming them makes cargo
+  # look for packages that do not exist.
+  "https://github.com/storytold/vectorcraft",
+  "vectorcraft-engine",
+  "vectorcraft-geom",
+  "vectorcraft-pathops",
+  "vectorcraft-text",
+  "vectorcraft_engine",
+  "vectorcraft_geom",
+  "vectorcraft_pathops",
+  "vectorcraft_text",
+  # Crates inside craft-libs. Both spellings, because Rust code uses the
+  # underscore form.
+  "craft-stencilcraft-format",
+  "craft_stencilcraft_format",
+  "craft-stencilcraft-document",
+  "craft_stencilcraft_document",
+  # Every pinned revision in Cargo.toml, plus the craft-i18n revision this
+  # application records in `craft-i18n.rev`.
+  "351401b89f3a58c33535abc50f73f15c8c8181d6",
+  "14c39fed181756be6f357c284354e0ab55b64443",
+  "6b3a6b8788ebcb420d69449199cbdf323888d27e",
+  "a517b3846ee8457d84ee4975110bfda6797c44dc",
+  "d4f749b034fcdb1db79150a5f0fb99a924f4f996",
+  "3d38623be955183c297235e213a62ba09e858811",
+]
+
+# No build may ship carrying any of these. Checked by `oryn-rebrand scan`.
+# Protected literals above are stripped before this check runs.
+forbidden = [
+  "ArtCraft",
+  "artcraft",
+  "StencilCraft",
+  "stencilcraft",
+  "STENCILCRAFT",
+  "ai.storyteller",
+  "storyteller.ai",
+  "getartcraft",
+  "storytold",
+]
+
+# Trademarked assets and upstream-only tooling. Deleted, never rebranded.
+# `docs/brand/` here holds LICENSE-brand.txt and two ArtCraft logos; the
+# repository's own brand licence says forks must remove or replace them.
+delete_globs = [
+  "docs/brand/**",
+  ".coderabbit.yaml",
+  "sonar-project.properties",
+  ".github/workflows/nightly*.yml",
+  ".github/workflows/cache-prune.yml",
+  ".github/workflows/sonarcloud.yml",
+  ".github/workflows/freebsd.yml",
+  ".github/workflows/nix.yml",
+  ".github/workflows/house-rules.yml",
+  ".github/workflows/windows-arm64.yml",
+  ".github/workflows/packaging-lint.yml",
+  ".github/workflows/ci.yml",
+  ".github/workflows/release.yml",
+  # Upstream's agent governance, deleted rather than rewritten for the reasons
+  # given in the Oryn Deck manifest: it binds agents to RFCs in
+  # storytold/craft-contrib and forbids reading GPL source. Oryn's own
+  # AGENTS.md replaces it.
+  "AGENTS.md",
+  "CLAUDE.md",
+]
+
+# Literals allowed to survive in product source, because they name a format we
+# read rather than a brand we use. Oryn Stencil opens documents written by the
+# application it was forked from, the same way it opens .dxf and .svg.
+scan_allow = [
+  ".stencilcraft",
+  # The same without the dot: file-dialog filters and extension lists are
+  # written without one. Only this exact lowercase word is allowed, so a format
+  # may be named and a product may not.
+  "stencilcraft",
+]
+
+# Files that belong to Oryn rather than to the import. Never rewritten, never
+# renamed, never scanned. Leaving `manifests/**` out of this list would make
+# the rebrand rewrite its own rules into identities and turn the forbidden list
+# into a list of Oryn's own names.
+ours = [
+  "NOTICE.oryn",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "README.md",
+  "docs/upstream.md",
+  "docs/upstream-roadmap.md",
+  "docs/known-issues.md",
+  "docs/craft-libs-decision.md",
+  "docs/workspace-layout.md",
+  "ROADMAP.md",
+  "docs/superpowers/**",
+  "manifests/**",
+  "tools/**",
+  "site/**",
+]
+
+# Applied to file contents.
+[tokens]
+".stencilcraft" = ".orynstencil"
+"ai.storyteller.stencilcraft" = "com.orynapps.oryn-stencil"
+"ai.storyteller" = "com.orynapps"
+"getartcraft.com" = "orynapps.com"
+"storyteller.ai" = "orynapps.com"
+"https://github.com/storytold/stencilcraft" = "https://github.com/oryn-apps/oryn"
+# Crate metadata and user-visible licence lines. The inherited LICENSE, NOTICE
+# and ATTRIBUTION files are immutable and keep saying MIT OR Apache-2.0, which
+# is correct: that is the licence the code arrived under. What we redistribute
+# is GPL.
+"MIT OR Apache-2.0" = "GPL-3.0-or-later"
+"ArtCraft Team" = "Multi-Class Holdings LLC"
+"Crafting Apps" = "Oryn apps"
+"Craft App Suite" = "Oryn suite"
+"StencilCraft" = "Oryn Stencil"
+"STENCILCRAFT" = "ORYN_STENCIL"
+"stencilcraft" = "oryn-stencil"
+"ArtCraft" = "Oryn"
+"artcraft" = "oryn"
+"storytold" = "oryn-apps"
+
+# Applied to file paths. Separate from `tokens` because a display name contains
+# a space, which must never reach a filename.
+[path_tokens]
+".stencilcraft" = ".orynstencil"
+"ai.storyteller.stencilcraft" = "com.orynapps.oryn-stencil"
+"ai.storyteller" = "com.orynapps"
+"StencilCraft" = "OrynStencil"
+"STENCILCRAFT" = "ORYN_STENCIL"
+"stencilcraft" = "oryn-stencil"
+"ArtCraft" = "Oryn"
+"artcraft" = "oryn"
+
+# Build-cfg and feature identifiers, renamed as a matched set before the general
+# tokens so no partial match can corrupt them.
+[cfg_pairs]
+# Rust refers to a crate by its underscore name, so the hyphenated
+# `stencilcraft` token would produce `oryn-stencil_engine`: a hyphen inside an
+# identifier, which does not compile. 1,456 occurrences across the workspace.
+#
+# It lives here rather than in `tokens` for the ordering reason the Oryn Deck
+# manifest explains: `.stencilcraft`, the document extension, is the same
+# length, so longest-match-first cannot separate the two. This pass runs first.
+"stencilcraft_" = "oryn_stencil_"
+
+# Translation word ids. The i18n macro requires `module.camelCase`, and a module
+# name cannot contain a hyphen, so the general `stencilcraft` token would
+# produce `oryn-stencil.modern` and fail to compile. Enumerated rather than
+# handled by a prefix rule, because the same prefix also appears in filenames
+# (`stencilcraft.exe`, `stencilcraft.tsv`) that must keep the hyphenated form.
+"stencilcraft.modern" = "orynstencil.modern"
+"stencilcraft.editor" = "orynstencil.editor"

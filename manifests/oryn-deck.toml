@@ -123,6 +123,10 @@ ours = [
   "README.md",
   "docs/upstream.md",
   "docs/upstream-roadmap.md",
+  # What the next import needs and what blocks it. Names the repository it
+  # reads from and the brand assets that import deletes, so it has to carry
+  # upstream's names to be about them.
+  "docs/second-import.md",
   "docs/known-issues.md",
   # A document about the dependency, which has to name it to be about it.
   "docs/craft-libs-decision.md",
