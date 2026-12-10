@@ -85,6 +85,32 @@ measurement it is and when it was taken. Rows get re-scored as the features
 behind them are touched; the owner's month of real use is the gate that cannot
 be inherited.
 
+### A first sample, checked here
+
+Twelve P0 rows marked Done were drawn from the checklist and put to the running
+application, through its own control channel: start it with `--control`, ask
+`engine.commands` for all 388, and require a registered command that could
+deliver the row.
+
+    slides duplicate/delete/hide · transition effect options and duration
+    insert chart · open .pptx · unlimited undo/redo · cut, copy, paste
+    built-in themes · font schemes · arrowheads · rotate and flip
+    bullets and numbering · slide sorter
+
+**Twelve of twelve corroborated.** Two looked missing at first and were not:
+transition duration is a parameter of `transition.timing` rather than a command
+of its own, and arrowheads are `head`/`tail` on `shape.line`, with six styles
+and three sizes. Both were failures of the search, not of the application —
+worth recording, because the next person to sample rows will write the same
+two mistakes.
+
+What this does and does not establish. It establishes that each sampled feature
+exists and is reachable without a person at the keyboard, which also exercises
+the house rule that a panel changes engine state only through a registered
+command. It does not establish that any of them behaves as PowerPoint does;
+that is what re-scoring a row means, and it still has not been done. A sample
+of twelve out of 191 is a start on the problem, not an answer to it.
+
 ## The gate cannot see where a build lands
 
 `cargo xtask wasm` type-checks the browser target; it never runs trunk, so it
