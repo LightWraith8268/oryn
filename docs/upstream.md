@@ -76,6 +76,47 @@ Checked 2026-12-09 via `gh api repos/storytold/<repo>/contents`:
 | `craft-contrib` | none | all rights reserved — do not use |
 | `craft-common-actions` | none | all rights reserved — do not use |
 
+### The rest of the organisation, checked 2026-12-10
+
+Every public repo whose name carries the suite, plus the support repos the
+fork might reach for. Same method: read the files, never the API field.
+
+| Repo | Licence files present | Status |
+|---|---|---|
+| `anicraft` `cadcraft` `craft-anything` `designcraft` `effectcraft` `figcraft` `filmcraft` `gridcraft` `lightcraft` `loopcraft` `materialcraft` `photocraft` `soundcraft` `stencilcraft` `texturecraft` `vectorcraft` `wordcraft` `artcraft` | LICENSE-MIT, LICENSE-APACHE, NOTICE | MIT OR Apache-2.0 — forkable |
+| `pdfcraft` | the same, plus LICENSES.toml | MIT OR Apache-2.0 — forkable |
+| `autocraft` | LICENSE-MIT, LICENSE-APACHE, LICENSE-brand.txt | MIT OR Apache-2.0 — forkable, see below |
+| `craft-launcher` | LICENSE-MIT, LICENSE-APACHE, NOTICE | MIT OR Apache-2.0 — forkable |
+| `craft-extensions` | LICENSE-MIT, LICENSE-APACHE | MIT OR Apache-2.0 — forkable |
+| `craft-ai-integrations` | LICENSE-MIT, LICENSE-APACHE | MIT OR Apache-2.0 — forkable |
+| `craft-font-index` | LICENSE (Apache-2.0 alone) | Apache-2.0 — usable, one-way into GPLv3 |
+| `acadrust` | LICENSE (MPL-2.0) | MPL-2.0 — usable, see below |
+| `tokencraft` | LICENSE (AGPL-3.0) | AGPL-3.0 — see below |
+| `craft-skills` `crafthub` `craft-wiki` `artcraftx` `craft-pr-review-tool` | none | all rights reserved — do not use |
+
+Three need more than a row:
+
+- **`autocraft`** carries a third licence file. It says the two ArtCraft mark
+  files under `web/public/` are trademarks, are not covered by the repository's
+  licence, and that "forks and other deployments must remove or replace them".
+  That is what the rebrand does to every brand asset anyway, so the carve-out
+  costs nothing — but the manifest for that import must delete those two files
+  explicitly rather than rely on a scan that only reads text.
+- **`acadrust`** is MPL-2.0, not MIT OR Apache-2.0. MPL-2.0 §3.3 permits
+  distributing a larger work under the GPL, so it can be used, but the MPL
+  files keep their own terms and their source must stay available. Not a
+  licence to fold silently into a GPL crate: keep it in a crate of its own.
+- **`tokencraft`** is AGPL-3.0. That is compatible with our GPLv3 in the
+  direction that matters — GPLv3 §13 permits the combination — but the AGPL
+  part keeps its network-use obligation. It would be at home in Hub, which is
+  AGPL already, and wrong inside a desktop application licensed GPL.
+
+One method note, paid for the hard way: the first pass over these repos hid
+`gh`'s errors with `2>/dev/null`, and a transient failure came back as "no
+licence file" for `craft-extensions`, which in fact carries both. A silent
+error reads exactly like an answer. Every "none" above was re-checked with
+errors visible.
+
 Consequences:
 
 - The three library repos can be forked when we want to stop depending on

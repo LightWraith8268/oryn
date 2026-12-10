@@ -64,6 +64,25 @@ script's own check covered three lines of the manifest, none of them the id.
 The pattern is built from the id variable now, so a rename cannot break it
 again, and the check covers the id.
 
+## The gate cannot see where a build lands
+
+`cargo xtask wasm` type-checks the browser target; it never runs trunk, so it
+cannot tell you that the build still goes where everything downstream expects.
+Moving the applications under `deck/` moved the browser output with them:
+`Trunk.toml` said `dist = "../../dist/web"`, which had meant the repository
+root and now meant `deck/dist/web`. Nine gate steps passed on it.
+
+Two things made that worse than a wrong folder. `.gitignore` ignores `/dist`,
+anchored at the root, so the 163 MB build would have been committed. And
+`packaging/web/package.sh` builds from an absolute path and then zips
+`$ROOT/dist/web`, so the release zip would have been built from whatever was
+left there — stale output, or nothing.
+
+Both are fixed. The lesson generalises: a path that leaves the crate is not
+checked by anything that only compiles. The ten source paths of that kind were
+found by grep before the move; this one was found by running the build
+afterwards, which is the only thing that would have found it.
+
 ## Upstream's identity reaches users through the dependency
 
 **Status:** real, unfixable here. Needs craft-libs forked.
