@@ -2,11 +2,11 @@
 //! to the slide and several to each other, until the other choice is picked for that selection.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use oryn_deck_engine::Session;
-use oryn_deck_model::ShapeId;
 use egui::accesskit::Toggled;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
+use oryn_deck_engine::Session;
+use oryn_deck_model::ShapeId;
 use serde_json::json;
 
 use crate::{Services, SlideApp};

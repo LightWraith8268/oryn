@@ -11,9 +11,9 @@
 
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, PathEl, Point, Rect};
 use oryn_deck_color::Rgba;
 use oryn_deck_model::style::GradientFlip;
-use kurbo::{Affine, BezPath, PathEl, Point, Rect};
 use vello_cpu::{Pixmap, RenderContext, peniko};
 
 /// Longest side of the rasterised gradient, in pixels (bilinear sampling smooths the rest).

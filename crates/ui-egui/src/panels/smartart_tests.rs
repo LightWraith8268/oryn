@@ -1,8 +1,8 @@
 //! Diagram text edits, outline keys and gallery previews driven through the app.
 
-use oryn_deck_engine::Session;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
+use oryn_deck_engine::Session;
 use serde_json::json;
 
 use crate::test_harness::{harness, harness_with};

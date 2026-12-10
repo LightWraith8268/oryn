@@ -20,6 +20,11 @@ protected = [
   "https://github.com/storytold/egui",
   "https://github.com/storytold/winit",
   "https://github.com/storytold/cpal",
+  # Transitive git dependencies, visible only in Cargo.lock. `vectorcraft` is
+  # one of upstream's own applications, used here as a library.
+  "https://github.com/storytold/craft-ai-integrations",
+  "https://github.com/storytold/winprint.rs",
+  "https://github.com/storytold/vectorcraft",
   # A crate inside craft-libs. Upstream's name for upstream's code: renaming it
   # makes cargo look for a package that does not exist in that repository.
   # Both spellings, because Rust code uses the underscore form.
@@ -73,6 +78,19 @@ delete_globs = [
   "CLAUDE.md",
 ]
 
+# Literals allowed to survive in product source, because they name a format we
+# read rather than a brand we use. Oryn Deck opens documents written by the
+# application it was forked from, the same way it opens .pptx, and the
+# extension has to appear in the code that recognises it.
+#
+# Not the same as `protected`: these are NOT parked during a rewrite, so a
+# fresh import still renames the document extension to `.oryndeck`. This list
+# only tells the gate the literal is allowed to be there afterwards.
+scan_allow = [
+  ".deckcraft",
+  ".slidecraft",
+]
+
 # Files that belong to Oryn rather than to the import.
 #
 # Never rewritten, never renamed, never scanned. They are already in Oryn's
@@ -91,8 +109,13 @@ delete_globs = [
 # an application still fails the gate.
 ours = [
   "NOTICE.oryn",
+  "AGENTS.md",
+  "CLAUDE.md",
   "README.md",
   "docs/upstream.md",
+  "docs/upstream-roadmap.md",
+  "docs/known-issues.md",
+  "ROADMAP.md",
   "docs/superpowers/**",
   "manifests/**",
   "tools/**",

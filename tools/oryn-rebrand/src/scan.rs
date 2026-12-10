@@ -117,6 +117,32 @@ mod tests {
         assert!(scan_residual(&entries, &forbidden(), &[], &[]).is_empty());
     }
 
+    /// A format we can read is not a brand we are using. Oryn Deck opens
+    /// documents written by the application it was forked from, the same way
+    /// it opens `.pptx`, and the extension has to appear in the source that
+    /// recognises it.
+    #[test]
+    fn a_legacy_format_literal_is_allowed_to_survive() {
+        let entries = vec![(
+            PathBuf::from("crates/ui-egui/src/app/files.rs"),
+            b"lower.ends_with(\".deckcraft\")\n".to_vec(),
+        )];
+        let allowed = vec![".deckcraft".to_string()];
+        assert!(scan_residual(&entries, &forbidden(), &allowed, &[]).is_empty());
+    }
+
+    /// The allowance is the exact literal and nothing more: it must not excuse
+    /// the bare product name sitting next to it.
+    #[test]
+    fn allowing_a_format_literal_does_not_excuse_the_product_name() {
+        let entries = vec![(
+            PathBuf::from("crates/ui-egui/src/about.rs"),
+            b"// written by DeckCraft\n".to_vec(),
+        )];
+        let allowed = vec![".deckcraft".to_string()];
+        assert_eq!(scan_residual(&entries, &forbidden(), &allowed, &[]).len(), 1);
+    }
+
     #[test]
     fn our_own_attribution_prose_is_exempt() {
         // The licence page is required to say who the trademark belongs to.

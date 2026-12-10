@@ -1,11 +1,11 @@
 //! Fills: solid, gradient, picture and pattern paints.
 
+use kurbo::{Affine, BezPath, Point, Rect, Shape as _};
 use oryn_deck_color::Rgba;
 use oryn_deck_geom::preset::FillMode;
 use oryn_deck_model::resolve::Ctx;
 use oryn_deck_model::style::{ColorRef, Fill, GradientFlip, GradientShape, PictureFill, PictureMode};
 use oryn_deck_model::{PhType, Presentation};
-use kurbo::{Affine, BezPath, Point, Rect, Shape as _};
 use vello_cpu::{RenderContext, peniko};
 
 use crate::{color, images, shade};

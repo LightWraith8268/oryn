@@ -11,8 +11,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use craft_metafile::{Cap, HAlign, Item, Join, LineStyle, PlacedClip, PlacedItem, Text, Tile, VAlign};
-use oryn_deck_fonts::{FontDb, FontFace};
 use kurbo::{Affine, BezPath, Rect, Shape as _};
+use oryn_deck_fonts::{FontDb, FontFace};
 use skrifa::MetadataProvider as _;
 use vello_cpu::{Pixmap, RenderContext, Resources, peniko};
 

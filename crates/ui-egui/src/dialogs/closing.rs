@@ -5,8 +5,8 @@ use std::sync::Arc;
 use craft::quit::{CloseAnswer, CloseGuard, CloseScope, GuardStep};
 use craft::ui::dialog::{DialogHost, DialogId, StackDialog, UnsavedChangesDialog};
 use craft::ui::runtime::windows::{WindowAction, WindowHost};
-use oryn_deck_model::Presentation;
 use egui::{Context, ViewportId};
+use oryn_deck_model::Presentation;
 use serde_json::json;
 
 use crate::SlideApp;

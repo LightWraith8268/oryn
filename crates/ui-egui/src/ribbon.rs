@@ -5,9 +5,9 @@ use craft::menu::{Ribbon, RibbonMenuRequest, RibbonTab};
 use craft::ui::contract::{Bind, BodyCx, Show as _};
 use craft::ui::menu::MenuItem;
 use craft::ui::runtime::commands;
+use egui::Ui;
 use oryn_deck_engine::Target;
 use oryn_deck_model::ShapeKind;
-use egui::Ui;
 use serde_json::{Value, json};
 
 use crate::SlideApp;
@@ -275,8 +275,8 @@ mod popup_tests;
 
 #[cfg(test)]
 mod height_tests {
-    use oryn_deck_engine::Session;
     use egui_kittest::kittest::{NodeT, Queryable};
+    use oryn_deck_engine::Session;
     use serde_json::json;
 
     use super::{TabKey, tab_entries};
@@ -323,8 +323,8 @@ mod height_tests {
 
 #[cfg(test)]
 mod feature_name_tests {
-    use oryn_deck_engine::Session;
     use egui_kittest::kittest::{NodeT, Queryable};
+    use oryn_deck_engine::Session;
     use serde_json::json;
 
     #[test]

@@ -9,8 +9,8 @@ use craft::ui::pickers::Select;
 use craft::ui::runtime::env::{LengthUnits, UnitKind};
 use craft::ui::sections::Section;
 use craft::ui::text::{AltText, AltTextField, NumberField, StepArrows};
-use oryn_deck_geom::Unit;
 use egui::Ui;
+use oryn_deck_geom::Unit;
 use serde_json::json;
 
 use crate::SlideApp;

@@ -6,8 +6,8 @@ use craft::ui::primitives::{
     ContentPainterCx, LoadedPicture, Priority, Revision, ThumbPaint, ThumbRender, ThumbRequest, ThumbSource, ThumbnailOptions, Thumbnails,
 };
 use craft::ui::runtime::env::Label;
-use oryn_deck_model::{Master, Presentation, Slide, SlideId};
 use egui::Rect;
+use oryn_deck_model::{Master, Presentation, Slide, SlideId};
 use std::any::Any;
 use std::sync::Arc;
 

@@ -54,8 +54,8 @@ pub(crate) fn finish(app: &mut SlideApp, result: &ParamResult, _host: &mut Dialo
 
 #[cfg(test)]
 mod alt_text_tests {
-    use oryn_deck_engine::Session;
     use egui_kittest::Harness;
+    use oryn_deck_engine::Session;
     use serde_json::json;
 
     use crate::{Services, SlideApp};

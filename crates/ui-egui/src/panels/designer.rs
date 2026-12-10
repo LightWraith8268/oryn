@@ -9,9 +9,9 @@ use craft::ui::primitives::{
 };
 use craft::ui::runtime::env::Label;
 use craft::ui::tile_grid::{CaptionPlace, ColumnRule, Tile, TileGrid, TilePartEvent};
+use egui::Rect;
 use oryn_deck_engine::Selection;
 use oryn_deck_model::Presentation;
-use egui::Rect;
 use std::sync::Arc;
 
 struct IdeaThumbs {

@@ -11,11 +11,11 @@ use craft::ui::runtime::{
     env::with_env,
     focus::{self, FocusRequest},
 };
+use egui::{Rect, Ui};
 use oryn_deck_engine::{Session, TextReplaceKind, TextSel, cmd::text};
 use oryn_deck_geom::Affine;
 use oryn_deck_model::{edit, text::TextBody};
 use oryn_deck_text::{Affinity, Pos, TextLayout};
-use egui::{Rect, Ui};
 
 /// Paragraph boundaries in the editor's character coordinates, including one separator per paragraph pair.
 struct TextOffsets {

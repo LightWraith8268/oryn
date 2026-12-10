@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
+use egui::{ColorImage, TextureFilter, TextureHandle, TextureOptions, TextureWrapMode};
 use oryn_deck_model::{Master, Presentation, Slide};
 use oryn_deck_render::Image;
-use egui::{ColorImage, TextureFilter, TextureHandle, TextureOptions, TextureWrapMode};
 
 /// Snap `rect` onto the physical pixel grid.
 ///

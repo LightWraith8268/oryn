@@ -1,11 +1,11 @@
 //! Radar charts: one spoke per category, the value axis running up the first spoke, a polygon
 //! of gridlines per major unit and each series a closed polygon (filled for a filled radar).
 
+use kurbo::{Affine, BezPath, Point, Rect, Shape as _};
 use oryn_deck_color::Rgba;
 use oryn_deck_model::chart::{Chart, ChartType};
 use oryn_deck_model::resolve::Ctx;
 use oryn_deck_model::text::{Align, Anchor};
-use kurbo::{Affine, BezPath, Point, Rect, Shape as _};
 use vello_cpu::RenderContext;
 
 use crate::chart::{label, series_fill, series_line};

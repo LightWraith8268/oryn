@@ -2,12 +2,12 @@
 //! pane or ribbon it sits on and had no outline, so only its label (or hint) was visible (#1204).
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use oryn_deck_engine::Session;
 use egui::accesskit::Role;
 use egui::epaint::Shape;
 use egui::{Color32, Rect, Stroke};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT as _, Queryable};
+use oryn_deck_engine::Session;
 use serde_json::json;
 
 use crate::{Services, SlideApp};

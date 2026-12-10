@@ -1,7 +1,7 @@
 name: CI
 
-# Oryn's own gates. Upstream's workflows called storytold/craft-common-actions,
-# a repository with no licence, so none of them could be carried over; these are
+# Oryn's own gates. Upstream's workflows called a shared actions repository
+# that carries no licence, so none of them could be carried over; these are
 # written from scratch against the inherited `cargo xtask ci` harness.
 
 on:

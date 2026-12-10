@@ -8,11 +8,11 @@ use craft::ui::canvas::{CanvasTool, ToolAction, ToolClaims, ToolContext, ToolKey
 use craft::ui::primitives::Draw;
 use craft::ui::runtime::env::Env;
 use craft::ui::style::StyleCx;
+use egui::Context;
 use oryn_deck_engine::tools::Hit;
 use oryn_deck_engine::{Mods, PointerEvent, PointerKind, Session, Target, ToolKind};
 use oryn_deck_geom::Point;
 use oryn_deck_model::ShapeId;
-use egui::Context;
 use serde_json::{Value, json};
 
 use crate::SlideApp;

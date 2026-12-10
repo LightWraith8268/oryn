@@ -13,6 +13,15 @@ pub struct Rules {
     /// Upstream URLs and pinned revisions live here: rewriting them breaks the
     /// build and erases provenance the licenses require us to keep.
     pub protected: Vec<String>,
+    /// Literals that may survive in product source even though they contain a
+    /// forbidden token, because they name a *format we read*, not a brand we
+    /// use. Oryn Deck opens documents written by the application it was forked
+    /// from, exactly as it opens `.pptx`.
+    ///
+    /// Unlike `protected`, these are not parked during a rewrite: a fresh
+    /// import must still rename the document extension. This list only tells
+    /// the gate that the literal is allowed to be there afterwards.
+    pub scan_allow: Vec<String>,
     /// Globs for files that belong to Oryn rather than to the import: our
     /// outbound notice, the provenance record, the site, and the rebrand tool
     /// with its manifest.
@@ -115,6 +124,7 @@ mod tests {
             cfg_pairs: vec![("deckcraft_nightly_v1".into(), "oryn_deck_nightly_v1".into())],
             forbidden: vec![],
             ours: vec![],
+            scan_allow: vec![],
         }
     }
 

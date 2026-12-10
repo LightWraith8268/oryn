@@ -1,5 +1,6 @@
 //! Tables: cell fills from the table style (or overrides), borders, and cell text.
 
+use kurbo::{Affine, BezPath, Rect, Shape as _};
 use oryn_deck_color::{ColorTransform, Rgba, SchemeSlot};
 use oryn_deck_model::resolve::Ctx;
 use oryn_deck_model::style::{ColorRef, Fill};
@@ -7,7 +8,6 @@ use oryn_deck_model::table::{Cell, Table, TableBorder, TablePart, TablePartStyle
 use oryn_deck_model::text::{Anchor, TextBody, TextDir};
 use oryn_deck_model::{Presentation, Shape};
 use oryn_deck_text::Fields;
-use kurbo::{Affine, BezPath, Rect, Shape as _};
 use vello_cpu::{RenderContext, peniko};
 
 use crate::color;

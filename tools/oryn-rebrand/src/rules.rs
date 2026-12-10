@@ -93,6 +93,7 @@ pub fn load_manifest(path: &Path) -> Result<(Rules, Vec<String>), ManifestError>
             cfg_pairs: pairs("cfg_pairs")?,
             forbidden,
             ours: strings("ours"),
+            scan_allow: strings("scan_allow"),
         },
         strings("delete_globs"),
     ))

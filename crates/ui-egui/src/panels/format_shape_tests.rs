@@ -1,11 +1,11 @@
 //! Regression coverage for fill editing and selection-dependent Format Shape rows.
 
-use oryn_deck_color::{ColorTransform, SchemeSlot};
-use oryn_deck_engine::Session;
-use oryn_deck_model::{ColorRef, Fill, ShapeId, ShapeKind};
 use egui::accesskit::{Role, Toggled};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
+use oryn_deck_color::{ColorTransform, SchemeSlot};
+use oryn_deck_engine::Session;
+use oryn_deck_model::{ColorRef, Fill, ShapeId, ShapeKind};
 use serde_json::{Value, json};
 
 use super::format_shape::{fill_transparency_to_apply, solid_fill_transparency_percent};

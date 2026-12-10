@@ -35,6 +35,7 @@ mod warp;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, PathEl, Point, Rect, Shape as _, Vec2};
 use oryn_deck_color::Rgba;
 use oryn_deck_fonts::FontDb;
 use oryn_deck_geom::preset::{self, FillMode, Geometry, SubPath};
@@ -44,15 +45,14 @@ use oryn_deck_model::text::TextBody;
 use oryn_deck_model::{Geom, PhType, Presentation, Shape, ShapeId, ShapeKind, Slide};
 use oryn_deck_text::datetime::{self, DateTime};
 use oryn_deck_text::{Fields, Opts};
-use kurbo::{Affine, BezPath, PathEl, Point, Rect, Shape as _, Vec2};
 use vello_common::filter_effects::{EdgeMode, Filter, FilterPrimitive};
 use vello_cpu::{RenderContext, Resources, peniko};
 
-pub use oryn_deck_anim::{transition_frame, transition_layers, uses_slide_parts};
 pub use extent::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
 pub use images::{decode as decode_image, gif_frame};
 pub use morph_path::PathMorph;
 pub use morph_text::TextMorph;
+pub use oryn_deck_anim::{transition_frame, transition_layers, uses_slide_parts};
 pub use pattern::{is_fg as pattern_is_fg, presets as pattern_presets, tile as pattern_tile};
 pub use placed::{Placed, PlacedLink, PlacedShape, PlacedText, place_master_texts, place_slide, place_slide_with, text_outline};
 pub use table::cell_body as table_cell_body;

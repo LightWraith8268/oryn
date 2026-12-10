@@ -2,11 +2,11 @@
 //! boxes of a box and whisker chart (waterfall bars are drawn by [`crate::chart`], histograms as
 //! the column chart of their bins).
 
+use kurbo::{Affine, BezPath, Point, Rect, Shape as _};
 use oryn_deck_color::Rgba;
 use oryn_deck_model::chart::{BoxStats, Chart, ChartType, TreeNode};
 use oryn_deck_model::resolve::Ctx;
 use oryn_deck_model::text::{Align, Anchor};
-use kurbo::{Affine, BezPath, Point, Rect, Shape as _};
 use vello_cpu::RenderContext;
 
 use crate::chart::{label, series_color};

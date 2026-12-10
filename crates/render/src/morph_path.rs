@@ -1,11 +1,11 @@
 //! Morph of an outline: a frame shape whose geometry turns from the old shape's into its own (a
 //! circle into a star), with the points aligned by `oryn_deck_geom::morph`.
 
+use kurbo::Vec2;
 use oryn_deck_geom::Xfrm;
 use oryn_deck_geom::morph::{Fade, GeometryMorph};
 use oryn_deck_geom::preset::Geometry;
 use oryn_deck_model::{Geom, Shape, ShapeId};
-use kurbo::Vec2;
 
 use crate::shape_geometry;
 

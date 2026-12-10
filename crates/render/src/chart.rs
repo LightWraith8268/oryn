@@ -2,13 +2,13 @@
 
 use std::collections::HashMap;
 
+use kurbo::{Affine, BezPath, Point, Rect, Shape as _};
 use oryn_deck_color::{ColorTransform, Rgba, SchemeSlot};
 use oryn_deck_model::Shape;
 use oryn_deck_model::chart::{Chart, ChartType, TrendlineType, axis_scale};
 use oryn_deck_model::resolve::Ctx;
 use oryn_deck_model::style::{ColorRef, Fill};
 use oryn_deck_model::text::{Align, Anchor, Bullet, TextBody};
-use kurbo::{Affine, BezPath, Point, Rect, Shape as _};
 use vello_cpu::RenderContext;
 
 use crate::color;

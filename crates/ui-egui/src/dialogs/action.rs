@@ -5,8 +5,8 @@ use craft::ui::list::{List, ListRow};
 use craft::ui::patterns::form_dialogs::{
     DialogFields, FieldValue, HostedParamDialog, Param, ParamDialog, ParamKind, ParamLayout, ParamResult, ParamTab,
 };
-use oryn_deck_model::text::{Action, Hyperlink};
 use egui::Context;
+use oryn_deck_model::text::{Action, Hyperlink};
 use serde_json::{Value, json};
 
 use crate::SlideApp;

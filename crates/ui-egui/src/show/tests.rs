@@ -12,9 +12,9 @@ use crate::test_harness::{harness, harness_with};
 use crate::{Services, SlideApp};
 use craft::behavior::kurbo::{Point, Size};
 use craft::behavior::{Cursor, CursorIcon, PaintedCursor};
+use egui::{Pos2, Rect, pos2, vec2};
 use oryn_deck_anim::{ShowAction, ShowState, StepStamp, Timeline, TriggerPlay};
 use oryn_deck_model::{Presentation, ShapeId};
-use egui::{Pos2, Rect, pos2, vec2};
 use serde_json::json;
 use std::sync::Arc;
 

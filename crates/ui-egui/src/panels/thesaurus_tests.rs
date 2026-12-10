@@ -1,7 +1,7 @@
 //! Review › Thesaurus driven like a person: caret in a word, open the pane, click a synonym.
 
-use oryn_deck_engine::Session;
 use egui_kittest::kittest::Queryable;
+use oryn_deck_engine::Session;
 use serde_json::json;
 
 use crate::Services;

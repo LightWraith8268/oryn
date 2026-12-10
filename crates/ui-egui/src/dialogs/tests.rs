@@ -2,11 +2,11 @@ use std::sync::Arc;
 
 use craft::host::ScriptedFiles;
 use craft::text::ui::hyperlink::{CurrentLink, Hyperlink as UiHyperlink, LinkTarget};
-use oryn_deck_model::text::{Action, Hyperlink, Run, TextBody};
-use oryn_deck_model::{Presentation, Shape, SlideId};
 use egui::vec2;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable as _;
+use oryn_deck_model::text::{Action, Hyperlink, Run, TextBody};
+use oryn_deck_model::{Presentation, Shape, SlideId};
 use serde_json::{Value, json};
 
 use super::{common_click, current_link_of, link_covering};

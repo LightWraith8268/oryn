@@ -17,8 +17,8 @@ use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::env::{UnitKind, Word};
 use craft::ui::sections::Section;
 use craft::ui::text::{NumberField, StepArrows};
-use oryn_deck_model::{Fill, Shape, ShapeKind};
 use egui::Ui;
+use oryn_deck_model::{Fill, Shape, ShapeKind};
 use serde_json::json;
 
 use super::color_row::color_row;

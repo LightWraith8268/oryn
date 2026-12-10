@@ -7,9 +7,9 @@ use craft::keymap::Mods;
 use craft::ui::canvas::{CanvasTool, NavigationOptions, ToolAction, ToolContext, ToolKey, ToolPath, ToolPointer, TurnAxis, wheel_turn};
 use craft::ui::primitives::{DataStrokeWidth, DataWidth, Draw, HAlign, PaintShape, TextRun, Wrap};
 use craft::ui::style::{DataColor, Ink, StateSet, TypeRole};
+use egui::{Color32, CornerRadius, Rect, pos2, vec2};
 use oryn_deck_anim::ShowAction;
 use oryn_deck_model::Presentation;
-use egui::{Color32, CornerRadius, Rect, pos2, vec2};
 use std::sync::Arc;
 
 craft::ui::words! {

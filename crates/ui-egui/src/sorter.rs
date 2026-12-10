@@ -20,8 +20,8 @@ use craft::ui::runtime::env::{Env, Label};
 use craft::ui::style::{DataColor, FieldLook, Ink, SurfaceKind, TypeRole};
 use craft::ui::text::TextField;
 use craft::ui::tile_grid::{CaptionPlace, GridEvent, GridZoom, GroupHeads, PictureEdge, Tile, TileGrid, TileGroup, TileZoom};
-use oryn_deck_model::{Presentation, SlideId};
 use egui::{Color32, CornerRadius, Rect, Ui, vec2};
+use oryn_deck_model::{Presentation, SlideId};
 use serde_json::json;
 
 use crate::SlideApp;

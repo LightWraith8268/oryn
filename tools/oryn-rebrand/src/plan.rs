@@ -93,6 +93,7 @@ mod tests {
             cfg_pairs: vec![],
             forbidden: vec![],
             ours: vec![],
+            scan_allow: vec![],
         }
     }
 

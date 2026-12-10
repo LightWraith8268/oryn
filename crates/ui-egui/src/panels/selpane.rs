@@ -15,8 +15,8 @@ use craft::ui::contract::{
 };
 use craft::ui::list::{List, ListRow, RowInk, ToggleCell};
 use craft::ui::menu::Menu;
-use oryn_deck_model::Shape;
 use egui::Ui;
+use oryn_deck_model::Shape;
 use serde_json::json;
 
 use crate::SlideApp;

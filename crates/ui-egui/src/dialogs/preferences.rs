@@ -15,8 +15,8 @@ use craft::ui::patterns::preferences::{
 };
 use craft::ui::table::Table;
 use craft::ui::text::TextField;
-use oryn_deck_geom::Unit;
 use egui::{Context, Ui};
+use oryn_deck_geom::Unit;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 

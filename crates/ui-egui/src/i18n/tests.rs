@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use oryn_deck_engine::Session;
 use egui::accesskit::Role;
 use egui_kittest::kittest::Queryable;
+use oryn_deck_engine::Session;
 use serde_json::json;
 
 use super::*;

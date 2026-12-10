@@ -25,8 +25,8 @@ use craft::ui::runtime::env::{Word, with_env};
 use craft::ui::runtime::keys::{Intent, with_window_intents};
 use craft::ui::runtime::{frame, measure, pointer};
 use craft::ui::style::TypeRole;
-use oryn_deck_model::Presentation;
 use egui::{Rect, Ui, UiBuilder};
+use oryn_deck_model::Presentation;
 use serde_json::json;
 use std::sync::Arc;
 

@@ -106,9 +106,9 @@ pub fn fmt_state(app: &mut SlideApp) -> Value {
 mod tests {
     use std::sync::Arc;
 
-    use oryn_deck_engine::{Session, Target};
     use egui::accesskit::{Role, Toggled};
     use egui_kittest::kittest::{NodeT, Queryable};
+    use oryn_deck_engine::{Session, Target};
 
     use crate::{Services, test_harness::harness};
 

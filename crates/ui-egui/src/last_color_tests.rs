@@ -2,11 +2,11 @@
 //! the button itself applies it again to the next selection, as in PowerPoint (#1080).
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use oryn_deck_engine::Session;
-use oryn_deck_model::{ColorBase, ColorRef, Fill, ShapeId};
 use egui::{Event, Key, Modifiers, PointerButton};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
+use oryn_deck_engine::Session;
+use oryn_deck_model::{ColorBase, ColorRef, Fill, ShapeId};
 use serde_json::json;
 
 use crate::{Services, SlideApp};

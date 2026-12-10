@@ -1,7 +1,7 @@
 use craft::text::ui::hyperlink::{CurrentLink, Hyperlink, HyperlinkAnswer, HyperlinkDialog, HyperlinkParts, LinkPlace, LinkPlaceGroup, LinkTarget};
 use craft::ui::dialog::{DialogHost, DialogId};
-use oryn_deck_model::SlideId;
 use egui::Context;
+use oryn_deck_model::SlideId;
 use serde_json::{Value, json};
 
 use crate::SlideApp;

@@ -275,8 +275,8 @@ fn fit_texture(mut r: Region, visible: Region, max: u32) -> Region {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use oryn_deck_engine::Session;
     use egui_kittest::Harness;
+    use oryn_deck_engine::Session;
     use serde_json::json;
 
     #[test]

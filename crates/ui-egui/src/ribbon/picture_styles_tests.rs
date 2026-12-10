@@ -1,10 +1,10 @@
 //! Picture Format ▸ Picture Styles: the ribbon row follows the window width.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use oryn_deck_engine::Session;
-use oryn_deck_engine::cmd::picture_style::STYLES;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
+use oryn_deck_engine::Session;
+use oryn_deck_engine::cmd::picture_style::STYLES;
 use serde_json::json;
 
 use crate::{Services, SlideApp};

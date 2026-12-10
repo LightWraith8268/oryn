@@ -104,6 +104,11 @@ fn purpose_of(purpose: &str) -> FilePurpose {
 
 fn is_presentation_name(lower: &str) -> bool {
     lower.ends_with(".oryndeck")
+        // Legacy names for the same container. `.slidecraft` and `.deckcraft`
+        // are what this format was called before the fork, and the bytes are
+        // unchanged, so anyone arriving with existing documents can open them.
+        // Save writes a new `.oryndeck`, as it already does for `.slidecraft`.
+        || lower.ends_with(".deckcraft")
         || lower.ends_with(".slidecraft")
         || lower.ends_with(".pptx")
         || lower.ends_with(".potx")
@@ -486,7 +491,8 @@ impl SlideApp {
     /// (.txt, .md, .rtf) as a new untitled presentation. The name is the presentation's file only
     /// when the page sent one with a presentation extension and the file is an intact
     /// presentation, so Save hands it back under that name and format (except a type Oryn Deck
-    /// can't write, such as a legacy .slidecraft, which Save writes as a new .oryndeck); anything
+    /// can't write, such as a legacy .slidecraft or .deckcraft, which Save writes as a new
+    /// .oryndeck); anything
     /// else (no name, an outline, a damaged file opened as a repaired copy) is untitled, and its
     /// first Save is a new file. The first presentation that opens takes the place of the empty one host mode started
     /// with ([`Self::start_for_host`]), if that one is still open, untitled and unchanged; later
@@ -1082,4 +1088,34 @@ pub(crate) fn save_target(path: Option<&str>, title: &str) -> (String, &'static 
 
 fn image_file_name(stem: &str, ext: &str, index: usize, single: bool) -> String {
     if single { format!("{stem}.{ext}") } else { format!("{stem}{}.{ext}", index + 1) }
+}
+
+#[cfg(test)]
+mod legacy_format_tests {
+    use super::is_presentation_name;
+
+    /// Opening documents written by the application this was forked from is a
+    /// feature, not a leftover. A cleanup that removes brand references from
+    /// the source would take it away without meaning to.
+    #[test]
+    fn documents_from_the_forked_application_still_open() {
+        // The contract is a already-lowercased name; callers lowercase.
+        for name in ["talk.deckcraft", "talk.slidecraft"] {
+            assert!(is_presentation_name(name), "{name} should open");
+        }
+    }
+
+    #[test]
+    fn the_current_extension_and_powerpoint_still_open() {
+        for name in ["talk.oryndeck", "talk.pptx", "talk.ppt", "talk.potx"] {
+            assert!(is_presentation_name(name), "{name} should open");
+        }
+    }
+
+    #[test]
+    fn unrelated_files_are_not_presentations() {
+        for name in ["notes.txt", "sheet.xlsx", "deck", "image.png"] {
+            assert!(!is_presentation_name(name), "{name} should not open as a presentation");
+        }
+    }
 }

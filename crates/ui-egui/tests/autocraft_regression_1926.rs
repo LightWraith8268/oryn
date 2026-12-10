@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use oryn_deck_engine::Session;
-use oryn_deck_ui_egui::{Platform, Services, SlideApp};
 use egui::{Key, Modifiers};
 use egui_kittest::Harness;
+use oryn_deck_engine::Session;
+use oryn_deck_ui_egui::{Platform, Services, SlideApp};
 use serde_json::json;
 
 struct Window(SlideApp);

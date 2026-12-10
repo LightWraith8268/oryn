@@ -9,8 +9,8 @@ use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::env::{Env, Label};
 use craft::ui::value_drag::{RangeSlider, RangeSliderForm};
-use oryn_deck_model::{AnimClass, AnimStart};
 use egui::Ui;
+use oryn_deck_model::{AnimClass, AnimStart};
 use serde_json::json;
 
 use super::{animtimeline, run};

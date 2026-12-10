@@ -6,11 +6,11 @@ use std::sync::Arc;
 // PLAN: plan error: crates/ui-egui/Cargo.toml lacks the craft timeline feature required by TransportWords (shell-w11).
 use craft::timeline::ui::TransportWords;
 use craft::ui::runtime::env::Env;
-use oryn_deck_engine::Session;
-use oryn_deck_model::ShapeId;
 use egui::{Modifiers, PointerButton, Pos2, pos2, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
+use oryn_deck_engine::Session;
+use oryn_deck_model::ShapeId;
 use serde_json::json;
 
 use crate::{Services, SlideApp, test_harness};

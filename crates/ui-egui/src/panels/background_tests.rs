@@ -1,11 +1,11 @@
 //! Format Background pane: picture transparency, tiling, and Apply to All.
 
-use oryn_deck_engine::Session;
-use oryn_deck_model::style::PictureMode;
-use oryn_deck_model::{Background, Fill};
 use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
+use oryn_deck_engine::Session;
+use oryn_deck_model::style::PictureMode;
+use oryn_deck_model::{Background, Fill};
 use serde_json::json;
 
 use crate::{Services, SlideApp};

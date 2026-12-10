@@ -18,8 +18,8 @@ use craft::ui::runtime::access::PopupKind;
 use craft::ui::runtime::commands::CommandRef;
 use craft::ui::style::DataColor;
 use craft::ui::tile_grid::{ColumnRule, TileGrid};
-use oryn_deck_model::{ColorRef, ShapeKind};
 use egui::{Color32, CornerRadius, Rect, pos2, vec2};
+use oryn_deck_model::{ColorRef, ShapeKind};
 use serde_json::{Value, json};
 
 /// Opens table style options, shading, borders and drawing tools.

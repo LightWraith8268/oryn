@@ -933,9 +933,8 @@ mod tests {
         for _ in 0..3 {
             s.execute("slide.new", &json!({})).expect("new");
         }
-        let out = s
-            .execute("slide.reuse", &json!({"data": super::super::base64_encode(&bytes), "name": "src.oryndeck", "slides": [0, 1]}))
-            .expect("reuse");
+        let out =
+            s.execute("slide.reuse", &json!({"data": super::super::base64_encode(&bytes), "name": "src.oryndeck", "slides": [0, 1]})).expect("reuse");
         let new: Vec<SlideId> = serde_json::from_value(out.get("ids").cloned().unwrap_or_default()).expect("ids");
         let doc = &s.doc().expect("doc").doc;
         let copy = |i: usize| new.get(i).and_then(|id| doc.slide(*id)).expect("copied slide");

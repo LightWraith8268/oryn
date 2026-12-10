@@ -12,8 +12,8 @@ use craft::ui::pickers::Select;
 use craft::ui::primitives::{ContentPainterCx, IconSpec};
 use craft::ui::text::{NumberField, StepArrows};
 use craft::ui::tile_grid::{CaptionPlace, Tile, TileGrid};
-use oryn_deck_model::AnimClass;
 use egui::{Rect, Ui, pos2, vec2};
+use oryn_deck_model::AnimClass;
 use serde_json::json;
 
 /// Opens the animation controls for the selected shape.

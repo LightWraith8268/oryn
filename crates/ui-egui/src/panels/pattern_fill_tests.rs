@@ -1,13 +1,13 @@
 //! Pattern edits preserve colour references in both fill hosts.
 
-use oryn_deck_color::Rgba;
-use oryn_deck_engine::Session;
-use oryn_deck_model::style::PatternFill;
-use oryn_deck_model::{Background, ColorBase, ColorRef, Fill, ShapeId};
 use egui::accesskit::Role;
 use egui::{Event, Key, Modifiers};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
+use oryn_deck_color::Rgba;
+use oryn_deck_engine::Session;
+use oryn_deck_model::style::PatternFill;
+use oryn_deck_model::{Background, ColorBase, ColorRef, Fill, ShapeId};
 use serde_json::json;
 
 use crate::{Services, SlideApp};

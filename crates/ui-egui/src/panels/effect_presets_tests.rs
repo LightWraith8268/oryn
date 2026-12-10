@@ -1,10 +1,10 @@
 //! Format Shape ▸ Effects: the Shadow, Glow and Soft Edges preset tiles.
 
 use craft::ui::runtime::env::{Label, WordSet as _};
-use oryn_deck_engine::Session;
-use oryn_deck_model::style::Effects;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
+use oryn_deck_engine::Session;
+use oryn_deck_model::style::Effects;
 use serde_json::json;
 
 use super::effect_presets::PresetWords;
