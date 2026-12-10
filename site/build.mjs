@@ -11,7 +11,10 @@ import { APPS, GROUPS, COUNTS, parityState } from './data/apps.js';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const OUT = path.join(ROOT, 'dist');
-const REPO = 'https://github.com/oryn-apps/oryn';
+// Every link to the source on every page. The organisation does not exist yet
+// (see README.md), so set ORYN_REPO_URL to build the site against the repository
+// that does: `ORYN_REPO_URL=https://github.com/owner/name node site/build.mjs`.
+const REPO = process.env.ORYN_REPO_URL || 'https://github.com/oryn-apps/oryn';
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -128,6 +131,14 @@ const LEDGER_HEAD = `<thead><tr>
 
 /* ------------------------------------------------------------------- home */
 
+// The two facts in the opening line, checked 2026-12-10 so the page's own claim
+// to be accurate holds. Publisher: "Microsoft Publisher will no longer be
+// supported after October 2026" — support.microsoft.com/en-us/publisher.
+// Access: creating web apps and web databases stopped in June 2017 and the
+// remaining ones were shut down by April 2018 — "Access Services in SharePoint
+// Roadmap", support.microsoft.com/en-us/access/access-services-in-sharepoint-roadmap.
+// The line says "Access web databases", not Access: the desktop application is
+// still sold, and the distinction is the difference between true and false here.
 function home() {
   const body = `
 <section class="hero">

@@ -31,7 +31,8 @@ happen first, and both belong to the owner rather than to a build step:
 
 1. **The `oryn-apps` GitHub organisation does not exist.** It can only be
    created through the web interface, not the API. Every "Source" link on the
-   site points at `github.com/oryn-apps/oryn`, so until that organisation
+   site points at `github.com/oryn-apps/oryn` (override with the
+   `ORYN_REPO_URL` environment variable), so until that organisation
    exists and the repository is moved there, those links lead nowhere.
 2. **The repository is private.** Publishing a site that invites people to
    read the source, next to a repository they cannot open, is worse than

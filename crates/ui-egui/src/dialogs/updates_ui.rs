@@ -25,10 +25,34 @@ pub(crate) struct Runtime {
     stable_services: bool,
 }
 
+/// Where this application reads which release it should follow.
+///
+/// The inherited default is a folder named after the suite this was forked from, in the per-user
+/// data folder, and it is shared on purpose: their launcher writes one file there and every one of
+/// their applications reads it. Oryn is not in that arrangement. Reading their file would mean
+/// taking version decisions from another product's launcher, and an Oryn launcher that ever writes
+/// pins would write them into that product's folder. Ours is `Oryn/versions/versions.json`.
+///
+/// Entries are keyed by application id, and ours is not an id their launcher writes, so nothing
+/// crosses over today. This keeps it that way by construction rather than by coincidence.
+#[cfg(not(target_arch = "wasm32"))]
+fn pins_path() -> Option<std::path::PathBuf> {
+    dirs::data_local_dir().map(|dir| dir.join("Oryn").join("versions").join("versions.json"))
+}
+
+/// A browser has no per-user data folder to read pins from, and no updater to use them.
+#[cfg(target_arch = "wasm32")]
+fn pins_path() -> Option<std::path::PathBuf> {
+    None
+}
+
 impl Default for Runtime {
     fn default() -> Self {
         Self {
-            updater: Updater::new(&crate::UPDATE_APP, VERSION),
+            updater: match pins_path() {
+                Some(path) => Updater::new(&crate::UPDATE_APP, VERSION).with_pins_path(path),
+                None => Updater::new(&crate::UPDATE_APP, VERSION),
+            },
             enabled: false,
             check_requested: false,
             stable_services: crate::os_window::stable_services_allowed(),
@@ -168,5 +192,24 @@ mod tests {
     fn the_updater_reads_the_launch_identity_once() {
         assert_eq!(Runtime::default().stable_services, crate::os_window::stable_services_allowed());
         assert_eq!(crate::os_window::identity(), crate::os_window::LaunchIdentity::Stable);
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod pins_tests {
+    /// The version-pin file must be ours. The inherited default sits in a folder named after the
+    /// suite this was forked from and is shared with every application of theirs on the machine:
+    /// reading it would take version decisions from another product's launcher, and writing it
+    /// would put Oryn's data in their folder. Comparing against that default states the
+    /// requirement exactly, and without writing their name in product source.
+    #[test]
+    fn the_version_pins_are_read_from_our_own_folder() {
+        let ours = super::pins_path().expect("a desktop names a per-user data folder");
+        assert_ne!(
+            Some(ours.clone()),
+            craft::update::pins::Pins::default_path(),
+            "the updater reads the shared file belonging to the suite this was forked from"
+        );
+        assert!(ours.ends_with("Oryn/versions/versions.json") || ours.ends_with(r"Oryn\versions\versions.json"), "unexpected pins path: {ours:?}");
     }
 }

@@ -77,13 +77,30 @@ defines `SUITE_DEFAULT` as `craft.artcraft`, and the theme it names carries
 `"name": "ArtCraft"`. That id is what gets written into a user's settings, and
 the name is what a theme list displays.
 
-**Update pins live in a folder named ArtCraft.** `craft-update`'s
+This is the one of the three that cannot be supplied from outside.
+`SUITE_DEFAULT` is a `const` and `suite_default()` is `pub(super)`, so there is
+no argument to pass and no setter to call — unlike the agent folder and the
+version pins, both of which took a value we could provide and are now ours. The
+ways out are a fork of `craft-theme` (11,639 lines) or an Oryn theme of our own
+selected at first run, which would put our id in the settings but still leave
+their theme in the picker. A theme is a design decision about Oryn's own
+appearance, so it is the owner's to make, not one to invent.
+
+**Update pins lived in a folder named ArtCraft — fixed.** `craft-update`'s
 `Pins::default_path` resolves to `<local data>/ArtCraft/versions/versions.json`,
-and the Flatpak grant that goes with it is
-`--filesystem=xdg-data/ArtCraft/versions:ro`. This is worse than a name: the
-file is *shared*. An Oryn application and an ArtCraft application installed on
-the same machine read and write the same pins, so pinning one could move the
-other's version track.
+a file shared on purpose: their launcher writes it and every one of their
+applications reads it. Oryn is not in that arrangement, so reading it would
+mean taking version decisions from another product's launcher, and an Oryn
+launcher that ever wrote pins would write them into that product's folder.
+`Updater::with_pins_path` is public, so the window now passes
+`<local data>/Oryn/versions/versions.json`, with a test comparing it against
+the inherited default. No fork needed, the same way the agent folder needed
+none. Entries are keyed by application id and ours is not one their launcher
+writes, so nothing crossed over in practice; this makes that true by
+construction rather than by coincidence. The Flatpak grant that goes with the
+inherited folder (`--filesystem=xdg-data/ArtCraft/versions:ro`) is not in our
+packaging and should not be added; a grant for `xdg-data/Oryn/versions` belongs
+with an Oryn launcher, if there is ever one.
 
 **Installer working directories are named after upstream.** `craft-update`'s
 install paths use `.artcraft-launcher-`, `.artcraft-launcher-staging-` and

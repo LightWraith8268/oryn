@@ -5818,6 +5818,7 @@ dependencies = [
  "craft",
  "craft-i18n",
  "craft-update",
+ "dirs",
  "eframe",
  "egui",
  "egui_kittest",
