@@ -20,6 +20,11 @@ protected = [
   "https://github.com/storytold/egui",
   "https://github.com/storytold/winit",
   "https://github.com/storytold/cpal",
+  # A crate inside craft-libs. Upstream's name for upstream's code: renaming it
+  # makes cargo look for a package that does not exist in that repository.
+  # Both spellings, because Rust code uses the underscore form.
+  "craft-deckcraft-format",
+  "craft_deckcraft_format",
   "https://github.com/storytold/craft-i18n",
   "https://github.com/storytold/craft-fonts",
   "82ae5969349f2f70175011e01983eea32e4ae905",
@@ -120,6 +125,11 @@ ours = [
 "Craft App Suite" = "Oryn suite"
 "DeckCraft" = "Oryn Deck"
 "DECKCRAFT" = "ORYN_DECK"
+# Rust refers to a crate by its underscore name, so the hyphenated token below
+# would produce `oryn-deck_engine`: a hyphen inside an identifier, which does
+# not compile. Longer than the bare token, so it matches first. About 4,300
+# occurrences across the workspace.
+"deckcraft_" = "oryn_deck_"
 "deckcraft" = "oryn-deck"
 "ArtCraft" = "Oryn"
 "artcraft" = "oryn"
