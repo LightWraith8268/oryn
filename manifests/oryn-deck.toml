@@ -124,6 +124,12 @@ ours = [
   "docs/known-issues.md",
   # A document about the dependency, which has to name it to be about it.
   "docs/craft-libs-decision.md",
+  # Two of upstream's own planning records, inherited at the import. The
+  # rebrand had rewritten the organisation in their links, so they claimed we
+  # host repositories that are upstream's; the real names are restored and each
+  # carries a header saying whose work it describes.
+  "docs/nightly-release-preparation.md",
+  "docs/egui-037-migration-plan.md",
   "ROADMAP.md",
   "docs/superpowers/**",
   "manifests/**",

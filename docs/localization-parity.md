@@ -10,8 +10,9 @@ system language (#15), or Preferences › Interface language and `app.language` 
 `de`). Command ids, engine labels returned to scripts, the control channel, the CLI and MCP stay
 English. Still English: slide placeholder prompts (drawn by the renderer), status messages from the
 engine, the native macOS menu bar and some dialog choice lists. Other requests: #30 and PR #34
-(Ukrainian) and the language PRs listed in oryn-apps/craft-i18n#48, which can now land as
-catalog-only PRs there. Dimension score: **~15% ready** (estimated: English complete, German
+(Ukrainian). The language queue this used to point at was upstream's; the catalogs are in this
+repository now, at `i18n/locales`, so a new language is a change here rather than a request
+somewhere else. Dimension score: **~15% ready** (estimated: English complete, German
 mostly, slide-text script
 support partly there), **45–80 h** to parity plus native-speaker review.
 

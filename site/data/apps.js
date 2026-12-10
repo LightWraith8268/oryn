@@ -1,8 +1,10 @@
 // Single source of truth for the app ledger.
 //
-// `parity` is the measured percentage against `replaces`, recomputed in CI from
-// each app's parity checklist by `cargo xtask parity`. `state` is derived,
-// never written by hand.
+// `parity` is the measured percentage against `replaces`. It is written here,
+// and the gate checks it: one test asserts the figure equals the percentage
+// `cargo xtask parity` computes from that app's checklist, and another refuses
+// a non-zero figure for an app that has no checklist computing one. `state` is
+// derived, never written by hand.
 //
 // Honesty rule: a number here is either measured or 0. Never aspirational.
 // A number may go down. If a measurement stops being true, the build is what

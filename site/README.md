@@ -13,11 +13,16 @@ python3 -m http.server 8791 --directory site/dist
 
 ## Where the numbers come from
 
-The ledger's parity column comes from each application's own checklist, the
-same file `cargo xtask parity` computes. Nothing on the site is typed in by
-hand, and the CI job refuses a build whose ledger claims a high score for an
-application with no harness behind it. A page that overstates what the
-software does is the one failure this project cannot afford.
+The ledger's parity figures live in `site/data/apps.js`, and two tests in the
+gate keep them honest. One checks that the figure published for Oryn Deck is
+the percentage `cargo xtask parity` computes from `docs/parity-checklist.md`,
+so a recomputation cannot leave the published number behind. The other refuses
+any non-zero figure for an application that has no checklist computing it,
+which is the rule in AGENTS.md — never hand-edit a parity number up — made
+checkable.
+
+A page that overstates what the software does is the one failure this project
+cannot afford, so the number on it is the one the measurement produced.
 
 ## Deploying
 

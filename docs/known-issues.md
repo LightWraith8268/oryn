@@ -127,3 +127,40 @@ has already written. They are a format we read and write, not a name we use.
 **Related:** the inherited updater identity, which pointed Oryn Deck's updater
 at upstream's release feed, was the same kind of defect and is fixed in
 `crates/ui-egui/src/lib.rs`. It was caught by a compile error, not by a gate.
+
+## Rebrand damage found by looking for a space inside an identifier (fixed)
+
+The fork's recurring defect: upstream wrote one word where Oryn writes two, and
+the rebrand substituted the two-word name into places where a space ends the
+token. None of these files is compiled, so each failed silently.
+
+- **A PostScript name with a space in it.** `crates/fonts/tests/fixtures/`
+  carried `Oryn DeckLegacy-Regular` and `Oryn DeckLegacy-Semibold` as name ID 6
+  in two test fonts, and in `make_legacy_font.py` which generates them. The
+  OpenType spec restricts that name to printable ASCII without space. Caused
+  earlier in this work by patching the font binaries in place, where the
+  substitution was length-preserving and so looked safe. Both fonts are now
+  rebuilt from the generator as `OrynDeckLegacy-*`; the family names, which may
+  contain spaces and are what the tests look up, are unchanged.
+- **A dead link to a process this project repudiates.** The parity checklist's
+  headless summary linked an RFC in `craft-contrib` — one of the unlicensed
+  upstream repositories AGENTS.md puts off limits — with the organisation
+  rewritten to ours, so it pointed at a repository that will never exist. The
+  link is gone from `xtask/src/parity.rs`, which generates that line; the
+  scheme it described is kept and documented in the sentence itself.
+- **Repositories we do not host.** The rebrand rewrote `storytold/<repo>` to
+  `oryn-apps/<repo>` throughout the inherited documents, so they claimed this
+  organisation hosts upstream's shared libraries, their egui and winit forks,
+  their actions repository and their corpora. Corrected in `docs/gaps.md` and
+  `docs/localization-parity.md` by naming no repository; corrected in
+  `docs/egui-037-migration-plan.md` and `docs/nightly-release-preparation.md`
+  by restoring the real names and adding a header to each saying whose work the
+  document records. Those two are in the manifest's `ours` for that reason.
+
+**A guard, not a defect.** The parity figure on the site was copied by hand
+from the checklist, and nothing compared them: a later `cargo xtask parity`
+that moved the number would have left the published one behind, which is
+exactly the overstatement the project promises not to make. Two tests in
+`xtask/src/parity.rs` now hold the line — the published figure must equal the
+computed one, and no application may publish a non-zero figure without a
+checklist that computes it.

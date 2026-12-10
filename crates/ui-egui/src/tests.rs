@@ -455,7 +455,7 @@ fn ctrl_word_keys_edit_text() {
 #[test]
 fn ctrl_v_pastes_the_picture_a_browser_copied_not_its_link() {
     let url = "https://github.com/oryn-apps/oryn/raw/main/assets/app-icon/hicolor/256x256/apps/com.orynapps.oryn-deck.png";
-    let caption = format!("{url}\nOryn Deck icon: a presentation screen with a bar chart on an orange tile");
+    let caption = format!("{url}\nOryn Deck icon: a jade peak over a slide rule on a dark tile");
     for (text, html, with_picture, pictures_after) in [
         (caption.clone(), Some(format!("<img src=\"{url}\" alt=\"Oryn Deck icon\">")), true, 1),
         (url.to_string(), None, true, 1),

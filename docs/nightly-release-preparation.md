@@ -1,5 +1,13 @@
 # Windows, Linux and macOS release-ref nightly: supervised manual go-live
 
+> **Inherited document.** This came in with the fork and records the release
+> preparation the ArtCraft team did on their own repository, before Oryn
+> existed. The rebrand rewrote the names in it; the organisation names and the
+> pull-request links are restored here to the ones they actually refer to.
+> The numeric ids below are that repository's, not this one's, so re-read every
+> one with `gh api` against this repository before trusting it. Nothing here is
+> a record of Oryn's own work.
+
 **Enabled for supervised manual runs, not yet qualified.** The producer (`nightly.yml`, main) and the
 signer (`nightly-sign.yml`, on the dedicated `nightly-signer` branch) keep only their exact context
 guards and run when one of the reviewed manual actors dispatches them. There is no schedule and no
@@ -8,21 +16,21 @@ automatic dispatch transport yet. The installed policy
 Its `producer_workflow_id` is `nightly.yml`'s registration on `main`:
 
 ```bash
-gh api repos/oryn-apps/oryn-deck/actions/workflows/nightly.yml --jq .id
+gh api repos/storytold/deckcraft/actions/workflows/nightly.yml --jq .id
 ```
 
 The callers pass no platform secrets. The unsigned reusable caller's maximum OIDC/attestation
 permissions are for its isolated attester; its compiler narrows to contents and Actions read
 only, with no OIDC, attestation write, release environment or platform signing secrets.
 Shared tooling is pinned to `be00e5ccd18b68e950c8a08532f2230e7c3d0cba`, the craft-common-actions
-main commit that merged [#371](https://github.com/oryn-apps/craft-common-actions/pull/371) (the
+main commit that merged [#371](https://github.com/storytold/craft-common-actions/pull/371) (the
 candidate is admitted on the built commit's own Sonar analysis, not main's latest) after
-[#370](https://github.com/oryn-apps/craft-common-actions/pull/370) (the Windows and macOS nightly
+[#370](https://github.com/storytold/craft-common-actions/pull/370) (the Windows and macOS nightly
 registry rows for the 14 apps) and
-[#369](https://github.com/oryn-apps/craft-common-actions/pull/369) (shared helper checkouts kept out
+[#369](https://github.com/storytold/craft-common-actions/pull/369) (shared helper checkouts kept out
 of the app's clean-source check, and macOS on `macos-15`), following
-[#364](https://github.com/oryn-apps/craft-common-actions/pull/364) (the signer may run on the
-policy's signer branch) and [#363](https://github.com/oryn-apps/craft-common-actions/pull/363) (the
+[#364](https://github.com/storytold/craft-common-actions/pull/364) (the signer may run on the
+policy's signer branch) and [#363](https://github.com/storytold/craft-common-actions/pull/363) (the
 multi-app pipeline, which makes the signer's `app-name` input required and admits any reviewed
 registry app), with #342 (`a4f6fd51`, policy v3 and the `platforms` input) and #339 (`605d5876`)
 earlier. Both callers name it in `uses` and `tooling-revision`. A pin is reviewed source
@@ -70,8 +78,8 @@ Read on 2026-11-24, with `producer_workflow_id` filled on 2026-11-25; re-read an
 
 | Field | Value | Source |
 |---|---|---|
-| `repository_id` | `1408294296` | `gh api repos/oryn-apps/oryn-deck --jq .id` |
-| `producer_workflow_id` | `429734568` | `gh api repos/oryn-apps/oryn-deck/actions/workflows/nightly.yml --jq .id` on `main` |
+| `repository_id` | `1408294296` | `gh api repos/storytold/deckcraft --jq .id` |
+| `producer_workflow_id` | `429734568` | `gh api repos/storytold/deckcraft/actions/workflows/nightly.yml --jq .id` on `main` |
 | `producer_tooling_revision`, `signer_tooling_revision`, `producer_workflow_ref` | `be00e5cc…` (the exact-analysis admission, #371 after #370 and #369, following #364 on #363) | The callers' pin |
 | `manual_actors` / `automatic_signer_actors` | the five release managers / `[]` | release-managers team (id 19837241) members who can push; equals the producer caller's `manual-actors` |
 | `max_age_seconds`, `max_artifact_bytes` | `86400`, `2147483648` | Go-live checklist |
@@ -92,7 +100,7 @@ Read on 2026-11-24, with `producer_workflow_id` filled on 2026-11-25; re-read an
   cancellation is off and `queue: max` must be hosted-qualified. The caller itself passes no
   credentials; only the shared callee's sign jobs bind the `release` environment.
 - Shared reusable entrypoints are `nightly-unsigned.yml` and `nightly-release.yml` in
-  `oryn-apps/craft-common-actions`. Both must resolve to a **real reviewed public immutable
+  `storytold/craft-common-actions`. Both must resolve to a **real reviewed public immutable
   commit**; the defining workflow SHA and tooling input must match.
 
 ## Local regression checks

@@ -7,7 +7,7 @@ const START: &str = "<!-- SUMMARY -->";
 const ROWS: &str = "\n## Rows";
 
 /// The cells of a table line that is a scored row: `Area | Feature | Priority | Status`, with an
-/// optional fifth `Headless` cell (RFC-0052).
+/// optional fifth `Headless` cell.
 fn row_cells(l: &str) -> Option<Vec<&str>> {
     let cells: Vec<&str> = l.trim().trim_matches('|').split('|').map(str::trim).collect();
     let scored = matches!(cells.len(), 4 | 5) && matches!(cells[2], "P0" | "P1" | "P2") && matches!(cells[3], "D" | "P" | "M");
@@ -38,7 +38,7 @@ pub fn rows(text: &str) -> Vec<(String, String, u8, f64)> {
     out
 }
 
-/// A row's RFC-0052 `headless:` cell: empty or `unknown`, `no (<reach>)` or `partial (<reach>)` with
+/// A row's `headless:` cell: empty or `unknown`, `no (<reach>)` or `partial (<reach>)` with
 /// a reach of `window`, `os` or `engine-gap`. The rows name no command ids, so nothing can check a
 /// `yes`: it is refused until a row cites the engine command that does the feature.
 pub fn headless_cell(cell: Option<&str>) -> Result<(&'static str, Option<&'static str>), String> {
@@ -50,7 +50,7 @@ pub fn headless_cell(cell: Option<&str>) -> Result<(&'static str, Option<&'stati
     let value = match value {
         "no" => "no",
         "partial" => "partial",
-        "yes" => return Err(format!("headless `{c}`: a row is `yes` only once it names the engine command id that does it (RFC-0052)")),
+        "yes" => return Err(format!("headless `{c}`: a row is `yes` only once it names the engine command id that does it")),
         _ => return Err(format!("headless `{c}` is not unknown, `no (<reach>)` or `partial (<reach>)`")),
     };
     let reach = match rest.trim().trim_start_matches('(').trim_end_matches(')') {
@@ -62,17 +62,17 @@ pub fn headless_cell(cell: Option<&str>) -> Result<(&'static str, Option<&'stati
     Ok((value, Some(reach)))
 }
 
-/// Every row's RFC-0052 value, or the first bad cell.
+/// Every row's headless value, or the first bad cell.
 pub fn headless(text: &str) -> Result<Vec<(&'static str, Option<&'static str>)>, String> {
     text.lines().filter_map(row_cells).map(|c| headless_cell(c.get(4).copied()).map_err(|e| format!("{}: {e}", c[1]))).collect()
 }
 
-/// The RFC-0052 summary line.
+/// The headless-reach summary line.
 pub fn headless_line(values: &[(&str, Option<&str>)]) -> String {
     let count = |v: &str| values.iter().filter(|h| h.0 == v).count();
     let no = |r: &str| values.iter().filter(|h| h.0 == "no" && h.1 == Some(r)).count();
     format!(
-        "**Headless ([RFC-0052](https://github.com/oryn-apps/craft-contrib/blob/main/rfcs/0052-headless-reach.md)): {} yes, {} no (window {}, os {}, engine-gap {}), {} partial, {} unknown.** \
+        "**Headless reach: {} yes, {} no (window {}, os {}, engine-gap {}), {} partial, {} unknown.** \
          The rows name no command ids yet, so none can be `yes`. A row may add a fifth `Headless` cell, `no (<reach>)` or \
          `partial (<reach>)` with a reach of `window`, `os` or `engine-gap`; a row without one is `unknown`.\n",
         count("yes"),
@@ -161,6 +161,66 @@ mod tests {
         assert!(line.contains("0 yes, 1 no (window 1, os 0, engine-gap 0), 1 partial, 2 unknown"), "{line}");
         for bad in ["yes", "yes (cmd:a.b)", "no", "no (desk)", "maybe (os)"] {
             assert!(headless(&format!("| A | x | P0 | D | {bad} |\n")).is_err(), "{bad}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod ledger_tests {
+    /// The percentage the checklist's summary states.
+    fn checklist_percentage(text: &str) -> u32 {
+        let marker = "**Weighted breadth parity: ";
+        let start = text.find(marker).expect("the checklist has a summary") + marker.len();
+        text[start..].split('%').next().expect("a percentage follows").trim().parse().expect("a number")
+    }
+
+    /// Every `parity: N` in the site's ledger, with the slug it belongs to.
+    fn ledger_entries(text: &str) -> Vec<(String, Option<u32>)> {
+        let mut out = Vec::new();
+        let mut slug = String::new();
+        for line in text.lines() {
+            // A comment mentioning either key is prose, not an entry.
+            if line.trim_start().starts_with("//") {
+                continue;
+            }
+            if let Some(rest) = line.split_once("slug: '") {
+                slug = rest.1.split('\'').next().unwrap_or_default().to_string();
+            }
+            if let Some(rest) = line.split_once("parity: ") {
+                let value = rest.1.trim_start().split([',', ' ']).next().unwrap_or_default();
+                out.push((slug.clone(), value.parse().ok()));
+            }
+        }
+        out
+    }
+
+    /// The site publishes a parity percentage for Oryn Deck. It has to be the one the checklist
+    /// computes, because the site's whole claim is that the number is measured and never rounded
+    /// up. Nothing connected the two: the figure was copied across by hand, and a later
+    /// `cargo xtask parity` that moved it would have left the published number behind.
+    #[test]
+    fn the_published_parity_is_the_one_the_checklist_computes() {
+        let checklist = include_str!("../../docs/parity-checklist.md");
+        let ledger = include_str!("../../site/data/apps.js");
+        let deck = ledger_entries(ledger).into_iter().find(|(slug, _)| slug == "deck").expect("the ledger lists Oryn Deck");
+        assert_eq!(deck.1, Some(checklist_percentage(checklist)), "the site publishes a parity Oryn Deck has not measured");
+    }
+
+    /// An application with no checklist has no measurement, and 0 is the honest answer for it.
+    /// This is the rule in AGENTS.md — "never hand-edit a parity number up" — made checkable:
+    /// a number can only appear here once there is something that computes it.
+    #[test]
+    fn no_application_publishes_a_parity_nothing_measures() {
+        let ledger = include_str!("../../site/data/apps.js");
+        for (slug, parity) in ledger_entries(ledger) {
+            if slug == "deck" {
+                continue;
+            }
+            assert!(
+                matches!(parity, None | Some(0)),
+                "{slug} publishes {parity:?}% parity, but docs/parity-checklist.md is Oryn Deck's; \
+                 add a checklist that computes {slug}'s number before publishing one"
+            );
         }
     }
 }

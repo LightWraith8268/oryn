@@ -44,12 +44,12 @@ build(sys.argv[1], {
     "typographicSubfamily": "Semibold",
     "uniqueFontIdentifier": "Oryn Deck Legacy Semibold",
     "fullName": "Oryn Deck Legacy Semibold",
-    "psName": "Oryn DeckLegacy-Semibold",
+    "psName": "OrynDeckLegacy-Semibold",
 }, 600)
 build(sys.argv[2], {
     "familyName": "Oryn Deck Legacy",
     "styleName": "Regular",
     "uniqueFontIdentifier": "Oryn Deck Legacy Regular",
     "fullName": "Oryn Deck Legacy",
-    "psName": "Oryn DeckLegacy-Regular",
+    "psName": "OrynDeckLegacy-Regular",
 }, 400)
