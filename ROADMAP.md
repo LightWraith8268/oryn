@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | site/check.mjs: reads the built pages and fails on a second h1, a heading jump, a missing alt or landmark, an unreachable scrolling table, a dead link, a foreign host or a sitemap that disagrees with the pages. Wired into the CI site job. Each of its six rules was proved by breaking the output and watching it fail. |
 | 2026-12-10 | Site accessibility: the tables that scroll sideways on a narrow screen were unreachable by keyboard. Each is now a named, focusable region, so Tab reaches it and the arrow keys scroll it. |
 | 2026-12-10 | Site: corrected the parity page from five wrong rows to six and dropped a breakdown more precise than what was checked; stacked the related-applications list on narrow screens, where a long name and a long counterpart ran into each other. |
 | 2026-12-10 | The site build warns that 66 links point at an organisation that does not exist, and says the build is not fit to deploy. Audited every page: 757 links, none broken, 32 of 32 in the sitemap, github.com the only external host. |

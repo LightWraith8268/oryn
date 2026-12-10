@@ -121,6 +121,10 @@ jobs:
         with:
           node-version: 22
       - run: node site/build.mjs
+      # Checks the pages that were just written: one h1 each, no heading-level jumps, every
+      # landmark, every scrolling table reachable from a keyboard, every link resolving, no
+      # host but github.com, and the sitemap covering exactly the pages that exist.
+      - run: node site/check.mjs
       # The ledger's figures are checked in the `xtask ci` job, by two tests in
       # xtask/src/parity.rs: the figure published for an application must equal
       # the percentage `cargo xtask parity` computes from its checklist, and no

@@ -6,10 +6,21 @@ A static site with no build dependencies. `node site/build.mjs` reads
 
 ```
 node site/build.mjs
+node site/check.mjs
 python3 -m http.server 8791 --directory site/dist
 ```
 
 `site/dist` is generated and is not committed.
+
+`site/check.mjs` reads the pages that were just written and fails if any of
+them has more than one `h1`, jumps a heading level, carries an `img` without
+an `alt`, is missing a landmark, holds a sideways-scrolling table a keyboard
+cannot reach, links to something the build did not write, links to any host
+but github.com, or disagrees with the sitemap. Continuous integration runs it
+straight after the build. Every one of those rules is one that was broken
+once: a generated site makes the same mistake on all 32 pages at the same
+time, which is the argument for checking the output rather than reading the
+generator.
 
 ## Where the numbers come from
 
