@@ -8,16 +8,25 @@ leads people wrong.
 
 | Document | `#NNN` references |
 |---|---|
-| `ui-parity.md` | 42 |
-| `gaps.md` | 37 |
-| `target-app-parity.md` | 35 |
-| `file-format-parity.md` | 27 |
-| `slideshow-parity.md` | 23 |
-| `roadmap.md` (lower case; `ROADMAP.md` at the root is ours) | 21 |
-| `localization-parity.md` | 14 |
-| `parity-checklist.md` | 11 |
-| `animation-parity.md` | 11 |
-| `architecture.md`, `module-split-map.md`, `mcp.md` | 5 between them |
+| `target-app-parity.md` | 92 |
+| `gaps.md` | 82 |
+| `ui-parity.md` | 50 |
+| `roadmap.md` (lower case; `ROADMAP.md` at the root is ours) | 41 |
+| `file-format-parity.md` | 33 |
+| `slideshow-parity.md` | 30 |
+| `localization-parity.md` | 21 |
+| `animation-parity.md` | 13 |
+| `parity-checklist.md` | 12 |
+| `architecture.md` | 3 |
+| `module-split-map.md` | 2 |
+| `mcp.md` | 1 |
+
+Counted today, as occurrences rather than distinct numbers, by
+`grep -o "#[0-9]\+" docs/<file> | wc -l`. The figure moves when one of these
+files is edited, including by the banners above, a few of which quote an issue
+number while saying not to follow it. Run the command rather than trusting the
+number: an earlier version of this table gave counts whose measure was never
+written down, and they could not be reproduced.
 
 ## Three things in them are theirs
 

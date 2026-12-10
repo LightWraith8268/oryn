@@ -74,9 +74,9 @@ cannot be separated by length, so anything order-sensitive goes in
 
 ## Inherited documents — don't chase their issue numbers
 
-Eleven files in `docs/` came with the code: the parity docs, `gaps.md`,
+Twelve files in `docs/` came with the code: the parity docs, `gaps.md`,
 `roadmap.md` (lower case), `architecture.md`, `module-split-map.md`, `mcp.md`.
-Each carries a banner. Their ~180 bare `#NNN` refs point at the ORIGINAL
+Each carries a banner. Their 380 `#NNN` refs point at the ORIGINAL
 project's tracker, not ours — GitHub renders them against this repo, where they
 mean something else. Their dates, hour estimates and parity scores are theirs
 too. See `docs/inherited-documents.md`. Re-score a row when you touch the
