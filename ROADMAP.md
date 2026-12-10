@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | GitHub CI has not run since 04:08: jobs fail in 2-4 seconds with no runner, because the account's Actions spending limit is reached ($81.79 billed). The local gate is the same gate and passes. Owner decision. |
 | 2026-12-10 | app.print answered automation with {"printed": true} while handing the deck to a PDF viewer. It now says what it did, with a test that forbids the old key. |
 | 2026-12-10 | Swept every message that reaches the status line. The password-protected one was always over the limit; the repaired-copy one is composed and unbounded, so its instruction was always what got cut. Instruction first, detail after, with a test. |
 | 2026-12-10 | Opened a real .pptm and found the macro warning truncated in the same way. Cut it from 106 characters to 66. The status line holds about 84. |

@@ -1032,3 +1032,30 @@ and a test asserts there is no `printed` key, so the claim cannot come back.
 
 The print pane itself is real, as recorded earlier: `app.print` is the direct
 path that skips it.
+
+### GitHub CI has not run since 04:08; the account's Actions limit is reached
+
+Every job of every run since `182de3fc` fails in two to four seconds with no
+runner assigned and no steps recorded. That is not a code failure — nothing
+compiles in two seconds. The account's Actions usage for the period:
+
+| SKU | Minutes |
+|---|---|
+| Linux | 24,749 |
+| Windows | 3,230 |
+| macOS 3-core | 2,426 |
+| Windows ARM | 31 |
+
+$336.43 gross, $81.79 billed after the included allowance. The runs stop
+because the spending limit is reached, not because the tree is broken.
+
+**The local gate is the same gate** — `cargo xtask ci` runs all nine steps, and
+it passed before every commit tonight. What local running does **not** cover is
+the per-OS matrix: the macOS and Linux builds are unverified since 04:08.
+
+This needs an owner decision and is not something to fix by editing the
+workflow: `ROADMAP.md` records "every push runs a full CI matrix that nothing
+supersedes" as a deliberate choice, and narrowing it trades coverage for money.
+The options are to raise the spending limit, to make the repository public
+(public repositories do not consume minutes — but that is one of the actions
+`AGENTS.md` says to ask about first), or to cut the matrix.
