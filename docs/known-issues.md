@@ -820,3 +820,28 @@ compiles, that the eighteen presenter tests pass, and that it is the same call
 the second document window already makes. The row stays Partial: nothing yet
 *puts* the window on the other display by itself, which is what would finish
 it.
+
+## There were fourteen inherited documents, not eleven
+
+Twice tonight the number of documents that came with the code was written
+down, and twice it was wrong. `AGENTS.md` said eleven and about 180 issue
+references; `docs/inherited-documents.md` said twelve and gave per-file counts
+whose measure was never stated and which no longer reproduced.
+
+Three tests in `xtask/src/inherited.rs` now hold the three claims:
+
+- every document the list names carries the inherited banner, because a reader
+  who opens one directly never sees the list;
+- every document carrying the banner is in the list, because forking a second
+  application brings more of them;
+- every count in the table is what the stated command produces, and `AGENTS.md`
+  quotes the same total.
+
+The second test failed the first time it ran, and again after the fix: it
+found `egui-037-migration-plan.md`, then `nightly-release-preparation.md`, both
+of them in the import commit, both banner-carrying, neither listed. Fourteen
+documents, 447 references.
+
+The lesson is narrow and worth keeping: a count in a document is a claim like
+any other, and the ones nobody can rerun are the ones that drift. Every number
+in that table now has the command that produces it printed underneath.

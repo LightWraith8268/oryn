@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | Three xtask tests now hold the inherited-document claims: every listed document carries the banner, every banner is listed, every count is what the stated command produces. The second failed twice on first run and found two documents nobody had listed — fourteen, not eleven, holding 447 references. |
 | 2026-12-10 | Corrected the inherited-document counts. AGENTS.md said eleven files and ~180 refs; docs/inherited-documents.md said twelve and gave per-file numbers whose measure was never written down and which no longer reproduced. Both now say twelve and 380, counted by a command printed beside the table. |
 | 2026-12-10 | The presenter window now remembers where it was put, under a save key, as the second document window already did. Not verified on two displays: this machine has one. The parity row stays Partial — nothing places the window on the other display by itself. |
 | 2026-12-10 | site/check.mjs: reads the built pages and fails on a second h1, a heading jump, a missing alt or landmark, an unreachable scrolling table, a dead link, a foreign host or a sitemap that disagrees with the pages. Wired into the CI site job. Each of its six rules was proved by breaking the output and watching it fail. |

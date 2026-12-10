@@ -1,6 +1,6 @@
 # Documents that came with the code
 
-Twelve documents in `docs/` were written by the team that published the
+Fourteen documents in `docs/` were written by the team that published the
 application this was forked from. They arrived in the import commit and
 describe the same code we now have, which is why they are kept. What they
 carry alongside the description is not ours, and reading them as though it were
@@ -10,12 +10,14 @@ leads people wrong.
 |---|---|
 | `target-app-parity.md` | 92 |
 | `gaps.md` | 82 |
+| `egui-037-migration-plan.md` | 55 |
 | `ui-parity.md` | 50 |
 | `roadmap.md` (lower case; `ROADMAP.md` at the root is ours) | 41 |
 | `file-format-parity.md` | 33 |
 | `slideshow-parity.md` | 30 |
 | `localization-parity.md` | 21 |
 | `animation-parity.md` | 13 |
+| `nightly-release-preparation.md` | 12 |
 | `parity-checklist.md` | 12 |
 | `architecture.md` | 3 |
 | `module-split-map.md` | 2 |

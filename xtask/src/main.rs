@@ -6,6 +6,9 @@
 mod assets;
 mod bench;
 mod ico;
+// Only tests read it: it guards documents, and has no command of its own.
+#[cfg(test)]
+mod inherited;
 mod layers;
 mod parity;
 mod pdf_deps;
