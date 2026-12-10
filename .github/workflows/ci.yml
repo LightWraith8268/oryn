@@ -109,10 +109,10 @@ jobs:
         with:
           node-version: 22
       - run: node site/build.mjs
-      - name: Ledger claims no unmeasured parity
-        run: |
-          if grep -rE '>(100|9[0-9]|8[0-9])%<' site/dist/index.html; then
-            echo "::error title=Unmeasured parity::The ledger claims high parity. Every number must come from cargo xtask parity, never from the data file by hand."
-            exit 1
-          fi
-          echo "Ledger parity numbers are within the measured range."
+      # The ledger's figures are checked in the `xtask ci` job, by two tests in
+      # xtask/src/parity.rs: the figure published for an application must equal
+      # the percentage `cargo xtask parity` computes from its checklist, and no
+      # application may publish a non-zero figure with no checklist behind it.
+      # A grep for a high number used to stand in for that check here, and it
+      # could not tell a measured 84% from an invented one: it failed this job
+      # on the real, computed figure as soon as parity passed 80%.

@@ -164,3 +164,16 @@ exactly the overstatement the project promises not to make. Two tests in
 `xtask/src/parity.rs` now hold the line — the published figure must equal the
 computed one, and no application may publish a non-zero figure without a
 checklist that computes it.
+
+## The site job failed CI on an honest number (fixed)
+
+`.github/workflows/ci.yml`'s site job guarded the ledger with
+`grep -rE '>(100|9[0-9]|8[0-9])%<' site/dist/index.html` and failed the job on
+a match. A text search cannot tell a measured 84% from an invented one, so the
+guard fired on the real, computed figure as soon as Oryn Deck's parity passed
+80, and that job had been failing on every push since. The guard is replaced by
+the two tests in `xtask/src/parity.rs`, which compare the published figure to
+the computed one instead of judging how large it is.
+
+Found by reading the workflow, not from a red badge. Worth saying plainly: CI
+had been red for a reason nobody looked at.
