@@ -1059,3 +1059,27 @@ supersedes" as a deliberate choice, and narrowing it trades coverage for money.
 The options are to raise the spending limit, to make the repository public
 (public repositories do not consume minutes — but that is one of the actions
 `AGENTS.md` says to ask about first), or to cut the matrix.
+
+### The release pipeline is eight missing files, not one
+
+Earlier tonight this was recorded as "there is no release workflow". A guard in
+`xtask` that checks every workflow the packaging scripts read now says the real
+number:
+
+    extra.yml, nightly-dispatch.yml, nightly-release.yml, nightly-sign.yml,
+    nightly-unsigned.yml, nightly.yml, packaging-lint.yml, release.yml
+
+`.github/workflows/` holds `ci.yml` and nothing else. The import deleted
+upstream's workflows, correctly — they called a shared actions repository that
+carries no licence — and kept the packaging code that drives them.
+
+So `packaging/nightly-release-tests.py` opens `.github/workflows/nightly.yml`
+on its first line of real work and dies on `FileNotFoundError`. It has never
+run. `cargo xtask scripts` parses it and passes, because parsing and running
+are not the same claim — the same shape of mistake as the rest of the night.
+
+`xtask/src/workflows.rs` pins the list. A ninth dangling reference fails the
+test, and so does writing one of the eight without striking it off. That
+records the gap; it does not approve it. Releases still cannot be built by CI,
+and when they can, `CRAFT_FONTS_DIR` and `CRAFT_FONTS_REQUIRED` must both be
+set or they ship with no fonts.

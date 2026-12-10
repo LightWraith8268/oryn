@@ -9,12 +9,16 @@ mod ico;
 // Only tests read it: it guards documents, and has no command of its own.
 #[cfg(test)]
 mod inherited;
+
+// Only tests read it: it guards the packaging scripts' workflow references.
 mod layers;
 mod parity;
 mod pdf_deps;
 mod scripts;
 mod stats;
 mod version;
+#[cfg(test)]
+mod workflows;
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
