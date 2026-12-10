@@ -67,7 +67,7 @@ impl SlideApp {
         if let Ok(value) = &r
             && let Some(note) = value.get("note").and_then(Value::as_str)
         {
-            let note = note.to_owned();
+            let note = crate::i18n::t(note).to_owned();
             self.notify(note);
         }
         self.drain_requests();

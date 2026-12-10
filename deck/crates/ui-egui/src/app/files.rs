@@ -557,7 +557,13 @@ impl SlideApp {
                 UiRequest::Dialog { id, params } => self.open_dialog(&id, params),
                 UiRequest::Pane { id } => self.ui.pane = Some(id),
                 UiRequest::StartShow { from } => self.start_show(from, false),
-                UiRequest::Message { text } => self.set_status(text),
+                // Built in the engine, which has no catalog of its own, so the lookup happens
+                // here. A message with a number or a file name in it matches no key and comes
+                // back unchanged, which is the right answer for one.
+                UiRequest::Message { text } => {
+                    let text = crate::i18n::t(&text).to_owned();
+                    self.set_status(text);
+                }
                 UiRequest::PickFile { purpose } => {
                     if purpose == "saveAs" {
                         self.save_as_dialog("oryn-deck");

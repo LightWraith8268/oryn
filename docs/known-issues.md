@@ -878,3 +878,24 @@ describes was built afterwards and nobody came back to the sentence.
 So: trust the detail, check the absences. That is also the cheaper half to
 check — four of the five stale entries above were settled by reading a file,
 not by running anything.
+
+## Messages the engine builds now go through the catalog
+
+The rule here is that user-facing text goes through the translation system with
+the English as its key. Text the engine builds was not: the engine has no
+catalog, and the window showed what it was handed, verbatim, in every language.
+Both notices added tonight — the one about a deck's macros and the one about an
+SVG that will not be drawn — would have been English for everyone.
+
+`tl!` is a runtime lookup over a `&str`, so the fix is to look the text up where
+it is shown rather than where it is built: `UiRequest::Message` and a command
+result's `note` both pass through `i18n::t` now. A message with a number or a
+file name interpolated into it matches no key and comes back unchanged, which is
+the right answer for one.
+
+Tested with a fixture catalog holding a German translation of the SVG notice:
+inserting an SVG with the interface in German shows the German, and does not
+show the English. Removing the lookup fails it.
+
+This does not make the strings translated — nobody has translated them — it
+makes them translatable, which is what the rule asks for.
