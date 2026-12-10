@@ -102,10 +102,8 @@ for upstream's names turns up twenty, none of them from this repository:
 
 - `not a DeckCraft file: {0}` — the error shown when a file cannot be opened.
   A user who opens the wrong file in Oryn Deck is told about DeckCraft.
-- `Documents/ArtCraft/Agents/<App>` — where agent and MCP support reads and
-  writes files, in the user's own Documents. The path is built from
-  `DEFAULT_FOLDER_PARENTS = ["ArtCraft", "Agents"]` in craft-control, and is
-  also the folder an MCP tool description tells a connected agent to look in.
+- ~~`Documents/ArtCraft/Agents/<App>`~~ — **fixed**, and it was worse than a
+  name. See "The default agent folder was missing, not just misnamed" below.
 - "otherwise check that AI agents are on in ArtCraft Launcher › Settings ›
   AI agents" — guidance shown to our users, naming a product we do not ship
   and that they will not have installed.
@@ -204,3 +202,79 @@ The seven warnings themselves ("the app catalog defines edit.copy, which a
 linked command set defines") are upstream's own: the app and a linked command
 set both define the same seven commands, and the set's definition wins. They
 are informational and the behaviour is deliberate upstream.
+
+## The default agent folder was missing, not just misnamed (fixed)
+
+Listed above as a branding leak. Measuring it showed a broken feature
+underneath, from the same cause as every other defect in this fork: a product
+name with a space in it.
+
+`craft::control::agents::default_folder(app_name)` builds
+`Documents/ArtCraft/Agents/<app_name>`, and refuses any `app_name` that is not
+a single plain path component — ASCII letters, digits, `-` and `_` only. Our
+`APP_NAME` is `"Oryn Deck"`. The space fails that check, so the call returned
+`None` and Oryn Deck shipped with **no default agent folder at all**: an agent
+whose read and write folders the person had not set by hand was refused
+outright, rather than being given the folder the documentation promised. The
+doc comment on `APP_NAME` had been rebranded to claim `Documents/Oryn/Agents/
+Oryn Deck`, so the source asserted the behaviour it did not have.
+
+Proved before fixing, by calling the inherited helper both ways:
+
+    APP_NAME="Oryn Deck" -> None
+    "DeckCraft"          -> Some(".../Documents/ArtCraft/Agents/DeckCraft")
+
+There were two call sites, not one: the MCP server and the window's own agent
+panel, each with its own copy of `APP_NAME` and each calling the inherited
+helper. Both were broken, and fixing one would have left the window and the
+server disagreeing about where files go. The folder now lives once, in
+`crates/engine/src/agent_folder.rs` (L5, below both), parents
+`["Oryn", "Agents"]`, with four tests: the folder exists at all, it is under our
+own name, the home folder stands in where there is no Documents folder, and a
+relative system folder is refused. In a browser there is no Documents folder, so
+the wasm build answers `None` — which is what the desktop does when the system
+names no folder either.
+
+No fork of craft-control was needed: `AgentSettings::folders_with` already takes
+the default as an argument and our code already called it. Only the value we
+passed was upstream's.
+
+The `agent_folders` tool's description was the inherited constant too, which
+names `Documents/ArtCraft/Agents`: our users' agents were told to look in a
+folder our users have nothing in. `crates/mcp/src/tools.rs` now carries our own
+wording, guarded by a test that compares it against the inherited constant —
+which states the regression without writing the other product's name in
+product source, where the brand gate forbids it.
+
+Still open from that list: the `not a DeckCraft file` error and the
+"ArtCraft Launcher › Settings › AI agents" guidance, both inside craft-libs.
+
+## The brand gate checks two product names, and the suite has twenty-two
+
+`manifests/oryn-deck.toml`'s `forbidden` list holds `ArtCraft`, `DeckCraft`,
+their case variants, `storytold`, `getartcraft` and the two `storyteller`
+domains. The suite this was forked from has about twenty other applications,
+and none of their names is on that list, so the gate has never looked for them.
+
+A sweep for the sibling names turns up six places in product source, all
+comments, all accurate provenance written upstream:
+
+| Where | What it says |
+|---|---|
+| `crates/ppt/src/cfb.rs` | ported from another application's clean-room CFB reader, naming the crate |
+| `crates/media/src/lib.rs`, `crates/media/Cargo.toml` | the video decoders and the audio dependency came from the suite's video editor |
+| `crates/ui-egui/src/uifonts.rs` | the IME and caption fallback came from the word processor |
+| `crates/ui-egui/src/agents.rs` | the Preferences page title follows the photo editor's |
+| `apps/oryn-deck/src/main.rs` | a macOS hang seen in another application's smoke test |
+
+**Left as they are, deliberately.** The written rules forbid a trademark in a
+*feature name* and in user-facing text; these are comments no user sees, they
+state where code came from, and one names a real crate that a vaguer wording
+would make unfindable. Naming the product this fork replaces is a different
+matter — that one risks reading as continuity — and it stays on the list.
+
+**An owner's call, not a gate's.** If the project wants the stricter posture
+(no sibling product named anywhere in source), the names go on the `forbidden`
+list and those six comments get reworded. Recorded here so the choice is made
+rather than inherited: today the rule and the gate agree, but only because the
+rule is narrower than it first reads.

@@ -22,7 +22,7 @@ use crate::SlideApp;
 /// The id the Oryn Launcher's app list names Oryn Deck by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "oryn-deck";
 /// The app's name in messages and its default agent folder (`Documents/Oryn/Agents/Oryn Deck`).
-pub const APP_NAME: &str = "Oryn Deck";
+pub use oryn_deck_engine::agent_folder::APP_NAME;
 /// The id of the Preferences page of the agent settings, and the key they sit under in its draft.
 pub const PAGE: &str = "integrations";
 /// The page's title in Preferences, as PhotoCraft names it.
@@ -54,7 +54,7 @@ impl Agents {
             switch,
             settings,
             save,
-            default_folder: craft::control::agents::default_folder(APP_NAME),
+            default_folder: oryn_deck_engine::agent_folder::default_folder(),
         }
     }
 

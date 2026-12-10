@@ -95,6 +95,10 @@ FreeBSD/web (WASM).
   Browser build runs for real: `cd apps/oryn-deck-web && trunk build`, serve
   `dist/web`, open it. `cargo xtask wasm` only type-checks — it cannot tell you
   the app starts.
+- Agent folder: `crates/engine/src/agent_folder.rs` — `APP_NAME` and the default
+  `Documents/Oryn/Agents/Oryn Deck`, used by both the window and the MCP server so
+  they cannot disagree. Never call the inherited `craft::control::agents::default_folder`:
+  it builds upstream's folder and refuses a name with a space, so it returns `None` for us.
 - Commands: one file per `crates/engine/src/cmd/*` — id, label, menu place,
   shortcut, params doc, `enabled`, `run`. Pointer → `Session::pointer`, keys →
   `Session::key`. Panic guard: `crates/engine/src/guard.rs`.

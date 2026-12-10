@@ -34,7 +34,7 @@ use crate::headless::Headless;
 /// The id the Oryn Launcher's app list names Oryn Deck by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "oryn-deck";
 /// The app's name in messages and its default agent folder (`Documents/Oryn/Agents/Oryn Deck`).
-pub const APP_NAME: &str = "Oryn Deck";
+pub use oryn_deck_engine::agent_folder::{APP_NAME, default_folder};
 /// The desktop app's file name beside the CLI (without `.exe`).
 pub const APP_EXE: &str = "oryn-deck";
 pub use crate::headless::{FOLDERS_METHOD, NEEDS_WINDOW};
@@ -217,7 +217,7 @@ impl LiveConfig {
             launch: None,
             launch_timeout: shared::LAUNCH_TIMEOUT,
             allowed: allowed_now,
-            default_folder: craft::control::agents::default_folder(APP_NAME),
+            default_folder: default_folder(),
             headless: Box::new(|roots| Headless::with_document().with_automation_roots(roots)),
         }
     }

@@ -5626,6 +5626,7 @@ dependencies = [
  "chrono",
  "craft-metafile",
  "craft-mime",
+ "dirs",
  "i_overlay",
  "image",
  "js-sys",
@@ -5689,6 +5690,7 @@ version = "0.20.0"
 dependencies = [
  "craft",
  "craft-mcp-server",
+ "dirs",
  "log",
  "oryn-deck-engine",
  "oryn-deck-render",

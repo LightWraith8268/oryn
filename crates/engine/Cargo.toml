@@ -42,3 +42,7 @@ craft-metafile = { workspace = true, features = ["write"] }
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = "0.3"
 
+# The system's Documents folder, for this application's default agent folder
+# (`agent_folder`). A browser has none, so the lookup is desktop-only.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+dirs = { workspace = true }

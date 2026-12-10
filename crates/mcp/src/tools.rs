@@ -60,9 +60,16 @@ fn tool(name: &str, title: &str, desc: &str, schema: Value, read_only: bool) -> 
     json!({"name": name, "title": title, "description": desc, "inputSchema": schema, "annotations": {"title": title, "readOnlyHint": read_only, "openWorldHint": false}})
 }
 
-/// The `agent_folders` tool's description: the suite's own words on the desktop.
+/// The `agent_folders` tool's description.
+///
+/// Our own words, not the inherited constant: that one names the agent folder of the application
+/// this was forked from, which would be their product telling our users' agents to look somewhere
+/// our users have nothing in. Ours says where this application actually puts files, which
+/// [`oryn_deck_engine::agent_folder::default_folder`] decides.
 #[cfg(not(target_arch = "wasm32"))]
-const FOLDERS_DESCRIPTION: &str = craft::control::agents::FOLDERS_TOOL_DESCRIPTION;
+const FOLDERS_DESCRIPTION: &str = "Where this app opens and saves files for agents. Put files the app should open in \
+     read_folder (or a folder below it) and find what it saves in write_folder. Both are usually the app's agent folder in \
+     Documents/Oryn/Agents; the person may have set others. null means the app has no such folder now.";
 #[cfg(target_arch = "wasm32")]
 const FOLDERS_DESCRIPTION: &str = "Where this session opens and saves files for agents (read_folder, write_folder; null for none).";
 
@@ -504,5 +511,36 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, a: &Value) -> ToolResult {
         }
         "agent_folders" => wrap(b.call(crate::headless::FOLDERS_METHOD, json!({}))),
         other => ToolResult::error(format!("unknown tool `{other}`")),
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod tests {
+    use super::*;
+
+    /// The `agent_folders` tool tells an agent where this application keeps its files. It used to
+    /// be answered with the constant inherited from the application this was forked from, which
+    /// names that product's folder: our users' agents were told to look somewhere our users have
+    /// nothing in. Comparing against the inherited constant states the regression exactly, and
+    /// without writing the other product's name in our source, which the brand gate forbids.
+    #[test]
+    fn the_folders_tool_describes_our_own_folder() {
+        assert_ne!(
+            FOLDERS_DESCRIPTION,
+            craft::control::agents::FOLDERS_TOOL_DESCRIPTION,
+            "the folders tool is answered with the inherited description, which names another product's folder"
+        );
+        assert!(FOLDERS_DESCRIPTION.contains("Documents/Oryn/Agents"), "the description names the folder we actually use: {FOLDERS_DESCRIPTION}");
+    }
+
+    /// Every tool we publish carries a description; an agent choosing between them has nothing
+    /// else to go on.
+    #[test]
+    fn every_published_tool_says_what_it_does() {
+        for definition in tool_definitions() {
+            let name = definition["name"].as_str().unwrap_or_default().to_owned();
+            let description = definition["description"].as_str().unwrap_or_default();
+            assert!(!description.trim().is_empty(), "the tool {name} is published with no description");
+        }
     }
 }

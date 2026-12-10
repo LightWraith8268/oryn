@@ -75,6 +75,10 @@ craft-mime = { git = "https://github.com/storytold/craft-libs", rev = "82ae59693
 # craft-media, craft-audio and craft-video share types and stay on one rev.
 # Zip reading and writing for the package container. Generic: it carries no product identity,
 # so it stays a dependency while the container itself is ours.
+# The system's Documents folder, for this application's default agent folder. Already in the
+# graph through craft-libs; named here so our own code may use it directly.
+dirs = "7"
+
 craft-zip = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 craft-rtf = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 craft-media = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0", default-features = false }
