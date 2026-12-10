@@ -46,6 +46,7 @@ fn per_page(layout: &str) -> usize {
 pub fn print_params(bs: &Backstage, slides: &[usize]) -> Value {
     let (layout, per) = match bs.print_layout {
         "notes" => ("notes", 0),
+        "outline" => ("outline", 0),
         l if l.starts_with('h') => ("handouts", per_page(l)),
         _ => ("slides", 0),
     };
@@ -71,9 +72,10 @@ pub fn print_page_size(bs: &Backstage, doc: &oryn_deck_model::Presentation) -> (
 }
 
 /// Print layouts shared with the control channel.
-pub(crate) const LAYOUTS: [(&str, &str); 8] = [
+pub(crate) const LAYOUTS: [(&str, &str); 9] = [
     ("slides", "Full Page Slides"),
     ("notes", "Notes Pages"),
+    ("outline", "Outline"),
     ("h1", "Handouts (1 slide per page)"),
     ("h2", "Handouts (2 slides per page)"),
     ("h3", "Handouts (3 slides per page)"),
@@ -165,19 +167,23 @@ fn preview(ui: &mut Ui, bs: &mut Backstage, doc: Arc<oryn_deck_model::Presentati
     let layout = bs.print_layout;
     let per = if matches!(layout, "slides" | "notes") { 1 } else { per_page(layout) };
     let mut pages = slides.chunks(per);
-    let count = pages.len();
+    // An outline's pages are its text, so they are counted by the same function the export
+    // paginates with rather than by chunking slides.
+    let (page_width, page_height) = print_page_size(bs, &doc);
+    let outline = (layout == "outline").then(|| oryn_deck_pdf::outline_layout(&doc, slides, (f64::from(page_width), f64::from(page_height))));
+    let count = outline.as_ref().map_or_else(|| pages.len(), Vec::len);
     let last = count.saturating_sub(1);
     bs.preview_page = bs.preview_page.min(last);
     let index = bs.preview_page;
     // [4, 0, 2, 3] at two per page gives [4, 0], [2, 3]; index 1 paints 2 then 3.
     let on_page = pages.nth(index).unwrap_or_default();
     let frame = bs.print_frame || layout != "slides";
-    let (pw, ph) = print_page_size(bs, &doc);
+    let (pw, ph) = (page_width, page_height);
     let thumbs = thumbnails(ui.ctx());
     let source = DeckThumbs::new(doc.clone(), false);
     let paint_page = |cx: &ContentPainterCx<'_>, area: Rect| {
         cx.surface(area, SurfaceKind::Canvas, Corners::All);
-        if on_page.is_empty() {
+        if on_page.is_empty() && outline.is_none() {
             return;
         }
         let shadow_offset = vec2(2.0, 3.0);
@@ -201,6 +207,20 @@ fn preview(ui: &mut Ui, bs: &mut Backstage, doc: Arc<oryn_deck_model::Presentati
             "slides" => {
                 if let Some(i) = on_page.first() {
                     draw_slide(*i, page);
+                }
+            }
+            "outline" => {
+                // The very lines the PDF will carry, at the same indents, scaled to the preview.
+                for (x, y, size, text) in outline.as_ref().and_then(|pages| pages.get(index)).into_iter().flatten() {
+                    let at = pos2(page.left() + *x as f32 * scale, page.top() + (*y - *size) as f32 * scale);
+                    let runs = [DocRun::new(
+                        text.clone(),
+                        FontRef::proportional(),
+                        (*size as f32 * scale).clamp(3.0, 13.0),
+                        DataColor::new(Color32::from_gray(30)),
+                    )];
+                    let galley = cx.layout(&DocText::new(&runs));
+                    cx.clipped(page, |cx| cx.with_draw(|draw| draw.galley(at, &galley)));
                 }
             }
             "notes" => {

@@ -60,6 +60,9 @@ pub enum PageLayout {
     Notes,
     /// Portrait page with `per_page` slides (1, 2, 3, 4, 6 or 9).
     Handouts { per_page: u8 },
+    /// The deck's text, not its slides: each slide's title with its body paragraphs indented
+    /// under it, running onto as many paper pages as the text needs.
+    Outline,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -131,6 +134,118 @@ pub fn export(pres: &Presentation, opts: &PdfOptions) -> Result<Vec<u8>> {
     write::guard(|| export_inner(pres, opts))
 }
 
+/// How far each outline level is indented, in points.
+const OUTLINE_INDENT: f64 = 24.0;
+
+/// Outline type sizes in points: a slide's title, then its body text.
+const OUTLINE_TITLE_SIZE: f64 = 14.0;
+const OUTLINE_BODY_SIZE: f64 = 11.0;
+
+/// The margin around an outline page, in points.
+const OUTLINE_MARGIN: f64 = 54.0;
+
+/// One line of an outline: how deep it sits, and its text. Level 0 is a slide's title.
+pub type OutlineLine = (u8, String);
+
+/// The outline of `slides`, as `slides_to_outline` spells it: one line per slide title with no
+/// leading tab, then that slide's body paragraphs, each indented by its level plus one.
+///
+/// The text comes from `oryn_deck_format` rather than being read off the model here, so that
+/// what gets printed is what the outline view shows and what an outline export writes. A line
+/// with no leading tab starts a slide, which is the contract that function documents.
+pub fn outline_lines(pres: &Presentation, slides: &[usize]) -> Vec<OutlineLine> {
+    let text = oryn_deck_format::slides_to_outline(pres);
+    let mut per_slide: Vec<Vec<OutlineLine>> = Vec::new();
+    for line in text.lines() {
+        let level = line.chars().take_while(|c| *c == '\t').count();
+        let body = line.trim_start_matches('\t').trim_end();
+        if level == 0 {
+            per_slide.push(vec![(0, body.to_string())]);
+        } else if let Some(current) = per_slide.last_mut() {
+            current.push((level.min(u8::MAX as usize) as u8, body.to_string()));
+        }
+    }
+    slides.iter().filter_map(|i| per_slide.get(*i)).flat_map(|v| v.iter().cloned()).collect()
+}
+
+/// One drawn line of an outline: where its baseline starts, its type size, and its text.
+pub type OutlinePiece = (f64, f64, f64, String);
+
+/// Break `text` into lines that each fit `room` points wide at `size`, measured by `width`. A
+/// single word too wide to fit is left on its own line rather than cut.
+fn wrap_to_width(text: &str, room: f64, size: f64, width: &impl Fn(&str, f64) -> f64) -> Vec<String> {
+    if text.trim().is_empty() {
+        return vec![String::new()];
+    }
+    let space = width(" ", size);
+    let mut out: Vec<String> = Vec::new();
+    let mut line = String::new();
+    let mut line_width = 0.0;
+    for word in text.split_whitespace() {
+        let word_width = width(word, size);
+        let candidate = if line.is_empty() { word_width } else { line_width + space + word_width };
+        if candidate > room && !line.is_empty() {
+            out.push(std::mem::take(&mut line));
+            line.push_str(word);
+            line_width = word_width;
+        } else {
+            if !line.is_empty() {
+                line.push(' ');
+            }
+            line.push_str(word);
+            line_width = candidate;
+        }
+    }
+    if !line.is_empty() {
+        out.push(line);
+    }
+    if out.is_empty() { vec![String::new()] } else { out }
+}
+
+/// Lay an outline out across pages: where each line goes, at what size, and what it says.
+///
+/// Pure measurement with no PDF state, so the print preview paginates exactly as the export
+/// will rather than guessing. Each line sits at its level's indent and wraps to the page width
+/// with its continuation under its own indent, so a long line keeps the outline's shape.
+pub fn outline_layout(pres: &Presentation, slides: &[usize], paper: (f64, f64)) -> Vec<Vec<OutlinePiece>> {
+    let face = FontDb::global().face(oryn_deck_fonts::DEFAULT_FAMILY, "Regular");
+    let area = outline_area(paper);
+    let text_width = |text: &str, size: f64| {
+        let k = size / face.upem.max(1.0);
+        text.chars().map(|c| face.advance(face.glyph_for(c)) * k).sum::<f64>()
+    };
+    let mut pages: Vec<Vec<OutlinePiece>> = Vec::new();
+    let mut page: Vec<OutlinePiece> = Vec::new();
+    let mut y = area.y0;
+    for (level, text) in outline_lines(pres, slides) {
+        let is_title = level == 0;
+        let size = if is_title { OUTLINE_TITLE_SIZE } else { OUTLINE_BODY_SIZE };
+        let line_height = size * 1.45;
+        // A title is given room above it, except at the top of a page.
+        if is_title && !page.is_empty() {
+            y += size * 0.6;
+        }
+        let x = area.x0 + f64::from(level) * OUTLINE_INDENT;
+        let room = (area.x1 - x).max(size);
+        for piece in wrap_to_width(&text, room, size, &text_width) {
+            if y + line_height > area.y1 {
+                pages.push(std::mem::take(&mut page));
+                y = area.y0;
+            }
+            y += line_height;
+            page.push((x, y, size, piece));
+        }
+    }
+    // The page being filled is always the last one, and an empty outline still prints a page.
+    pages.push(page);
+    pages
+}
+
+/// The area an outline's text occupies on a page of `paper`.
+fn outline_area(paper: (f64, f64)) -> Rect {
+    Rect::new(OUTLINE_MARGIN, OUTLINE_MARGIN, paper.0 - OUTLINE_MARGIN, paper.1 - OUTLINE_MARGIN)
+}
+
 fn plan_pages(pres: &Presentation, opts: &PdfOptions, slides: &[usize], sw: f64, sh: f64) -> Vec<Vec<(usize, Rect)>> {
     match opts.layout {
         PageLayout::Slides => slides.iter().map(|&i| vec![(i, Rect::new(0.0, 0.0, sw, sh))]).collect(),
@@ -142,6 +257,10 @@ fn plan_pages(pres: &Presentation, opts: &PdfOptions, slides: &[usize], sw: f64,
             let boxes = handout_boxes(per_page, opts.paper, sw / sh);
             slides.chunks(boxes.len()).map(|c| c.iter().zip(&boxes).map(|(i, b)| (*i, *b)).collect()).collect()
         }
+        // An outline page holds no slide pictures. How many pages there are depends on measuring
+        // the text, which needs a font, so the count is settled in `export_inner` and this
+        // returns one empty page to be replaced.
+        PageLayout::Outline => vec![Vec::new()],
     }
 }
 
@@ -180,12 +299,21 @@ fn export_inner(pres: &Presentation, opts: &PdfOptions) -> Result<Vec<u8>> {
     let (sw, sh) = (pres.slide_size.width.max(1.0), pres.slide_size.height.max(1.0));
     let mut ex = Exporter { pres, opts, fonts: HashMap::new(), backdrops: Backdrops::default() };
     // Page plan: per page, the slides on it with their boxes (page points).
-    let pages = plan_pages(pres, opts, &slides, sw, sh);
+    let mut pages = plan_pages(pres, opts, &slides, sw, sh);
+    // An outline's page count comes from measuring its text, so it is settled here, where a
+    // font can be loaded, rather than in `plan_pages`.
+    let outline_pages = if matches!(opts.layout, PageLayout::Outline) {
+        let laid_out = outline_layout(pres, &slides, opts.paper);
+        pages = vec![Vec::new(); laid_out.len()];
+        laid_out
+    } else {
+        Vec::new()
+    };
     // Bookmarks and slide → page lookup for internal links.
     let page_of: HashMap<usize, usize> = pages.iter().enumerate().flat_map(|(p, v)| v.iter().map(move |(i, _)| (*i, p))).collect();
     pdf.set_outline(build_outline(pres, &pages));
 
-    for v in &pages {
+    for (page_index, v) in pages.iter().enumerate() {
         let (pw, ph) = match opts.layout {
             PageLayout::Slides => (sw, sh),
             _ => opts.paper,
@@ -216,6 +344,11 @@ fn export_inner(pres: &Presentation, opts: &PdfOptions) -> Result<Vec<u8>> {
                     ex.page_texts(&mut s, pres.handout_master.as_deref(), pw, ph, page_of.get(&v[0].0).map(|p| p + 1).unwrap_or(1))?;
                 }
                 PageLayout::Slides => {}
+                PageLayout::Outline => {
+                    if let Some(page) = outline_pages.get(page_index) {
+                        ex.outline_page(&mut s, page)?;
+                    }
+                }
             }
             s.finish();
         }
@@ -653,6 +786,17 @@ impl Exporter<'_> {
         let face = FontDb::global().face(oryn_deck_fonts::DEFAULT_FAMILY, "Regular");
         let f = self.font(&face)?;
         Ok((f, face))
+    }
+
+    /// Draw one outline page's lines.
+    fn outline_page(&mut self, s: &mut Surface, page: &[OutlinePiece]) -> Result<()> {
+        let (font, _) = self.ui_font()?;
+        s.set_fill(Some(grey(0x20, 1.0)));
+        for (x, y, size, text) in page {
+            s.draw_text(Point::from_xy(*x as f32, *y as f32), font.clone(), *size as f32, text, false, TextDirection::Auto);
+        }
+        s.set_fill(None);
+        Ok(())
     }
 
     /// Wrapped plain text (notes).

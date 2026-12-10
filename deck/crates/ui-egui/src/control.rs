@@ -819,7 +819,8 @@ fn backstage_edit(value: &Value) -> Result<BackstageEdit, String> {
                     Some(SAVE_TYPES.iter().find(|row| row.0 == text).map(|row| row.0).ok_or_else(|| format!("unknown file type `{text}`"))?)
             }
             "printLayout" => {
-                // PLAN: assumed backstage::print::LAYOUTS: [(&str, &str); 8], visible within the crate (shell-w8)
+                // PLAN: assumed backstage::print::LAYOUTS is visible within the crate (shell-w8). Its length is
+                // not assumed: a new layout is accepted here as soon as it is listed there.
                 edit.print_layout = Some(
                     crate::backstage::print::LAYOUTS
                         .iter()

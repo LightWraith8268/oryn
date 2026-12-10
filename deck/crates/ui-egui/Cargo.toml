@@ -20,6 +20,7 @@ oryn-deck-render = { workspace = true }
 oryn-deck-anim = { workspace = true }
 oryn-deck-engine = { workspace = true }
 oryn-deck-media = { workspace = true }
+oryn-deck-pdf = { workspace = true }
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
 ttf-parser = "0.25"
 craft-i18n = { workspace = true }

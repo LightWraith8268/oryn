@@ -434,7 +434,7 @@ upstream history, five of the fifteen do not describe the code we have:
 | Designer layout suggestions (offline) | `design.applyIdea`, 560 lines, 14 commits | Same — present at scoring |
 | Icons, 3-D models, stock content | `insert.icon`, `insert.icons` | Icons were present at scoring. 3-D models and stock content are genuinely absent, so the row is partial, not missing |
 | Handout and Notes masters | `view.handoutMaster`, `handout.placeholders`, 510 lines | Landed 2026-10-26, twelve days *after* the scoring. Stale, not wrong |
-| Print (slides, handouts, notes, outline) | A 392-line print pane: Full Page Slides, Notes Pages, handouts at 1, 2, 3, 4, 6 and 9 per page, slide scope and ranges, printed through a PDF handed to the system viewer | Landed after the scoring. Three of the four the row names are there; only outline is not |
+| Print (slides, handouts, notes, outline) | A print pane offering Full Page Slides, Notes Pages, Outline, and handouts at 1, 2, 3, 4, 6 and 9 per page, with slide scope and ranges, printed through a PDF handed to the system viewer | Landed after the scoring. Three of the four the row names were there; the fourth, outline, was written on 2026-12-10 and is described below |
 
 A sixth, found later the same way: **Equations** is marked Missing, and the
 document model carries an inline equation run that keeps the OMML as XML with
@@ -571,3 +571,58 @@ cleanup:
 
 Left alone deliberately: option 1 removes a capability and option 2 adds a
 dependency, and neither is an agent's call at three in the morning.
+
+### What the check did not find
+
+Worth recording, because it bounds the problem. The "Open P0 items" line — the
+one a reader uses to judge whether this is usable — holds up. Its entries carry
+their own qualifiers, and they are accurate: font support really is limited to
+Regular, Bold and Italic faces; audio and video really do play except for WMA
+and WMV; clipboard image paste really does fail on Windows. Presenter view is
+marked Partial and has all three things its row names — notes with adjustable
+size, a pausable elapsed timer, a next-slide preview in its own window — but
+nothing places it on a second display, which is a separate row and genuinely
+missing, so you cannot actually present with it. Partial is the right word.
+
+So the errors are concentrated in the rows marked Missing, where six of fifteen
+are wrong or stale, and in the summary scores above them. The Done rows and the
+open-P0 line can be read as written.
+
+## The outline print layout, added 2026-12-10
+
+The print row named four things and had three. The fourth is now there:
+`PageLayout::Outline` prints the deck's text rather than its slides — each
+slide's title at the margin with its body paragraphs indented beneath, running
+onto as many paper pages as the text needs.
+
+Three decisions worth recording, because each could have gone another way.
+
+**The text comes from `oryn_deck_format::slides_to_outline`**, the same
+function behind the outline view and an outline export, rather than being read
+off the model again in the PDF crate. One authority means the three can never
+disagree about what an outline is — including the parts that are arguable, such
+as table text appearing as a flattened line. If that is wrong it is now wrong
+in one place.
+
+**Pagination is a pure function, `oryn_deck_pdf::outline_layout`**, taking a
+presentation, the slides wanted and the paper size, and returning where every
+line goes. It measures with the real font and holds no PDF state, so the print
+preview paginates by calling it rather than by guessing — the preview shows the
+very lines the PDF will carry, at the same indents. A preview that counts pages
+differently from the export is a lie that is hard to notice.
+
+**A page break never splits a title from nothing.** A title gets air above it
+unless it begins a page, and a line that will not fit starts the next page
+whole; a word wider than the page is left whole rather than cut.
+
+Checked by: two tests on the exported PDF (twenty short slides need fewer than
+twenty pages, and a hundred and fifty titles need more than one), two on the
+text itself (which slides contribute which lines, and that wrapping breaks
+between words), the app's own print pane screenshotted through the control
+channel, and an export from the running application — 8 slides to a single
+page, carrying 35 text-showing operators and a ToUnicode map, so the text is
+selectable and searchable rather than a picture of text.
+
+Not re-scored. Whether the row is Done now turns on whether printing through
+the system PDF viewer is parity with a print dialogue, which is the same
+judgement flagged above, and it is the owner's.

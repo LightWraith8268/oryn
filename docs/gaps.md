@@ -6,7 +6,8 @@
 > theirs too. See [inherited-documents.md](inherited-documents.md).
 
 > **Four sections below are out of date, checked 2026-12-10.** "No printing" has a note
-> on it. "Notes and Handout masters", "SmartArt editing is shallow" and "Equations" are
+> on it, and the outline layout it named as the one missing piece was added the same day.
+> "Notes and Handout masters", "SmartArt editing is shallow" and "Equations" are
 > contradicted by the code: there is a handout master view with placeholders, SmartArt has
 > 16 commands over 28 layouts and 9 styles, and equations round-trip as OMML. Each landed
 > after this file was written. "SVG pictures don't render" was checked and is correct.

@@ -8,7 +8,7 @@ use oryn_deck_render::RenderOpts;
 
 use super::{
     MAX_RASTER_PIXELS, PAPERS, PageLayout, PdfError, PdfOptions, Presentation, export, fill_clear, glyph_text_ranges, handout_boxes,
-    master_text_pieces, master_texts, notes_frames, notes_slide_box, opaque, paper_size, raster_scale, straight,
+    master_text_pieces, master_texts, notes_frames, notes_slide_box, opaque, outline_lines, paper_size, raster_scale, straight, wrap_to_width,
 };
 use oryn_deck_model::text::TextBody;
 
@@ -741,4 +741,58 @@ fn huge_paper_and_long_notes_export_in_bounded_work() {
     Arc::make_mut(&mut p.slides[0]).notes = TextBody::from_text(&"ab ".repeat(20_000));
     let bytes = export(&p, &opts(PageLayout::Notes)).expect("export");
     assert!(bytes.starts_with(b"%PDF-"));
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn the_outline_layout_prints_the_decks_text_not_its_slides() {
+    let presentation = deck(20);
+    let as_slides = export(&presentation, &opts(PageLayout::Slides)).expect("slides");
+    let as_outline = export(&presentation, &opts(PageLayout::Outline)).expect("outline");
+    assert!(as_outline.starts_with(b"%PDF-"));
+    let slide_pages = hayro_syntax::Pdf::new(as_slides).unwrap().pages().len();
+    let outline = hayro_syntax::Pdf::new(as_outline).unwrap();
+    let outline_pages = outline.pages().len();
+    assert_eq!(slide_pages, 20, "the slides layout is one page per slide");
+    assert!(outline_pages < slide_pages, "an outline is the deck's text, so twenty short slides should not need twenty pages: got {outline_pages}");
+    assert!(outline_pages >= 1);
+    assert!(outline.pages().iter().all(|page| page.render_dimensions() == (612.0, 792.0)), "an outline is printed on paper, not at the slide size");
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn an_outline_too_long_for_one_page_runs_onto_the_next() {
+    let short = export(&deck(4), &opts(PageLayout::Outline)).expect("short");
+    let long = export(&deck(150), &opts(PageLayout::Outline)).expect("long");
+    let short_pages = hayro_syntax::Pdf::new(short).unwrap().pages().len();
+    let long_pages = hayro_syntax::Pdf::new(long).unwrap().pages().len();
+    assert_eq!(short_pages, 1, "four titles fit on one page");
+    assert!(long_pages > short_pages, "a hundred and fifty titles do not fit on {short_pages} page");
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn an_outlines_lines_are_the_chosen_slides_titles_at_level_zero() {
+    let presentation = deck(3);
+    let all = outline_lines(&presentation, &[0, 1, 2]);
+    assert_eq!(all.len(), 3, "three slides with a title each: {all:?}");
+    assert!(all.iter().all(|(level, _)| *level == 0), "a title sits at level zero: {all:?}");
+    assert_eq!(all[1].1, "Slide title 1");
+
+    let middle = outline_lines(&presentation, &[1]);
+    assert_eq!(middle, vec![(0, "Slide title 1".to_string())], "a range takes that slide's lines only");
+    assert!(outline_lines(&presentation, &[9]).is_empty(), "a slide that is not there contributes nothing");
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn wrapping_breaks_between_words_and_never_inside_one() {
+    // Every character is one point wide, so the arithmetic in the test is the arithmetic of the
+    // code under test and nothing is asserted about any particular font.
+    let width = |text: &str, _size: f64| text.chars().count() as f64;
+    assert_eq!(wrap_to_width("one two three", 100.0, 10.0, &width), vec!["one two three"]);
+    assert_eq!(wrap_to_width("one two three", 7.0, 10.0, &width), vec!["one two", "three"]);
+    assert_eq!(wrap_to_width("unbreakable", 4.0, 10.0, &width), vec!["unbreakable"], "a word wider than the page is left whole rather than cut");
+    assert_eq!(wrap_to_width("   ", 50.0, 10.0, &width), vec![""], "a blank line stays one line");
+    assert!(wrap_to_width("a b c d e f g h", 3.0, 10.0, &width).len() > 1, "narrow room means more lines");
 }
