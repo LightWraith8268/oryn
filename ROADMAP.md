@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | The site build warns that 66 links point at an organisation that does not exist, and says the build is not fit to deploy. Audited every page: 757 links, none broken, 32 of 32 in the sitemap, github.com the only external host. |
 | 2026-12-10 | An SVG insert no longer reports a plain success. The command's result carries a note saying the picture is kept whole but shows as a placeholder; automation sees it, and the window turns any result's note into a notice. Drawing SVG properly still needs resvg, which is the owner's call. |
 | 2026-12-10 | Media playback options survive a round trip: a test now sets every option the Playback tab offers on a video, saves, opens and compares. Gap #74 marked stale. Breaking convert.rs did not fail the test; the options travel through this crate's own timing-tree writer, and breaking that does. |
 | 2026-12-10 | Re-tested the open P0 items a command list cannot see. Image paste on Windows (#1414) does not reproduce: a real clipboard PNG pasted onto a slide. Contextual tabs and the Format Shape pane both exist. Corrected an earlier claim in docs/known-issues.md that the open-P0 line held up — it was checked by matching command names, which cannot answer a question about the interface or the clipboard. |

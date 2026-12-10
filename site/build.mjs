@@ -4,7 +4,7 @@
 // Every page is rendered from site/data/apps.js, so the ledger on the site and
 // the ledger in the repo can never drift apart.
 
-import { mkdir, writeFile, readFile, rm, cp } from 'node:fs/promises';
+import { mkdir, writeFile, readFile, rm, cp, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { APPS, GROUPS, COUNTS, parityState } from './data/apps.js';
@@ -14,7 +14,9 @@ const OUT = path.join(ROOT, 'dist');
 // Every link to the source on every page. The organisation does not exist yet
 // (see README.md), so set ORYN_REPO_URL to build the site against the repository
 // that does: `ORYN_REPO_URL=https://github.com/owner/name node site/build.mjs`.
-const REPO = process.env.ORYN_REPO_URL || 'https://github.com/oryn-apps/oryn';
+const DEFAULT_REPO = 'https://github.com/oryn-apps/oryn';
+const REPO = process.env.ORYN_REPO_URL || DEFAULT_REPO;
+const isPlaceholderRepo = REPO === DEFAULT_REPO;
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -654,9 +656,30 @@ async function main() {
   await writeFile(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://orynapps.com/sitemap.xml\n', 'utf8');
 
   console.log(`built ${urls.length} pages into site/dist`);
+  // Every page links to the repository. Shipping the placeholder means shipping that many dead
+  // links, so say it here rather than leaving it to whoever clicks one.
+  if (isPlaceholderRepo) {
+    const links = await pageLinkCount(REPO);
+    console.warn(
+      `\nWARNING: ${links} link${links === 1 ? '' : 's'} point at ${REPO}, which does not exist yet.\n` +
+        `Create that organisation, or build with ORYN_REPO_URL=https://github.com/owner/name to point them somewhere real.\n` +
+        `This build is fine to look at locally and is not fit to deploy.`,
+    );
+  }
 }
 
 main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
+/// Counts how many times the built pages link to a URL, so the warning can be specific.
+async function pageLinkCount(url) {
+  let count = 0;
+  for (const file of await readdir(OUT, { recursive: true })) {
+    if (!file.endsWith('.html')) continue;
+    const text = await readFile(path.join(OUT, file), 'utf8');
+    count += text.split(`"${url}`).length - 1;
+  }
+  return count;
+}
