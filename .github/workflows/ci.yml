@@ -52,7 +52,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libasound2-dev libudev-dev pkg-config
+      # Without this the build ships no embedded faces, and two tests fail for
+      # want of a glyph rather than for any fault in the code: the interface
+      # script sweep loses Hangul, and the soak run panics on a check mark.
+      # A release built this way would ship fontless, so CI requires them.
+      - name: Fonts
+        run: git clone --depth 1 https://github.com/storytold/craft-fonts.git ../craft-fonts
       - run: cargo xtask ci
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/../craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
 
   # Every platform we promise a download for has to actually compile, on every
   # change, because an unsigned build we never produced is worse than an

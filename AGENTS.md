@@ -106,6 +106,11 @@ FreeBSD/web (WASM).
 - Fonts: `CRAFT_FONTS_DIR` (→ `../craft-fonts`). Absent = warning, builds with
   no embedded faces. `CRAFT_FONTS_REQUIRED` makes it an error. **Releases must
   set both** or they ship fontless.
+  **Tests need it too.** Without it two fail for want of a glyph, not for any
+  fault in the code: the interface script sweep loses Hangul and the soak run
+  panics on `✓`. Not bugs — a missing build input. Get it with
+  `git clone --depth 1 https://github.com/storytold/craft-fonts.git ../craft-fonts`
+  (MIT OR Apache-2.0, ~130 MB). CI clones it and sets both variables.
 - Attribution: `ATTRIBUTION.md`, a row per asset file; `cargo xtask assets`
   checks it. Every asset our own work or licence-cleared, provenance recorded
   in the same change.

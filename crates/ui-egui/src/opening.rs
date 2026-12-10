@@ -342,8 +342,11 @@ mod tests {
             s.execute("slide.new", &serde_json::json!({})).unwrap();
         }
         let path = std::env::temp_dir().join(format!("oryn-deck-opening-{}", std::process::id())).join(file);
-        let format = path.extension().unwrap().to_string_lossy().to_ascii_lowercase();
-        let bytes = oryn_deck_engine::cmd::file::save_bytes(&s.active().unwrap().doc, &format).unwrap();
+        // The extension is not the format's name: `.oryndeck` is written by
+        // the format called `oryn-deck`. Ask the same mapping the application
+        // uses rather than assuming the two words are one.
+        let format = oryn_deck_engine::cmd::file::format_for_path(&path.to_string_lossy());
+        let bytes = oryn_deck_engine::cmd::file::save_bytes(&s.active().unwrap().doc, format).unwrap();
         (path.to_string_lossy().into_owned(), bytes)
     }
 

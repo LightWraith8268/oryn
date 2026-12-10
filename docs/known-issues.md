@@ -41,3 +41,58 @@ saved by this build keep opening.
 code in this repository reads it — the save paths use their own literals — so
 nothing currently writes a wrongly-named file, but anything that starts using
 that constant would.
+
+## Upstream's identity reaches users through the dependency
+
+**Status:** real, unfixable here. Needs craft-libs forked.
+
+`oryn-rebrand scan` reads this repository. Everything below is in `craft-libs`,
+which Oryn depends on by pinned revision, so no gate here can see it. These
+were found by reading the dependency, which is the only way they can be found.
+
+**The suite's default interface theme is called ArtCraft.** `craft-theme`
+defines `SUITE_DEFAULT` as `craft.artcraft`, and the theme it names carries
+`"name": "ArtCraft"`. That id is what gets written into a user's settings, and
+the name is what a theme list displays.
+
+**Update pins live in a folder named ArtCraft.** `craft-update`'s
+`Pins::default_path` resolves to `<local data>/ArtCraft/versions/versions.json`,
+and the Flatpak grant that goes with it is
+`--filesystem=xdg-data/ArtCraft/versions:ro`. This is worse than a name: the
+file is *shared*. An Oryn application and an ArtCraft application installed on
+the same machine read and write the same pins, so pinning one could move the
+other's version track.
+
+**Installer working directories are named after upstream.** `craft-update`'s
+install paths use `.artcraft-launcher-`, `.artcraft-launcher-staging-` and
+`.artcraft-launcher-backup-` for the directories it creates while updating.
+
+**Not affected:** the LaTeX exporter in `craft-latex` stamps every file it
+writes with `% Written by WordCraft (https://getartcraft.com/...)`, but Oryn
+Deck does not depend on that crate.
+
+**Why this matters more than the names.** Two of these are shared state, not
+cosmetics. Until craft-libs is forked, an Oryn application and an ArtCraft
+application on one machine are not properly separate programs.
+
+**Found in the shipped binary.** Scanning `target/release/oryn-deck-cli.exe`
+for upstream's names turns up twenty, none of them from this repository:
+
+- `not a DeckCraft file: {0}` — the error shown when a file cannot be opened.
+  A user who opens the wrong file in Oryn Deck is told about DeckCraft.
+- `Documents/ArtCraft/Agents`, `ArtCraftAgents` and `ArtCraft/flags.toml` —
+  the agent and MCP support reads and writes under a folder named after
+  upstream in the user's own Documents.
+- "otherwise check that AI agents are on in ArtCraft Launcher › Settings ›
+  AI agents" — guidance shown to our users, naming a product we do not ship
+  and that they will not have installed.
+
+**Deliberately left alone:** the XML namespaces `urn:deckcraft:theme:...`,
+`deckcraft-comment:` and `deckcraft-table-style:`, which appear in the
+extension parts of PPTX files. Those are interoperability identifiers, like
+the media type: changing them would break round-tripping with files upstream
+has already written. They are a format we read and write, not a name we use.
+
+**Related:** the inherited updater identity, which pointed Oryn Deck's updater
+at upstream's release feed, was the same kind of defect and is fixed in
+`crates/ui-egui/src/lib.rs`. It was caught by a compile error, not by a gate.
