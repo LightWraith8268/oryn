@@ -60,7 +60,13 @@ impl SlideApp {
                 }
             }
             Ok(_) => {}
-            Err(e) => self.set_status(e.clone()),
+            // Engine errors are sentences a person reads, so they are looked up here for the
+            // same reason a note is. One with a name or a number in it matches no key and is
+            // shown as it is.
+            Err(e) => {
+                let message = crate::i18n::t(e).to_owned();
+                self.set_status(message);
+            }
         }
         // A command that did less than its name suggests says so in a `note`, and the person who
         // ran it sees that whether they used a menu or automation.

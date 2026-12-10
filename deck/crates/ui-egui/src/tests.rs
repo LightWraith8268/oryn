@@ -2110,3 +2110,23 @@ fn a_message_the_engine_built_is_translated_before_it_is_shown() {
     assert!(harness.query_by_label_contains(GERMAN).is_some(), "the notice was shown in the reader's language");
     assert!(harness.query_by_label_contains("placeholder").is_none(), "the English was shown instead of the translation");
 }
+
+/// An engine error is a sentence a person reads, so it goes through the catalog too.
+#[test]
+fn an_engine_error_is_translated_before_it_is_shown() {
+    // The engine composes this one from the command's id, which is a fair sample: most of its
+    // errors name something. A translator keying on the whole sentence gets it; one keying on a
+    // sentence with a number in it would not, and that limit is the point of the second assert.
+    const ENGLISH: &str = "command `document.inspect` is not available right now: no presentation open";
+    const GERMAN: &str = "der Befehl steht gerade nicht zur Verfügung: keine Präsentation geöffnet";
+    let catalog: &'static str = Box::leak(format!("@id\tlanguage.name\tDeutsch\n\t{ENGLISH}\t{GERMAN}\n").into_boxed_str());
+    crate::i18n::use_fixture("de", catalog);
+
+    let mut harness = crate::test_harness::harness(Session::new(), Services::default());
+    harness.state_mut().run("app.language", json!({"language": "de"})).expect("the language changes");
+    harness.run_steps(2);
+    let error = harness.state_mut().run("document.inspect", json!({})).expect_err("no document is open");
+    assert_eq!(error, ENGLISH, "the engine still speaks English to automation, whatever the window shows");
+    harness.run_steps(2);
+    assert_eq!(harness.state().fresh_status(), Some(GERMAN), "the window showed the reader's language");
+}
