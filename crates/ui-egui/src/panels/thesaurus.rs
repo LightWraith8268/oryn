@@ -11,7 +11,7 @@ use std::borrow::Cow;
 
 craft::ui::words! {
     struct ThesaurusWords {
-        no_synonyms: template "oryn-deck.noSynonyms" = "No synonyms for \"{word}\".";
+        no_synonyms: template "oryndeck.noSynonyms" = "No synonyms for \"{word}\".";
     }
 }
 

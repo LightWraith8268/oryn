@@ -16,8 +16,21 @@ macro_rules! tl {
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.orynapps.oryn-deck.png")),
-    accent: Some([0xf0, 0x7a, 0x1e]),
-    ..craft::update::suite::ORYN_DECK
+    // Oryn's accent, not the inherited orange.
+    accent: Some([0x5b, 0xc8, 0xa5]),
+    developer: "Oryn",
+    // The suite default is `ai.storyteller.<id>`, which is upstream's namespace.
+    bundle_id_override: Some("com.orynapps.oryn-deck"),
+    // Built here rather than taken from `craft::update::suite`. That table is
+    // upstream's, and its `repo` field is the only place releases are ever
+    // downloaded from: inheriting it would point Oryn Deck's updater at
+    // storytold/deckcraft and offer to install their application over ours.
+    ..craft::update::app::App::new(
+        "oryn-deck",
+        "Oryn Deck",
+        "Presentations and slide shows",
+        "oryn-apps/oryn",
+    )
 };
 
 /// Agents in the open window through the Oryn Launcher's switch (desktop).

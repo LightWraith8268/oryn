@@ -106,3 +106,38 @@ revs are immutable, so the dependency is stable rather than merely borrowed.
   another project's tracker would be a real defect, not a cosmetic one.
 - The copyright holder of the combined work becomes Multi-Class Holdings LLC.
   Upstream's own notices are immutable and keep naming the ArtCraft Team.
+
+## Changes made to the source beyond token substitution
+
+The rebrand tool only substitutes tokens. These are hand changes made after
+the import, and a fresh re-import would need them again. There is no patch
+system yet; that is open work.
+
+### The in-app updater (`crates/ui-egui/src/lib.rs`)
+
+Upstream's `UPDATE_APP` inherited `craft::update::suite::DECKCRAFT`. That
+table entry is
+
+```rust
+App::new("deckcraft", "DeckCraft", "Presentations and slide shows", "storytold/deckcraft")
+```
+
+and the `repo` field is documented in craft-libs as *"Releases are only ever
+downloaded from this repository."* Keeping it would have shipped an Oryn
+application whose updater polls upstream's repository and offers to install
+their build over ours. The identity is now constructed locally, pointing at
+`oryn-apps/oryn`, with Oryn's accent colour, developer name, and an explicit
+`bundle_id_override`, since the suite default is `ai.storyteller.<id>`.
+
+Nothing about this looks like a trademark, so the brand gate could not have
+caught it. It was found by reading a compile error.
+
+### Translation word ids
+
+The i18n macro requires a word id of the form `module.camelCase`, and a module
+name cannot contain a hyphen, so `deckcraft.slideInserted` could not become
+`oryn-deck.slideInserted`. Six ids now use the `oryndeck.` module. They are
+enumerated in the manifest rather than handled by a `deckcraft.` prefix rule,
+because the same prefix also appears in filenames (`deckcraft.exe`,
+`deckcraft.tsv`) that must keep the hyphenated form, and in egui namespace ids
+where either spelling is harmless.

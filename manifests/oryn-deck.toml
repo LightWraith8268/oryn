@@ -133,6 +133,10 @@ ours = [
 # Applied to file paths. Separate from `tokens` because a display name contains
 # a space, which must never reach a filename.
 [path_tokens]
+# The document extension, so a fixture named `deck.deckcraft` becomes
+# `deck.oryndeck` and keeps matching the extension the code writes. Without it
+# the general token produced `deck.oryn-deck`, which no longer matched.
+".deckcraft" = ".oryndeck"
 "ai.storyteller.deckcraft" = "com.orynapps.oryn-deck"
 "ai.storyteller" = "com.orynapps"
 "DeckCraft" = "OrynDeck"
@@ -154,5 +158,18 @@ ours = [
 # `..deckcraft_geom` contains the literal `.deckcraft`, and the result was
 # `..oryndeck_geom`. This pass runs before the general tokens, which settles it.
 "deckcraft_" = "oryn_deck_"
+
+# Translation word ids. The i18n macro requires `module.camelCase`, and a
+# module name cannot contain a hyphen, so the general `deckcraft` token would
+# produce `oryn-deck.slideInserted` and fail to compile. Enumerated rather than
+# handled by a `deckcraft.` prefix rule, because the same prefix also appears in
+# filenames (`deckcraft.exe`, `deckcraft.tsv`) that must keep the hyphenated
+# form, and in egui namespace ids where either spelling is harmless.
+"deckcraft.noSynonyms" = "oryndeck.noSynonyms"
+"deckcraft.slideChanged" = "oryndeck.slideChanged"
+"deckcraft.slideDeleted" = "oryndeck.slideDeleted"
+"deckcraft.slideInserted" = "oryndeck.slideInserted"
+"deckcraft.sorterSlide" = "oryndeck.sorterSlide"
+"deckcraft.sorterTransition" = "oryndeck.sorterTransition"
 "deckcraft_nightly_v1" = "oryn_deck_nightly_v1"
 "deckcraft_nightly" = "oryn_deck_nightly"

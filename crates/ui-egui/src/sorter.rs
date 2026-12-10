@@ -39,8 +39,8 @@ craft::ui::words! {
         remove_slides: plain = "Remove Section && Slides";
         move_up: plain = "Move Section Up";
         move_down: plain = "Move Section Down";
-        slide: template "oryn-deck.sorterSlide" = "Slide {number}";
-        transition: template "oryn-deck.sorterTransition" = "★ {kind}";
+        slide: template "oryndeck.sorterSlide" = "Slide {number}";
+        transition: template "oryndeck.sorterTransition" = "★ {kind}";
         slide_title: plain = "Slide title";
         slide_text: plain = "Slide text";
         no_title: plain = "This slide has no title placeholder.";

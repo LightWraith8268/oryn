@@ -583,6 +583,15 @@ async function main() {
   for (const f of ['styles.css', 'oryn.svg']) {
     await cp(path.join(ROOT, 'static', f), path.join(OUT, f));
   }
+  // The applications link to their own page as /apps/oryn-<slug>, because that
+  // is the product name. The site uses the short slug, because /apps/oryn-deck
+  // on orynapps.com says "oryn" twice. Both resolve.
+  await writeFile(
+    path.join(OUT, '_redirects'),
+    APPS.map((app) => `/apps/oryn-${app.slug}/* /apps/${app.slug}/ 301`).join('\n') + '\n',
+    'utf8'
+  );
+
   await writeFile(
     path.join(OUT, '_headers'),
     `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n\n/styles.css\n  Cache-Control: public, max-age=3600\n`,
