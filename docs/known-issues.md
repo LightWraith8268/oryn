@@ -536,6 +536,32 @@ Partial, and `shape.editPoints`, `shape.points` and `shape.segmentType` exist
 over 250 lines, with straight and curved segments. Whether that is complete is
 the kind of judgement a person makes with the mouse.
 
+## Inserting an SVG now says what it did not do
+
+**Fixed 2026-12-10.** The section below records the finding; this records what
+was done about it.
+
+The insert still accepts the SVG. Refusing it would take away a placeholder
+that people use deliberately, and the file is kept whole, saved whole and
+written back to a .pptx whole — only the drawing is missing. What changed is
+that the command no longer reports a plain success. Its result carries a
+`note`:
+
+> Oryn Deck doesn't draw SVG pictures yet. This one is kept whole and saved
+> whole, but on the slide it shows as a placeholder.
+
+The note is part of the command's result, so automation and the CLI see it, and
+`SlideApp::run` turns any result's `note` into a notice, so a person inserting
+a picture from the ribbon sees it too. `insert.photoAlbum` carries the same
+note when any of its pictures is one. Three tests: a PNG insert carries no
+note, an SVG insert does, an album holding one does, and a window test watches
+the notice appear with the word SVG in it.
+
+The channel is general — any command that does less than its name suggests can
+now say so in a `note` — but only these two use it. Drawing the SVG properly
+is still open, and still the owner's call: it means adding `resvg` (MPL-2.0,
+GPL-compatible).
+
 ## Inserting an SVG succeeds and draws a grey box with an X
 
 `SVG pictures` is marked Missing, and that is accurate: the decoder in

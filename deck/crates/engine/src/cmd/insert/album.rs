@@ -743,6 +743,14 @@ fn album_seed(s: &Session) -> Result<Value> {
 }
 
 fn insert_album(s: &mut Session, items: Vec<AlbumItem>, opts: &AlbumOpts, at: Option<usize>, album_id: u32) -> Result<Value> {
+    // Read before the items are consumed: an album may carry a picture this program cannot draw.
+    let undrawn = items
+        .iter()
+        .filter_map(|item| match item {
+            AlbumItem::Picture(pic) => super::picture::picture_note(content_type(&pic.name, &pic.bytes)),
+            AlbumItem::Text(_) => None,
+        })
+        .next();
     let (width, height, first) = {
         let st = s.doc()?;
         let first = at.unwrap_or_else(|| if st.doc.slides.is_empty() { 0 } else { st.selection.slide.saturating_add(1) });
@@ -803,7 +811,7 @@ fn insert_album(s: &mut Session, items: Vec<AlbumItem>, opts: &AlbumOpts, at: Op
         }
     }
     s.execute("slide.go", &json!({"index": first}))?;
-    Ok(json!({"slides": slides, "first": first, "pictures": pictures, "album": album_id}))
+    Ok(super::picture::with_note(json!({"slides": slides, "first": first, "pictures": pictures, "album": album_id}), undrawn))
 }
 
 #[cfg(test)]

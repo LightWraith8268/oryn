@@ -282,3 +282,33 @@ fn a_named_run_without_a_marker_still_reflows() {
     let mark = s.active().unwrap().doc.slides[1].raw_ext.clone().unwrap_or_default();
     assert!(mark.starts_with("oryn-deck-album:"), "{mark}");
 }
+
+/// A tiny but real SVG. Nothing in this program rasterises one.
+fn svg() -> Vec<u8> {
+    br#"<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="red"/></svg>"#.to_vec()
+}
+
+#[test]
+fn inserting_a_picture_this_program_cannot_draw_says_so() {
+    let mut s = Session::with_new();
+    let drawn = s.execute("insert.picture", &pic("red.png")).expect("a PNG inserts");
+    assert!(drawn.get("note").is_none(), "a picture that draws needs no note, got {drawn}");
+
+    let undrawn =
+        s.execute("insert.picture", &json!({"name": "mark.svg", "data": base64_encode(&svg())})).expect("an SVG is kept rather than refused");
+    let note = undrawn.get("note").and_then(Value::as_str).unwrap_or_default();
+    assert!(note.contains("SVG"), "an SVG insert says what it did not do, got {undrawn}");
+    assert!(note.contains("placeholder"), "the note says what will be on the slide, got {note}");
+}
+
+#[test]
+fn an_album_holding_a_picture_this_program_cannot_draw_says_so() {
+    let mut s = Session::with_new();
+    let result = s
+        .execute("insert.photoAlbum", &json!({"pictures": [{"name": "mark.svg", "data": base64_encode(&svg())}]}))
+        .expect("an album with an SVG is built");
+    assert!(
+        result.get("note").and_then(Value::as_str).is_some_and(|note| note.contains("SVG")),
+        "an album that cannot draw one of its pictures says so, got {result}"
+    );
+}

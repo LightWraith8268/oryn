@@ -62,6 +62,14 @@ impl SlideApp {
             Ok(_) => {}
             Err(e) => self.set_status(e.clone()),
         }
+        // A command that did less than its name suggests says so in a `note`, and the person who
+        // ran it sees that whether they used a menu or automation.
+        if let Ok(value) = &r
+            && let Some(note) = value.get("note").and_then(Value::as_str)
+        {
+            let note = note.to_owned();
+            self.notify(note);
+        }
         self.drain_requests();
         if let Some(d) = self.session.active()
             && before != Some(current(d))

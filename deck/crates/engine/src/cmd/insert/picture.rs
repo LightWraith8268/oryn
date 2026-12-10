@@ -105,6 +105,19 @@ fn fitted(s: &Session, bytes: &[u8]) -> (f64, f64) {
     (w * k, h * k)
 }
 
+/// What to tell someone who inserts a picture this program cannot draw.
+///
+/// An SVG is accepted — it is kept whole, saved whole, and written back to a .pptx whole — but
+/// nothing here rasterises one, so on the slide it is a placeholder. Reporting that insert as a
+/// plain success would be reporting work that did not happen.
+pub(crate) const SVG_NOT_DRAWN: &str =
+    "Oryn Deck doesn't draw SVG pictures yet. This one is kept whole and saved whole, but on the slide it shows as a placeholder.";
+
+/// The note an inserted picture carries, if any.
+pub(crate) fn picture_note(content_type: &str) -> Option<&'static str> {
+    (content_type == "image/svg+xml").then_some(SVG_NOT_DRAWN)
+}
+
 pub(super) fn picture(s: &mut Session, p: &Value) -> Result<Value> {
     let (name, bytes) = media_bytes(p, "insert.picture")?;
     let ct = content_type(&name, &bytes);
@@ -114,6 +127,7 @@ pub(super) fn picture(s: &mut Session, p: &Value) -> Result<Value> {
     if ct != "image/svg+xml" && oryn_deck_render::decode_image(&bytes).is_none() {
         return Err(EngineError::Other(format!("{name}: the picture can't be read")));
     }
+    let note = picture_note(ct);
     let (w, h) = fitted(s, &bytes);
     // Into a selected empty picture/content placeholder, if there is one.
     let target_ph = s.active().and_then(|d| {
@@ -171,10 +185,18 @@ pub(super) fn picture(s: &mut Session, p: &Value) -> Result<Value> {
             sel.shapes = vec![ph_id];
             Ok(())
         })?;
-        return Ok(json!({"id": ph_id}));
+        return Ok(with_note(json!({"id": ph_id}), note));
     }
     let id = add_shape(s, "insert.picture", shape, true)?;
-    Ok(json!({"id": id}))
+    Ok(with_note(json!({"id": id}), note))
+}
+
+/// Adds a note to a command's result, leaving it alone when there is nothing to say.
+pub(crate) fn with_note(mut value: Value, note: Option<&str>) -> Value {
+    if let (Some(note), Some(map)) = (note, value.as_object_mut()) {
+        map.insert("note".into(), Value::String(note.into()));
+    }
+    value
 }
 
 fn media(s: &mut Session, p: &Value, video: bool) -> Result<Value> {

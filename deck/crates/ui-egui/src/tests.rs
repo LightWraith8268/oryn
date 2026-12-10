@@ -2072,3 +2072,19 @@ fn a_drag_on_the_macos_zoom_slider_leaves_the_window_where_it_is() {
     assert!(!started, "a drag on the zoom slider does not move the window");
     assert!(h.state().ui.zoom.is_some(), "a drag on the zoom slider changes the zoom");
 }
+
+/// Inserting a picture this program cannot draw must not look like a plain success: the window
+/// says what it did not do, whether the insert came from a menu or from automation.
+#[test]
+fn inserting_an_undrawable_picture_tells_the_person_in_the_window() {
+    let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="red"/></svg>"#.to_vec();
+    let mut harness = crate::test_harness::harness(Session::with_new(), Services::default());
+    harness.run_steps(2);
+    assert!(notices(&harness.ctx).is_empty(), "a new presentation has nothing to say");
+
+    let data = oryn_deck_engine::cmd::base64_encode(&svg);
+    harness.state_mut().run("insert.picture", json!({"name": "mark.svg", "data": data})).expect("an SVG is kept rather than refused");
+    harness.run_steps(2);
+    assert_eq!(notices(&harness.ctx).len(), 1, "the window says the picture will not be drawn");
+    assert!(harness.query_by_label_contains("SVG").is_some(), "the notice names what was not drawn");
+}
