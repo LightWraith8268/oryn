@@ -105,6 +105,20 @@ fn run(cmd: &str, root: &Path, manifest: &Path) -> ExitCode {
                 }
                 return ExitCode::SUCCESS;
             }
+            // One run per import. A second run has nothing left to rename but
+            // still honours `delete_globs`, and by then those paths hold our
+            // files rather than upstream's, so it deletes the agent rules and
+            // the CI workflow. Refuse instead.
+            let mut allowed = rules_set.protected.clone();
+            allowed.extend(rules_set.scan_allow.iter().cloned());
+            if !plan::looks_unrebranded(&entries, &rules_set.forbidden, &allowed, &rules_set.ours) {
+                eprintln!(
+                    "apply: this tree has already been rebranded (no forbidden mark outside the manifest's `ours` globs).\n\
+                     Running apply again would delete the files `delete_globs` names, which are now ours.\n\
+                     Use `scan` to check the tree, or apply to a fresh import."
+                );
+                return ExitCode::FAILURE;
+            }
             match apply::apply_plan(root, &p, &rules_set) {
                 Ok(()) => {
                     println!("apply: done");

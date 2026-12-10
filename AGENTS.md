@@ -10,10 +10,10 @@ org — and forbade reading GPL source, which would forbid working here at all.
 None of it applies. Don't reintroduce it on an upstream sync;
 `manifests/oryn-deck.toml` deletes it, and a test guards that.
 
-> **Footgun.** `oryn-rebrand apply` deletes `AGENTS.md` and `CLAUDE.md` —
-> correct for a fresh import, wrong for this tree, which already holds ours.
-> `apply` is one-time-per-import. Re-running it here destroys this file;
-> restore from git. Fix pending: make `apply` refuse an already-rebranded tree.
+> `oryn-rebrand apply` deletes `AGENTS.md` and `CLAUDE.md` — correct for a
+> fresh import, wrong for this tree, which already holds ours. `apply` is
+> one run per import, and it now refuses a tree with no residual mark, so
+> re-running it here is an error rather than a silent deletion.
 
 ## Authority
 

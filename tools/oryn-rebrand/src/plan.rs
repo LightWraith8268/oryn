@@ -102,6 +102,42 @@ mod tests {
     /// identity (`"oryn-deck" = "oryn-deck"`) and turns the forbidden list into
     /// a list of Oryn's own names, which then fails the gate against the whole
     /// project. The tool must leave everything that is ours alone.
+    /// Running `apply` twice is how this tree lost its agent rules once: the
+    /// second run had nothing to rename and deleted the files the first run's
+    /// `delete_globs` named, which by then were ours.
+    #[test]
+    fn a_tree_that_still_names_upstream_is_a_fresh_import() {
+        let entries = vec![(PathBuf::from("src/main.rs"), b"// DeckCraft\n".to_vec())];
+        assert!(looks_unrebranded(&entries, &["DeckCraft".to_string()], &[], &[]));
+    }
+
+    /// A protected upstream URL is not an unfinished rename. Counting it made
+    /// the guard pass a finished tree straight through to `apply`, which then
+    /// deleted this repository's agent rules and CI workflow.
+    #[test]
+    fn a_protected_upstream_url_does_not_make_a_finished_tree_look_fresh() {
+        let entries = vec![(
+            PathBuf::from("Cargo.toml"),
+            b"craft = { git = \"https://github.com/storytold/craft-libs\" }\n".to_vec(),
+        )];
+        let allowed = vec!["https://github.com/storytold/craft-libs".to_string()];
+        assert!(!looks_unrebranded(&entries, &["storytold".to_string()], &allowed, &[]));
+    }
+
+    #[test]
+    fn a_tree_with_no_mark_left_has_already_been_rebranded() {
+        let entries = vec![(PathBuf::from("src/main.rs"), b"// Oryn Deck\n".to_vec())];
+        assert!(!looks_unrebranded(&entries, &["DeckCraft".to_string()], &[], &[]));
+    }
+
+    /// Our own files name upstream on purpose, and must not make a finished
+    /// tree look like one the rebrand has never touched.
+    #[test]
+    fn our_own_files_do_not_make_a_finished_tree_look_fresh() {
+        let entries = vec![(PathBuf::from("docs/upstream.md"), b"forked from DeckCraft\n".to_vec())];
+        assert!(!looks_unrebranded(&entries, &["DeckCraft".to_string()], &[], &["docs/upstream.md".to_string()]));
+    }
+
     #[test]
     fn our_own_files_are_never_edited_or_renamed() {
         let mut rules = deck_rules();
@@ -187,4 +223,28 @@ mod tests {
         assert_eq!(plan.renames.len(), 1);
         assert_eq!(plan.edits.len(), 1);
     }
+}
+
+/// Whether `entries` still look like a fresh import rather than a tree the
+/// rebrand has already been run on.
+///
+/// `apply` is one run per import. Run a second time on its own output it has
+/// nothing left to rename, but it still obeys `delete_globs`, and by then
+/// those paths hold Oryn's own files: the agent rules and the CI workflow are
+/// deleted rather than upstream's. It also rewrites the literals `scan_allow`
+/// permits, which are the legacy formats the application reads, because those
+/// are deliberately not parked during a rewrite.
+///
+/// The question is the one the gate already answers, so it is asked the same
+/// way: a tree with no residual mark is finished, and running `apply` on it
+/// can only destroy work. Asking it any other way gets a different answer —
+/// a first attempt here compared raw bytes and so counted the upstream URLs
+/// the manifest protects, which made a finished tree look fresh.
+pub fn looks_unrebranded(
+    entries: &[(PathBuf, Vec<u8>)],
+    forbidden: &[String],
+    allowed: &[String],
+    ours: &[String],
+) -> bool {
+    !crate::scan::scan_residual(entries, forbidden, allowed, ours).is_empty()
 }
