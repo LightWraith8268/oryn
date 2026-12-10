@@ -278,3 +278,22 @@ matter — that one risks reading as continuity — and it stays on the list.
 list and those six comments get reworded. Recorded here so the choice is made
 rather than inherited: today the rule and the gate agree, but only because the
 rule is narrower than it first reads.
+
+## CI's gate job takes over an hour
+
+`xtask ci` on a GitHub ubuntu runner has been measured at 44 minutes with a
+warm cache and over 80 minutes without one, all inside a single step: format,
+clippy on every target, the whole test suite, doctests, the asset and script
+checks, layering, and a wasm check, in sequence on two cores. The default job
+timeout is six hours, so it is slow rather than failing, and the other six jobs
+finish long before it.
+
+It is one step because `cargo xtask ci` is one command, and that command is the
+right thing for a person to run locally. In CI the same work could run as three
+jobs — clippy, tests, and the cheap checks with wasm — against the same cache,
+and report in roughly the time the longest takes. Nobody should have to wait an
+hour to learn that `cargo fmt` was not run.
+
+Not changed here: splitting the job trades the one-command guarantee for
+parallelism, and which matters more is the owner's call. Recorded with the
+measurement so the choice has a number behind it.
