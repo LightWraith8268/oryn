@@ -989,3 +989,25 @@ sentences in the engine were, and two of them were the same one repeated:
 The general rule, now written where the code is: **what the reader must do goes
 first, and the detail after it.** A composed message cannot be kept short, so
 it has to degrade in the right order.
+
+### Two more rows, and the same split as before
+
+Checked with the time left, both from the "missing" half of the gap list:
+
+- **Equations.** Kept and round-tripped — `RunKind::Math { omml }` holds the OMML
+  as XML, and `pptx/tests/it/math_ns.rs` covers the awkward case where the math
+  namespace is declared on the slide root or on a wrapper rather than on the
+  equation. Not authorable: no `insert.equation` command exists, and
+  `dialogs/equation.rs` is a 41-line prettifier, not an editor. The row said
+  "checklist row missing", which reads as "nothing is there".
+- **Laser pointer.** The laser exists: a show command labelled "Laser" on Cmd+L,
+  with a test asserting it changes what a drag means. The row's claim is narrower
+  than it looks — "from the presenter window" — and `show/presenter.rs` does not
+  mention it, so that part stands.
+- **OpenDocument `.odp`.** Genuinely absent. The only mentions are two doc
+  comments saying Oryn Deck does not write it.
+
+That is now fifteen rows checked, and the split from the audit holds: a row
+describing partial work is accurate; a row claiming absence is right about
+half the time, and when it is wrong it is usually because authoring is missing
+while reading and round-tripping are not.

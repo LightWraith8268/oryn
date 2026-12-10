@@ -319,13 +319,20 @@ and starts at that effect. The pane has an advanced timeline with draggable bars
 - **Estimate:** 2–4 h.
 
 ### Equations
+> **Half out of date, checked 2026-12-10.** An equation in an opened file is kept and
+> round-trips: `RunKind::Math { omml }` holds the OMML as XML with the linear form as
+> its text, and `deck/crates/pptx/tests/it/math_ns.rs` covers equations whose math
+> namespace is declared on the slide root or on a wrapper. What is missing is
+> *authoring*: there is no `insert.equation` command, and `dialogs/equation.rs` is a
+> 41-line prettifier that renders a linear form with superscript characters, not an
+> editor. So: equations survive a round trip, and you cannot write one.
 - **Evidence:** checklist row missing; PR #55 (OMML editor, +10.5k lines) is open.
 - **Estimate:** 3–6 h to review, land and round-trip.
 
 ### Smaller missing rows
 Zoom: live thumbnails, the zoom-in animation and the native `p166:sldZm` element (3–5 h;
 `insert.zoom` makes linked pictures with Return to Zoom), reuse slides pane with thumbnails
-(1–2 h; `slide.reuseList` picks which slides of a file to insert, #1103; reused content now fits the destination size), laser pointer from the presenter window (1–2 h),
+(1–2 h; `slide.reuseList` picks which slides of a file to insert, #1103; reused content now fits the destination size), laser pointer from the presenter window (1–2 h; checked 2026-12-10 — the laser itself exists, as a show command labelled "Laser" on Cmd+L that changes what a drag means, with tests; `show/presenter.rs` names it nowhere, so the narrow claim — not reachable from the presenter window — is the one that holds),
 artistic effects (3–6 h for the other 15 of 22; 7 approximated and round-tripped), remove
 background (6–10 h; needs a model or a classical matte), insert screenshot (2–3 h), record
 audio/screen and record slide show (8–12 h), compare presentations beyond accepting and rejecting each revision, or all (#850; per-object accept and reject, markers on the slide: 2–4 h), password protection (4–6 h, ECMA-376
