@@ -193,6 +193,11 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Estimate:** 3–5 h. **Beta blocker.**
 
 ### Image paste fails on Windows (#1414)
+> **Does not reproduce, tested 2026-12-10 on Windows 11.** A PNG was put on the system
+> clipboard and a Ctrl+V injected as window input: the picture landed on the slide and the
+> document gained `Pasted image.png`. The recorded cause is gone — the desktop build
+> enables eframe's `clipboard` feature, and pictures are read through craft's platform
+> clipboard. This section asked for that re-test. See `docs/known-issues.md`.
 - **Evidence:** #53 is closed (PR #88 pastes an image-only clipboard as a picture); #1414 (Ctrl+V fails to paste external images on Windows) is open. From the egui 0.37 migration (#1350, v0.11.1) to 0.15.0 the desktop build left out eframe's `clipboard` feature, so egui simulated a clipboard inside the app and Ctrl+V never read the system clipboard on any platform. Fixed 2026-11-01, as is a browser's Copy Image on Linux, which pasted its link because Ctrl+V preferred any text over the picture. #1414 may have either cause: re-test on Windows.
 - **Impact:** copy-paste of screenshots is a core workflow.
 - **Estimate:** 2–4 h. **Beta blocker.**

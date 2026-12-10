@@ -572,13 +572,43 @@ cleanup:
 Left alone deliberately: option 1 removes a capability and option 2 adds a
 dependency, and neither is an agent's call at three in the morning.
 
+### What the check found later, correcting the paragraph that follows
+
+The paragraph below said the "Open P0 items" line holds up. Checking further
+showed it does not, and the reason is worth more than the conclusion: that
+check matched command names, and three of the entries are things a command list
+cannot see — two interface features and a clipboard. Looking for them properly:
+
+- **Contextual tabs** are all there. `ribbon.rs:68` adds Shape Format for a
+  shape, group, connector or text selection; Picture Format for a picture;
+  Table Design and Layout for a table or a cell; Chart Design for a chart; and
+  Diagram, Playback, Slide Master and Notes Master besides. Picture Format was
+  watched appearing in the running application when a pasted picture was
+  selected.
+- **The Format Shape pane** is 625 lines with Fill, Line, Dash, Picture, Text
+  Box, Columns, Margins and Text Fill, reachable from the canvas's context
+  menu.
+- **Image paste on Windows (#1414)** does not reproduce. A 64×64 PNG was put on
+  the Windows clipboard, the application was started with `--control`, and a
+  synthetic Ctrl+V was injected as window input: the document went from no
+  media to one item, `Pasted image.png`, 412 bytes, and the screenshot shows
+  the picture on the slide, selected, with the Picture Format tab open. The
+  cause the gap list records — the desktop build omitting eframe's `clipboard`
+  feature, so egui simulated one — is gone: `deck/apps/oryn-deck/Cargo.toml`
+  enables it, and the paste path reads pictures through craft's platform
+  clipboard rather than egui's. The gap text asks for exactly this re-test.
+
+Three of the entries below are still accurate, and they are the ones that carry
+their own qualifiers. What was wrong with the earlier check was its method, not
+its optimism: a search over command ids answers a question about commands, and
+then quietly answers a different question badly.
+
 ### What the check did not find
 
-Worth recording, because it bounds the problem. The "Open P0 items" line — the
-one a reader uses to judge whether this is usable — holds up. Its entries carry
+Its entries carry
 their own qualifiers, and they are accurate: font support really is limited to
 Regular, Bold and Italic faces; audio and video really do play except for WMA
-and WMV; clipboard image paste really does fail on Windows. Presenter view is
+and WMV. Presenter view is
 marked Partial and has all three things its row names — notes with adjustable
 size, a pausable elapsed timer, a next-slide preview in its own window — but
 nothing places it on a second display, which is a separate row and genuinely
