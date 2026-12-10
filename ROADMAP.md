@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | Site accessibility: the tables that scroll sideways on a narrow screen were unreachable by keyboard. Each is now a named, focusable region, so Tab reaches it and the arrow keys scroll it. |
 | 2026-12-10 | Site: corrected the parity page from five wrong rows to six and dropped a breakdown more precise than what was checked; stacked the related-applications list on narrow screens, where a long name and a long counterpart ran into each other. |
 | 2026-12-10 | The site build warns that 66 links point at an organisation that does not exist, and says the build is not fit to deploy. Audited every page: 757 links, none broken, 32 of 32 in the sitemap, github.com the only external host. |
 | 2026-12-10 | An SVG insert no longer reports a plain success. The command's result carries a note saying the picture is kept whole but shows as a placeholder; automation sees it, and the window turns any result's note into a notice. Drawing SVG properly still needs resvg, which is the owner's call. |

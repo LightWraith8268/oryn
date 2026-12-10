@@ -162,7 +162,7 @@ function home() {
     <p>Every application, the one it replaces, and how far along it actually is.
     Nothing here is rounded up.</p>
   </div>
-  <div class="table-scroll">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="The ledger, scrollable">
     <table class="ledger">
       ${LEDGER_HEAD}
       <tbody>
@@ -251,7 +251,7 @@ function appsIndex() {
     <h2 id="g-${g.id}">${esc(g.name)}</h2>
     <p>${esc(g.blurb)}</p>
   </div>
-  <div class="table-scroll">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="${esc(g.name)}, scrollable">
     <table class="ledger">
       ${LEDGER_HEAD}
       <tbody>
@@ -364,7 +364,7 @@ function hub() {
   <h2>How a browser gets at your files</h2>
   <p>A browser cannot read your disk unless you hand it something. That is a security boundary,
   not a limitation to engineer around, so Hub offers several routes and lets you pick.</p>
-  <div class="table-scroll">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="How a browser gets at your files, scrollable">
     <table class="ledger">
       <thead><tr><th scope="col">Route</th><th scope="col">What you get</th><th scope="col">Where it works</th></tr></thead>
       <tbody>
@@ -416,7 +416,7 @@ function install() {
 
 <section class="app-sec">
   <h2>What will be published</h2>
-  <div class="table-scroll">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="What will be published, scrollable">
     <table class="ledger">
       <thead><tr><th scope="col">Platform</th><th scope="col">Form</th><th scope="col">Signed</th></tr></thead>
       <tbody>
@@ -556,7 +556,7 @@ function licence() {
 
 <section class="app-sec">
   <h2>What Oryn is licensed under</h2>
-  <div class="table-scroll">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="What Oryn is licensed under, scrollable">
     <table class="ledger">
       <thead><tr><th scope="col">Part</th><th scope="col">Licence</th><th scope="col">Why</th></tr></thead>
       <tbody>
