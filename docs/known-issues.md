@@ -967,3 +967,25 @@ characters, which reads in full.
 status line is the only place a one-off message appears, so anything written
 for it should be shorter than that, and should be looked at in a window before
 it is called done.
+
+### Then the same question, asked of everything else on that line
+
+Two truncated messages in a row is a pattern, so the rest were swept. No string
+literal handed straight to `set_status` or `notify` is over 84 characters. Three
+sentences in the engine were, and two of them were the same one repeated:
+
+- The password-protected message, 88 characters before a file name was put in
+  front of it, so always over. Now "…is password-protected, and Oryn Deck can't
+  open those yet.", and the `ppt` crate's existing test asserts the length.
+- The repaired-copy report, which is **composed**: a line per lost picture, per
+  lost slide, per warning, per note, and then the instruction to save under a
+  new name. It has no bound, so for a badly damaged file the one sentence
+  telling the reader what to do was always the part that got cut. The
+  instruction now comes first and the detail follows it. A test builds a
+  damaged file whose report overflows and asserts the instruction is inside
+  the first 84 characters; putting it back at the end fails that test with
+  "truncation cut the instruction off".
+
+The general rule, now written where the code is: **what the reader must do goes
+first, and the detail after it.** A composed message cannot be kept short, so
+it has to degrade in the right order.

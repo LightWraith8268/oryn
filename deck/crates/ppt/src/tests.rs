@@ -556,6 +556,8 @@ fn the_app_opens_a_ppt_and_save_asks_for_a_new_name() {
     // Password-protected: the same message as for a .pptx.
     let err = oryn_deck_engine::cmd::file::open_presentation("Locked.ppt", &file_with(0xF3D1_C4DF)).unwrap_err().to_string();
     assert!(err.contains("Locked.ppt is password-protected"), "{err}");
+    // The window's status line shows about 84 characters, so this has to say why within that.
+    assert!(err.len() <= 84, "the reason will be cut off in the window ({} chars): {err}", err.len());
 }
 
 /// A slide shape that inherits from a master shape (`hspMaster`) takes it from its own master.

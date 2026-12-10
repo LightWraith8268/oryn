@@ -180,13 +180,11 @@ fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Damage)> {
     }
 
     if oryn_deck_pptx::is_encrypted(bytes) {
-        return Err(EngineError::Other(format!("{name} is password-protected. Oryn Deck can't open password-protected presentations yet.")));
+        return Err(EngineError::Other(format!("{name} is password-protected, and Oryn Deck can't open those yet.")));
     }
     if oryn_deck_ppt::sniff(bytes) {
         let (mut p, lost) = oryn_deck_ppt::import_checked(bytes).map_err(|e| match e {
-            oryn_deck_ppt::PptError::Encrypted => {
-                EngineError::Other(format!("{name} is password-protected. Oryn Deck can't open password-protected presentations yet."))
-            }
+            oryn_deck_ppt::PptError::Encrypted => EngineError::Other(format!("{name} is password-protected, and Oryn Deck can't open those yet.")),
             other => EngineError::Other(format!("{name}: {other}")),
         })?;
         oryn_deck_format::repair(&mut p);
@@ -383,15 +381,17 @@ fn report_damage(s: &mut Session, damaged: &Damage) -> Result<()> {
     }
     let st = s.doc_mut()?;
     st.title = format!("{} (Repaired)", st.title);
-    let mut text = String::new();
+    // The instruction comes first. This text goes to the status line, which shows about
+    // 84 characters, and the detail after it is what a reader can most afford to lose.
+    let mut text = String::from("Repaired copy — save under a new name to keep the original. ");
     let n = damaged.media.len();
     if n > 0 {
-        text = format!(
+        text.push_str(&format!(
             "{n} picture{} or media file{} in this presentation couldn't be read and {} empty. ",
             if n == 1 { "" } else { "s" },
             if n == 1 { "" } else { "s" },
             if n == 1 { "is" } else { "are" },
-        );
+        ));
     }
     let n = damaged.slides.len();
     if n > 0 {
@@ -409,7 +409,6 @@ fn report_damage(s: &mut Session, damaged: &Damage) -> Result<()> {
         text.push_str(note);
         text.push(' ');
     }
-    text.push_str("It was opened as a repaired copy; save it under a new name to keep the original file.");
     s.ui_requests.push(crate::UiRequest::Message { text });
     Ok(())
 }
@@ -1076,5 +1075,40 @@ mod macro_notice_tests {
         let plain = oryn_deck_pptx::export(&defaults::new_presentation(None)).expect("export");
         let (_, damage) = open_other("Budget.pptx", &plain).expect("opens");
         assert!(damage.is_empty(), "nothing to report about an ordinary file: {damage:?}");
+    }
+}
+
+#[cfg(test)]
+mod status_line_length_tests {
+    use super::*;
+
+    /// What the window's status line shows before it truncates, measured on a 2160-pixel
+    /// window: a 124-character notice appeared as "…and saved whole, but on…".
+    const STATUS_LINE_FITS: usize = 84;
+
+    fn message_of(s: &Session) -> String {
+        s.ui_requests
+            .iter()
+            .find_map(|r| match r {
+                crate::UiRequest::Message { text } => Some(text.clone()),
+                _ => None,
+            })
+            .expect("a message was posted")
+    }
+
+    #[test]
+    fn a_repaired_file_leads_with_what_to_do_about_it() {
+        let mut session = Session::with_new();
+        let damaged = Damage {
+            media: vec!["picture1.png".to_string()],
+            slides: vec!["Slide 4".to_string(), "Slide 9".to_string()],
+            warnings: vec!["A chart could not be read".to_string()],
+            ..Default::default()
+        };
+        report_damage(&mut session, &damaged).expect("report");
+        let message = message_of(&session);
+        assert!(message.len() > STATUS_LINE_FITS, "this fixture is here because the detail overflows; it no longer does: {message:?}");
+        let shown = &message[..STATUS_LINE_FITS];
+        assert!(shown.contains("save under a new name"), "truncation cut the instruction off: {shown:?}");
     }
 }
