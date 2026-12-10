@@ -16,7 +16,7 @@ fn about_info() -> AboutInfo {
         ),
         build_version(),
     )
-    .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/oryn-deck-mark.svg")))
+    .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../../assets/app-icon/oryn-deck-mark.svg")))
     .community(AboutLink::new(tl!("Join our community on Discord"), links::DISCORD))
     .links([AboutLink::new("orynapps.com/apps/oryn-deck", links::APP_PAGE), AboutLink::new(tl!("Source on GitHub"), links::GITHUB)])
     .built_with(tl!("GPL-3.0-or-later · © 2026 Multi-Class Holdings LLC and the Oryn Deck contributors"))

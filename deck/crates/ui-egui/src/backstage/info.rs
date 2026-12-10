@@ -215,7 +215,7 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
         Stack::new().wrap_width(WrapWidth::Column).show(ui, |ui, _| {
             Text::new(tl!("Product Information")).role(TypeRole::Heading).show(ui);
             Row::new().show(ui, |ui, _| {
-                Picture::svg(tl!("Oryn Deck"), include_bytes!("../../../../assets/app-icon/oryn-deck-mark.svg")).show(ui);
+                Picture::svg(tl!("Oryn Deck"), include_bytes!("../../../../../assets/app-icon/oryn-deck-mark.svg")).show(ui);
                 Text::styled(vec![Span::new(tl!("Oryn Deck")).strong()]).role(TypeRole::Display).show(ui);
             });
             Text::new(crate::dialogs::version_line()).shade(Shade::Muted).show(ui);

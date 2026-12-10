@@ -40,7 +40,7 @@ Animation Pane shows, rebuilt into PowerPoint's timing tree on save.
 ## Commands and frontends
 
 Every user-visible action is a `CommandSpec` (id, label, ribbon/menu place, shortcut, params doc,
-`enabled`, `run`) in `crates/engine/src/cmd/*`. The UI, `oryn-deck-cli run`, the JSON control
+`enabled`, `run`) in `deck/crates/engine/src/cmd/*`. The UI, `oryn-deck-cli run`, the JSON control
 channel (`oryn-deck --control PORT`, [control-protocol.md](control-protocol.md)) and MCP
 ([mcp.md](mcp.md)) all dispatch through `Session::execute`, so they behave identically.
 Programmatic calls never open dialogs. Pointer gestures go through `Session::pointer`, keys through
@@ -82,15 +82,15 @@ never reuse that first-line-only stop.
 
 ## File I/O
 
-- **PPTX** (`crates/pptx`): lenient reader (unknown parts skipped, malformed parts logged and
+- **PPTX** (`deck/crates/pptx`): lenient reader (unknown parts skipped, malformed parts logged and
   ignored, sizes and depths bounded, zip bombs capped), writer that PowerPoint opens without
   repair. Unknown elements round-trip through `Opaque` and `raw_ext` fields.
-- **PowerPoint 97–2003** (`crates/ppt`, import only): a compound-file reader (ported from
+- **PowerPoint 97–2003** (`deck/crates/ppt`, import only): a compound-file reader (ported from
   FilmCraft), the persist directory and edit chain, and the OfficeArt drawings. Each main master
   becomes a master with the standard layouts, a title master a layout of it; text carries its
   formatting with the master's text styles resolved into it, and group children are placed in slide
   points. Every read is checked and every walk bounded. A `.ppt` opens without a save path.
-- **Native** (`crates/format`): zip with `mimetype`, `presentation.json`, `media/<id>` and
+- **Native** (`deck/crates/format`): zip with `mimetype`, `presentation.json`, `media/<id>` and
   `chart-parts/<index>`. Chart relationships and payload references stay in the manifest; binary
   chart parts use bounded ZIP reads and share the media byte/item budgets. Earlier inline chart
   bytes still load and migrate on save; `.slidecraft` files from before the rename still open.

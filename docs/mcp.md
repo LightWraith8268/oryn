@@ -14,7 +14,7 @@ One switch serves every Craft app: *Oryn Launcher › Settings › AI agents*. W
 launcher also adds one `Oryn` entry to the MCP clients it supports, so Oryn Deck writes no client
 configuration of its own.
 
-- **The window** (`crates/ui-egui/src/agents.rs`, over the framework's `AgentLink`): while the
+- **The window** (`deck/crates/ui-egui/src/agents.rs`, over the framework's `AgentLink`): while the
   switch allows it, Oryn Deck serves its [control protocol](control-protocol.md) on `127.0.0.1`,
   with a token in its settings folder, and publishes the port in `agent-connection.json` there. It
   stops and removes the file when the switch turns off; a file a crashed run left is removed at the
@@ -61,10 +61,10 @@ bytes) is replaced and authenticated again. Large image replies must fit this bu
 to a file or use a smaller scale when necessary.
 
 Regression coverage for #718 includes the framework trials in
-craft-libs' `crates/automation/src/client_tests.rs`: `replies_are_matched_by_id`,
+craft-libs' `deck/crates/automation/src/client_tests.rs`: `replies_are_matched_by_id`,
 `a_reply_cut_off_before_its_newline_is_a_lost_reply` and
 `an_unasked_line_makes_the_connection_unusable_before_sending`. Oryn Deck's
-`crates/mcp/src/backend.rs` keeps `lost_reply_is_not_resent` and
+`deck/crates/mcp/src/backend.rs` keeps `lost_reply_is_not_resent` and
 `connection_closed_before_the_call_is_retried` to guard its replay and reconnect policy.
 
 ## Confining file access

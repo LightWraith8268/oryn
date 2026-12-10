@@ -46,9 +46,9 @@
   <string>Copyright © the Oryn Deck authors. GPL-3.0-or-later.</string>
 
   <!-- The documents Oryn Deck opens, so Finder's Open With and "Change All" can offer it (the
-       Apple events arrive through apps/oryn-deck/src/apple_events.rs). PowerPoint stays the
+       Apple events arrive through deck/apps/oryn-deck/src/apple_events.rs). PowerPoint stays the
        preferred app for its formats unless the user picks Oryn Deck. The same set as the Windows
-       installer (oryn-deck.wxs) and the Linux desktop file; a test in apps/oryn-deck keeps
+       installer (oryn-deck.wxs) and the Linux desktop file; a test in deck/apps/oryn-deck keeps
        them equal. -->
   <key>CFBundleDocumentTypes</key>
   <array>

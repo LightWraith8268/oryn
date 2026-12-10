@@ -22,7 +22,7 @@ the AI models named in `Co-Authored-By` trailers.
 
 ## In Oryn Deck
 
-- The About window is the `"about"` dialog in `crates/ui-egui/src/dialogs.rs`; its `tab` field (`about`, `contributors`, `models`) picks the tab.
+- The About window is the `"about"` dialog in `deck/crates/ui-egui/src/dialogs.rs`; its `tab` field (`about`, `contributors`, `models`) picks the tab.
 
 ## Credit yourself
 

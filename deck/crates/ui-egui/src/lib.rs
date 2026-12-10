@@ -15,7 +15,7 @@ macro_rules! tl {
 /// Oryn Deck's identity for the update prompt and installed application menu.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.orynapps.oryn-deck.png")),
+    icon_png: Some(include_bytes!("../../../../assets/app-icon/hicolor/128x128/apps/com.orynapps.oryn-deck.png")),
     // Oryn's accent, not the inherited orange.
     accent: Some([0x5b, 0xc8, 0xa5]),
     developer: "Oryn",

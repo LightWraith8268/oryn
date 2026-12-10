@@ -8,7 +8,7 @@ notice first when it's missing. Scores roll up into [target-app-parity.md](targe
 
 ## Transitions: 48 of 48
 
-`crates/model/src/anim.rs` `TRANSITIONS` lists every transition in PowerPoint's gallery, in its
+`deck/crates/model/src/anim.rs` `TRANSITIONS` lists every transition in PowerPoint's gallery, in its
 three groups, with its Effect Options (now also Page Curl Single, Glitter Hexagons, Shred In/Out
 and Zoom and Rotate). All 48 round-trip through PPTX with the elements, attributes and defaults
 PowerPoint itself writes (`every_transition_kind_round_trips`,
@@ -26,7 +26,7 @@ have their own measured curves), directions and option meanings (e.g. Glitter st
 option's side, Ripple's corner is where the wave heads, Wind/Airplane/Origami "Left" is `invX`),
 soft edges (Wipe, Split, Shape, Clock, Ripple) and the Dynamic Content transitions moving the
 slides' contents over cross-fading backgrounds now follow PowerPoint. 3-D transitions are
-perspective-projected cards (`crates/anim/src/transition_geom.rs`) drawn with
+perspective-projected cards (`deck/crates/anim/src/transition_geom.rs`) drawn with
 perspective-correct subdivided meshes.
 
 | Group | PowerPoint | Oryn Deck | Fidelity |

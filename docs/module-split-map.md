@@ -3,7 +3,7 @@
 [#1433](https://github.com/oryn-apps/oryn/pull/1433) (merge `ee875abf`) split the largest
 source files into modules. Nothing changed in behaviour, but a branch that edits an old file now
 conflicts with it. This note says which new modules received each old file's code, so you can place
-your hunks by hand after `git merge origin/main`. Paths are relative to `crates/` unless noted; each
+your hunks by hand after `git merge origin/main`. Paths are relative to `deck/crates/` unless noted; each
 old file stays as the parent module and keeps its re-exports, so import paths are unchanged.
 
 To find the exact new home of one function: `git grep -n 'fn name' origin/main -- crates` (or
@@ -35,7 +35,7 @@ only the tests.
 
 | Old file | New modules |
 |---|---|
-| `apps/oryn-deck/src/control_server.rs` | `control_server/tests.rs` (its tests) |
+| `deck/apps/oryn-deck/src/control_server.rs` | `control_server/tests.rs` (its tests) |
 | `engine/src/cmd/design.rs` | `design/{colors, master_view, slide_background, slide_setup, browse_theme_tests, tests}.rs` |
 | `engine/src/cmd/format.rs` | `format/{font, paragraph, painter, ruler, text_effects}.rs` |
 | `engine/src/cmd/insert.rs` | `insert/{album, chart, links, picture, text_fields, icon_and_picture_tests}.rs` |

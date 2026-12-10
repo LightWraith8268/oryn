@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "apps/*", "xtask"]
-default-members = ["crates/*", "apps/oryn-deck", "apps/oryn-deck-cli"]
+members = ["deck/crates/*", "deck/apps/*", "xtask"]
+default-members = ["deck/crates/*", "deck/apps/oryn-deck", "deck/apps/oryn-deck-cli"]
 
 [workspace.package]
 version = "0.20.0"
@@ -28,25 +28,25 @@ craft-mcp-server = { git = "https://github.com/storytold/craft-libs", rev = "82a
 # Nightly profile isolation, launch protocol, and security fence.
 craft-nightly = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 # internal
-oryn-deck-geom = { path = "crates/geom" }
-oryn-deck-color = { path = "crates/color" }
-oryn-deck-model = { path = "crates/model" }
-oryn-deck-fonts = { path = "crates/fonts" }
-oryn-deck-text = { path = "crates/text" }
-oryn-deck-render = { path = "crates/render" }
-oryn-deck-pdf = { path = "crates/pdf" }
-oryn-deck-pptx = { path = "crates/pptx" }
-oryn-deck-ppt = { path = "crates/ppt" }
-# The .oryndeck package layer (identity, manifest, member names, bounded reads); crates/format
+oryn-deck-geom = { path = "deck/crates/geom" }
+oryn-deck-color = { path = "deck/crates/color" }
+oryn-deck-model = { path = "deck/crates/model" }
+oryn-deck-fonts = { path = "deck/crates/fonts" }
+oryn-deck-text = { path = "deck/crates/text" }
+oryn-deck-render = { path = "deck/crates/render" }
+oryn-deck-pdf = { path = "deck/crates/pdf" }
+oryn-deck-pptx = { path = "deck/crates/pptx" }
+oryn-deck-ppt = { path = "deck/crates/ppt" }
+# The .oryndeck package layer (identity, manifest, member names, bounded reads); deck/crates/format
 # maps the presentation onto it. Forked from craft-deckcraft-format so that what we save
 # carries our own media type rather than upstream's; see docs/craft-libs-decision.md.
-oryn-deck-container = { path = "crates/container" }
-oryn-deck-format = { path = "crates/format" }
-oryn-deck-anim = { path = "crates/anim" }
-oryn-deck-engine = { path = "crates/engine" }
-oryn-deck-mcp = { path = "crates/mcp" }
-oryn-deck-ui-egui = { path = "crates/ui-egui" }
-oryn-deck-media = { path = "crates/media" }
+oryn-deck-container = { path = "deck/crates/container" }
+oryn-deck-format = { path = "deck/crates/format" }
+oryn-deck-anim = { path = "deck/crates/anim" }
+oryn-deck-engine = { path = "deck/crates/engine" }
+oryn-deck-mcp = { path = "deck/crates/mcp" }
+oryn-deck-ui-egui = { path = "deck/crates/ui-egui" }
+oryn-deck-media = { path = "deck/crates/media" }
 
 # foundation
 kurbo = { version = "0.13", features = ["serde"] }
@@ -61,7 +61,7 @@ unicode-segmentation = "1"
 unicode-properties = { version = "0.1", features = ["general-category"] }
 unicode-linebreak = "0.1"
 # Base features are wasm-safe (`std` only). The non-wasm `clock` feature is requested
-# per-crate for targets that read the local clock (see crates/text).
+# per-crate for targets that read the local clock (see deck/crates/text).
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 
 # text / rendering / formats
@@ -92,7 +92,7 @@ craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "82ae596934
 craft-update = { git = "https://github.com/storytold/craft-libs", version = "=0.1.0", rev = "82ae5969349f2f70175011e01983eea32e4ae905", features = ["ui"] }
 craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 # Interface translations: lookup, fallback, plurals and system-locale matching over the craft-i18n
-# catalogs that `crates/ui-egui/build.rs` embeds from `CRAFT_I18N_DIR` (oryn-apps/craft-i18n,
+# catalogs that `deck/crates/ui-egui/build.rs` embeds from `CRAFT_I18N_DIR` (oryn-apps/craft-i18n,
 # pinned in `craft-i18n.rev`). Same craft-libs rev as craft-ui.
 craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 # The system's preferred interface languages (#15). Native: OS APIs; wasm: the browser's (`js`).

@@ -50,7 +50,7 @@ fn main() {
     };
     println!("cargo::rustc-env=ORYN_DECK_BUILT_VERSION={version}");
 
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contributors");
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../contributors");
     let json = read(&dir.join("contributors.json"), "the About window shows no contributors", |t| {
         serde_json::from_str::<Value>(t).map_err(|e| e.to_string())
     })
@@ -82,7 +82,7 @@ fn craft_i18n() -> String {
     // another company's product name into this interface in every language it
     // has been translated into. `CRAFT_I18N_DIR` still overrides, for anyone
     // testing against a checkout of upstream's.
-    let vendored = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../i18n");
+    let vendored = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../i18n");
     let entries =
         match std::env::var_os("CRAFT_I18N_DIR").filter(|d| !d.is_empty()).or_else(|| vendored.is_dir().then(|| vendored.clone().into_os_string())) {
             // Not canonicalized: on Windows that gives `\\?\C:\…`, which `include_str!` can't read.

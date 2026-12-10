@@ -48,10 +48,10 @@ Calibration is the same as for the full number (see [Calibration](#calibration-h
     [localization-parity.md](localization-parity.md)).
   - The menu-bar dump `plan/powerpoint/menu-tree.txt` (491 lines, observed 2026-10-07, local and
     gitignored) and the ribbon/pane observations in `plan/powerpoint/01-observed-ui.md`.
-- **The code on `origin/main` at d556ff9:** 226 engine commands (`crates/engine/src/cmd/*`), 48
-  transitions and 64 animation effects (`crates/model/src/anim.rs`), 504 `#[test]` functions, the
-  PPTX reader/writer (`crates/pptx`, 9.0k lines), 27 dialogs and 10 ribbon tabs
-  (`crates/ui-egui`).
+- **The code on `origin/main` at d556ff9:** 226 engine commands (`deck/crates/engine/src/cmd/*`), 48
+  transitions and 64 animation effects (`deck/crates/model/src/anim.rs`), 504 `#[test]` functions, the
+  PPTX reader/writer (`deck/crates/pptx`, 9.0k lines), 27 dialogs and 10 ribbon tabs
+  (`deck/crates/ui-egui`).
 - **User reports:** 24 GitHub issues opened 2026-10-08 to 10-10 (16 still open), the best evidence
   of depth we have.
 - **Not measured:** rendering fidelity against PowerPoint (no reference renders or real-deck corpus
@@ -250,7 +250,7 @@ Carried from the 2026-10-07 ROADMAP status and updated with what has landed sinc
 - **Files:** `.oryndeck` (zip + JSON), PPTX import/export (also opens `.potx`/`.ppsx`), PDF
   export (slides, notes, handouts 1–9 per page, text layer, links, bookmarks), PNG/JPEG, outline
   text, AutoRecover.
-- **Automation:** 328 engine commands (`cmd!` registrations in `crates/engine/src/cmd/*`), every
+- **Automation:** 328 engine commands (`cmd!` registrations in `deck/crates/engine/src/cmd/*`), every
   one reachable from `oryn-deck-cli`, the JSON control channel and MCP. The menu-bar measurement
   and the d556ff9 snapshot still count 226.
 - **Platforms:** signed releases for macOS (universal), Windows x64/x86/arm64, Linux

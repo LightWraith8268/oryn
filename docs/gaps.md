@@ -50,10 +50,10 @@ revision history.
   renderer path). Needs a tester with the hardware. **Beta blocker.**
 
 ### Soak memory budgets run in CI on Linux only
-- **Evidence:** `crates/engine/src/soak_tests.rs` runs seeded random command sequences over a
+- **Evidence:** `deck/crates/engine/src/soak_tests.rs` runs seeded random command sequences over a
   ~100-slide deck (validity, selection, undo/redo exactness, bounded undo, save/reopen in both
   formats every 100 steps); `ORYN_DECK_SOAK_STEPS` runs it long. It found a chart `clamp` panic
-  that blanked whole slides. `crates/ui-egui/src/ui_soak_tests.rs` drives the whole window with
+  that blanked whole slides. `deck/crates/ui-egui/src/ui_soak_tests.rs` drives the whole window with
   seeded random clicks, drags, keys (plain, Ctrl, Shift), typing and scrolling over the sample
   deck, checking document validity, bounded undo/journal/thumbnail/texture caches, zero caught
   command and render panics (`Session::panics_caught`, `oryn_deck_render::panics_caught`) and a
@@ -70,7 +70,7 @@ revision history.
 Detail in [file-format-parity.md](file-format-parity.md).
 
 ### PPTX corpus is only decks we author
-- **Evidence:** every PPTX test (`crates/pptx/tests`) uses decks built in this repo; the
+- **Evidence:** every PPTX test (`deck/crates/pptx/tests`) uses decks built in this repo; the
   2026-10-07 alpha checklist already listed this as open, and no reference renders from PowerPoint
   exist to compare against. The owned corpus checks open → save → reopen (package parts and text):
   `corpus.rs` (a talk with a table, chart, picture, link and comment; a notes master's header and
@@ -102,7 +102,7 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Estimate:** 2–4 h. **Beta blocker.**
 
 ### SVG pictures don't render
-- **Evidence:** `crates/render/src/images.rs` decodes through `image` 0.25 (PNG, JPEG, WebP, GIF,
+- **Evidence:** `deck/crates/render/src/images.rs` decodes through `image` 0.25 (PNG, JPEG, WebP, GIF,
   TIFF, BMP), and EMF/WMF through `oryn-deck-metafile` (ported from WordCraft: paths, fills, pens,
   pattern and hatch brushes, bitmaps and text; rectangle clip regions are applied, EMF+ only
   pictures play their EMF+ records).
@@ -112,12 +112,12 @@ Detail in [file-format-parity.md](file-format-parity.md).
 
 ### Macro-enabled variants aren't recognized
 - **Evidence:** `.pptx`, `.potx` and `.ppsx` open and save with their own main content types
-  (`crates/pptx/src/lib.rs` `export_as`); `.pptm`/`.potm`/`.ppsm` aren't recognized.
+  (`deck/crates/pptx/src/lib.rs` `export_as`); `.pptm`/`.potm`/`.ppsm` aren't recognized.
 - **Impact:** macro decks can't be opened even to view.
 - **Estimate:** 2–4 h (content types; keep `vbaProject.bin` untouched without running it).
 
 ### Legacy `.ppt` import is partial
-- **Evidence:** `crates/ppt` opens PowerPoint 97–2003 files (slides, masters, text and styles, shapes,
+- **Evidence:** `deck/crates/ppt` opens PowerPoint 97–2003 files (slides, masters, text and styles, shapes,
   pictures, notes) but leaves out transitions, animations, hyperlinks and actions, sounds and
   video; tables arrive as grouped shapes, OLE objects and charts as their preview pictures, WordArt
   as plain text; PICT pictures don't show, and embossed text is plain. Only checked against decks
@@ -135,7 +135,7 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Estimate:** 12–20 h (read and write the common subset).
 
 ### PDF export rasterizes slide artwork
-- **Evidence:** `crates/pdf` places each slide as an image under a selectable text layer, links and
+- **Evidence:** `deck/crates/pdf` places each slide as an image under a selectable text layer, links and
   bookmarks.
 - **Impact:** large PDFs; blurry when zoomed or printed.
 - **Estimate:** 5–8 h (vector paths, fills and text through the PDF writer). **Beta blocker.**
@@ -188,16 +188,16 @@ Detail in [file-format-parity.md](file-format-parity.md).
   `Series.secondary_axis`) and is not written back when the chart is rebuilt.
   An unchanged chart's embedded workbook now survives save (#335); editing the chart still
   drops it rather than writing a stale spreadsheet. The workbook and other retained chart parts
-  also survive `.oryndeck` save/reopen (`crates/engine/tests/it/chart_native.rs`), with binary
-  payloads in bounded ZIP entries sharing the media load budget (`crates/format` tests).
+  also survive `.oryndeck` save/reopen (`deck/crates/engine/tests/it/chart_native.rs`), with binary
+  payloads in bounded ZIP entries sharing the media load budget (`deck/crates/format` tests).
 - **Impact:** most business decks have charts; editing their data is routine.
 - **Estimate:** 12–20 h. Data and elements are **beta blockers** (6–10 h).
 
 ### SmartArt editing is shallow
 - **Evidence:** a SmartArt graphic keeps its outline (`Shape.diagram`) and has a Text Pane, Add
-  Shape, Promote, Demote, Remove and layout switching (`crates/engine/src/cmd/smartart.rs`). On
+  Shape, Promote, Demote, Remove and layout switching (`deck/crates/engine/src/cmd/smartart.rs`). On
   `.pptx` the outline is written as a real diagram (data, layout, quick style, colours and the
-  cached drawing; `crates/pptx/src/dgm.rs`), and PowerPoint diagrams read their outline from the
+  cached drawing; `deck/crates/pptx/src/dgm.rs`), and PowerPoint diagrams read their outline from the
   data model, so they get the Text Pane too. 15 layouts (bullet and block lists, five process, two cycle and
   a radial, hierarchy, two pyramids, two matrices), four SmartArt Styles and Change Colors
   (colourful or one accent). Still missing: Oryn Deck's own layout definitions are simple (not yet
@@ -211,20 +211,20 @@ Detail in [file-format-parity.md](file-format-parity.md).
 Animations ▸ Preview and the pane's Play All play the current slide's animations on the editor
 canvas (Escape or a click stops them); with an effect selected the pane's button reads Play From
 and starts at that effect. The pane has an advanced timeline with draggable bars
-(`crates/ui-egui/src/panels/animtimeline.rs`). Still open: most of the effect gallery. Detail in
+(`deck/crates/ui-egui/src/panels/animtimeline.rs`). Still open: most of the effect gallery. Detail in
 [animation-parity.md](animation-parity.md). 7–13 h; the pane is a
 **beta blocker**.
 
 ### Interactive decks: media-action links, audio-triggered effects and click boxes
 - **Evidence:** the slide show plays click-triggered animations, keeps each slide's state across
-  visits and ignores shapes an animation has hidden (`crates/anim/src/interact.rs`). Still open,
+  visits and ignores shapes an animation has hidden (`deck/crates/anim/src/interact.rs`). Still open,
   found by running three classroom game decks (Jeopardy-style boards, hide-and-reveal, score
   counters): a click on a shape whose action is "play sound" (`ppaction://media`, 126 and 486
   shapes in two decks) does nothing; triggers that start on `onStopAudio` or `begin` conditions are
   not read as triggers; click boxes are the shape's bounding box (a hexagon's corners count).
   Slide-show click targets now follow animated translations and scales, including text links.
   Trigger sequences now keep their separate
-  click steps on PPTX save, including paragraph builds (`crates/pptx/tests/it/trigger_steps.rs`).
+  click steps on PPTX save, including paragraph builds (`deck/crates/pptx/tests/it/trigger_steps.rs`).
 - **Impact:** games built around sound effects on buttons or audio-triggered effects do not play
   as authored.
 - **Estimate:** 4–8 h.
@@ -257,7 +257,7 @@ and starts at that effect. The pane has an advanced timeline with draggable bars
 
 ### Proofing: spelling, thesaurus, AutoCorrect
 - **Evidence:** `review.spelling` checks with Hunspell-format dictionaries the system already has
-  (`crates/engine/src/spell.rs`: affixes, cross products, one level of continuation, compounds,
+  (`deck/crates/engine/src/spell.rs`: affixes, cross products, one level of continuation, compounds,
   case rules, suggestions), each run in its own language (`lang` from PPTX), with a user dictionary
   for Add to Dictionary. Red squiggles on the current slide come from a worker thread, with a
   context menu to correct, ignore or add; table cells and speaker notes are squiggled too, each

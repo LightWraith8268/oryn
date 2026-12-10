@@ -195,7 +195,7 @@ fn recent_actions(app: &mut SlideApp, actions: Vec<StartAction>) -> bool {
 pub(super) fn home(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &mut Backstage, out: &mut Outcome) {
     Row::new().show(ui, |ui, _| {
         // PLAN: assumed assets/app-icon/oryn-deck-mark.svg (dialogs-w18)
-        let _ = Picture::svg(tl!("Oryn Deck"), include_bytes!("../../../../assets/app-icon/oryn-deck-mark.svg"))
+        let _ = Picture::svg(tl!("Oryn Deck"), include_bytes!("../../../../../assets/app-icon/oryn-deck-mark.svg"))
             .extent(PictureSize::Thumb(ThumbSize::Medium))
             .show(ui);
         let _ = Text::new(tl!("Oryn Deck")).role(TypeRole::Display).show(ui);

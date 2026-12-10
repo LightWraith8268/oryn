@@ -12,7 +12,7 @@ Every file the application saved was stamped
 and travels with it, so each document a user created claimed to belong to the
 application this one was forked away from.
 
-Fixed by forking the 745-line crate that decides it into `crates/container`.
+Fixed by forking the 745-line crate that decides it into `deck/crates/container`.
 What we save now carries `application/vnd.orynapps.oryn-deck+zip` and the
 format `oryn-deck`. Documents written by DeckCraft and SlideCraft still open,
 because their media types and format names are read and never written — the
@@ -141,7 +141,7 @@ has already written. They are a format we read and write, not a name we use.
 
 **Related:** the inherited updater identity, which pointed Oryn Deck's updater
 at upstream's release feed, was the same kind of defect and is fixed in
-`crates/ui-egui/src/lib.rs`. It was caught by a compile error, not by a gate.
+`deck/crates/ui-egui/src/lib.rs`. It was caught by a compile error, not by a gate.
 
 ## Rebrand damage found by looking for a space inside an identifier (fixed)
 
@@ -149,7 +149,7 @@ The fork's recurring defect: upstream wrote one word where Oryn writes two, and
 the rebrand substituted the two-word name into places where a space ends the
 token. None of these files is compiled, so each failed silently.
 
-- **A PostScript name with a space in it.** `crates/fonts/tests/fixtures/`
+- **A PostScript name with a space in it.** `deck/crates/fonts/tests/fixtures/`
   carried `Oryn DeckLegacy-Regular` and `Oryn DeckLegacy-Semibold` as name ID 6
   in two test fonts, and in `make_legacy_font.py` which generates them. The
   OpenType spec restricts that name to printable ASCII without space. Caused
@@ -195,7 +195,7 @@ had been red for a reason nobody looked at.
 
 ## The browser build leaks the build machine's paths to the console
 
-Verified by running it: `trunk build` in `apps/oryn-deck-web`, served locally,
+Verified by running it: `trunk build` in `deck/apps/oryn-deck-web`, served locally,
 opened in a browser. Oryn Deck starts, the loading element is replaced, the
 eight-slide sample renders with its ribbon, slide panel and speaker notes, and
 the console reports no errors. That is the first time this target has been run
@@ -245,7 +245,7 @@ There were two call sites, not one: the MCP server and the window's own agent
 panel, each with its own copy of `APP_NAME` and each calling the inherited
 helper. Both were broken, and fixing one would have left the window and the
 server disagreeing about where files go. The folder now lives once, in
-`crates/engine/src/agent_folder.rs` (L5, below both), parents
+`deck/crates/engine/src/agent_folder.rs` (L5, below both), parents
 `["Oryn", "Agents"]`, with four tests: the folder exists at all, it is under our
 own name, the home folder stands in where there is no Documents folder, and a
 relative system folder is refused. In a browser there is no Documents folder, so
@@ -258,7 +258,7 @@ passed was upstream's.
 
 The `agent_folders` tool's description was the inherited constant too, which
 names `Documents/ArtCraft/Agents`: our users' agents were told to look in a
-folder our users have nothing in. `crates/mcp/src/tools.rs` now carries our own
+folder our users have nothing in. `deck/crates/mcp/src/tools.rs` now carries our own
 wording, guarded by a test that compares it against the inherited constant —
 which states the regression without writing the other product's name in
 product source, where the brand gate forbids it.
@@ -278,11 +278,11 @@ comments, all accurate provenance written upstream:
 
 | Where | What it says |
 |---|---|
-| `crates/ppt/src/cfb.rs` | ported from another application's clean-room CFB reader, naming the crate |
-| `crates/media/src/lib.rs`, `crates/media/Cargo.toml` | the video decoders and the audio dependency came from the suite's video editor |
-| `crates/ui-egui/src/uifonts.rs` | the IME and caption fallback came from the word processor |
-| `crates/ui-egui/src/agents.rs` | the Preferences page title follows the photo editor's |
-| `apps/oryn-deck/src/main.rs` | a macOS hang seen in another application's smoke test |
+| `deck/crates/ppt/src/cfb.rs` | ported from another application's clean-room CFB reader, naming the crate |
+| `deck/crates/media/src/lib.rs`, `deck/crates/media/Cargo.toml` | the video decoders and the audio dependency came from the suite's video editor |
+| `deck/crates/ui-egui/src/uifonts.rs` | the IME and caption fallback came from the word processor |
+| `deck/crates/ui-egui/src/agents.rs` | the Preferences page title follows the photo editor's |
+| `deck/apps/oryn-deck/src/main.rs` | a macOS hang seen in another application's smoke test |
 
 **Left as they are, deliberately.** The written rules forbid a trademark in a
 *feature name* and in user-facing text; these are comments no user sees, they

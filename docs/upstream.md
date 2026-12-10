@@ -14,7 +14,7 @@ Pinned upstream libraries (consumed, not forked into this tree):
 | `storytold/craft-libs` | `82ae5969349f2f70175011e01983eea32e4ae905` |
 
 `craft-deckcraft-format` is no longer consumed either: it was forked into
-`crates/container` at the craft-libs revision above, because it decides the
+`deck/crates/container` at the craft-libs revision above, because it decides the
 media type stamped into every file the application saves.
 docs/craft-libs-decision.md measures what is left and why this one went
 first.
@@ -35,9 +35,18 @@ The rebrand renames crate *names* and all product-facing identity, but never
 the `crates/<name>` directory paths. That is deliberate: it keeps
 
     git log -p upstream-deckcraft/main -- crates/model
+    git log -p --follow -- deck/crates/model
 
-useful for years. Mining value decays as the code diverges functionally, which
-is accepted; throwing it away on day one for no gain is not.
+useful for years, on both sides. Mining value decays as the code diverges
+functionally, which is accepted; throwing it away on day one for no gain is
+not.
+
+Each application now sits under a directory of its own (`deck/`, and the next
+one beside it) so that two applications can both have a `crates/engine`; see
+`workspace-layout.md`. The part that matters is unchanged: below that
+directory, every path is still the one the file had upstream, so the comparison
+above is a prefix away rather than a rename away. Git follows the move, which
+is why the second command carries `--follow`.
 
 `apps/deckcraft*` are the exception — those paths carry an upstream product
 name, so they move to `apps/oryn-deck*`.
@@ -82,7 +91,7 @@ Consequences:
 
 ## Fonts are optional at build time
 
-`crates/fonts/build.rs` reads `CRAFT_FONTS_DIR` (pointed at `../craft-fonts`
+`deck/crates/fonts/build.rs` reads `CRAFT_FONTS_DIR` (pointed at `../craft-fonts`
 by `.cargo/config.toml`). When the directory is absent it prints
 `cargo::warning=building without craft-fonts` and builds with no embedded
 faces. `CRAFT_FONTS_REQUIRED` turns that warning into an error.
@@ -128,7 +137,7 @@ The rebrand tool only substitutes tokens. These are hand changes made after
 the import, and a fresh re-import would need them again. There is no patch
 system yet; that is open work.
 
-### The in-app updater (`crates/ui-egui/src/lib.rs`)
+### The in-app updater (`deck/crates/ui-egui/src/lib.rs`)
 
 Upstream's `UPDATE_APP` inherited `craft::update::suite::DECKCRAFT`. That
 table entry is

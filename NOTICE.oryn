@@ -25,6 +25,14 @@ original files. The changes include, and are not limited to:
     application identifiers, file extensions, user-visible strings, icons);
   - all ArtCraft brand assets removed;
   - crate names carrying an upstream product name renamed;
+  - the application's crates and applications moved below a directory of
+    its own, deck/, so that the suite's other applications can keep their
+    own upstream-relative paths beside it; below that prefix every path is
+    unchanged. NOTICE is inherited and unaltered, so the paths it names are
+    read with that prefix: crates/engine/src/icon_data.rs is
+    deck/crates/engine/src/icon_data.rs in this tree. ATTRIBUTION.md is
+    checked against the files on disk by `cargo xtask assets`, so its rows
+    carry the prefix already;
   - project tooling, packaging and continuous integration replaced;
   - the interface translation catalogs vendored into i18n/locales from
     craft-i18n, the application's catalog renamed from deckcraft.tsv to

@@ -54,7 +54,7 @@ use oryn_deck_ui_egui::{Platform, SlideApp};
 
 const NAMES: LogNames = LogNames::new("oryn-deck");
 const PREFIX: Prefix = Prefix::new("ORYN_DECK");
-const ICON_128: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.orynapps.oryn-deck.png");
+const ICON_128: &[u8] = include_bytes!("../../../../assets/app-icon/hicolor/128x128/apps/com.orynapps.oryn-deck.png");
 
 struct App {
     app: SlideApp,
@@ -217,9 +217,9 @@ fn startup(nightly: bool, args: impl IntoIterator<Item = String>) -> Result<Star
 fn app_icon() -> Option<egui::IconData> {
     // The window icon follows the compiled channel, so a Nightly window is not the stable icon.
     #[cfg(oryn_deck_nightly_v1)]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/oryn-deck-nightly.png");
+    let png: &[u8] = include_bytes!("../../../../assets/app-icon/oryn-deck-nightly.png");
     #[cfg(not(oryn_deck_nightly_v1))]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/com.orynapps.oryn-deck.png");
+    let png: &[u8] = include_bytes!("../../../../assets/app-icon/hicolor/256x256/apps/com.orynapps.oryn-deck.png");
     eframe::icon_data::from_png_bytes(png).map_err(|e| log::warn!("app icon: {e}")).ok()
 }
 
@@ -604,9 +604,9 @@ mod tests {
     /// others, and each must be one Finder, Explorer or the file manager can hand to Oryn Deck.
     #[test]
     fn every_desktop_offers_the_same_file_types() {
-        let plist = include_str!("../../../packaging/macos/Info.plist.in");
-        let wxs = include_str!("../../../packaging/windows/oryn-deck.wxs");
-        let desktop = include_str!("../../../packaging/linux/com.orynapps.oryn-deck.desktop");
+        let plist = include_str!("../../../../packaging/macos/Info.plist.in");
+        let wxs = include_str!("../../../../packaging/windows/oryn-deck.wxs");
+        let desktop = include_str!("../../../../packaging/linux/com.orynapps.oryn-deck.desktop");
 
         let mut mac = plist_strings(plist, "CFBundleTypeExtensions");
         // The native type is declared by its UTI; its extension is in the exported type.
@@ -666,12 +666,12 @@ mod tests {
     fn the_desktop_entry_names_the_window_class_the_window_sets() {
         use oryn_deck_ui_egui::os_window::{LaunchIdentity, id_for};
 
-        let desktop = include_str!("../../../packaging/linux/com.orynapps.oryn-deck.desktop");
+        let desktop = include_str!("../../../../packaging/linux/com.orynapps.oryn-deck.desktop");
         let declared = desktop.lines().find_map(|l| l.strip_prefix("StartupWMClass=")).expect("the desktop entry sets StartupWMClass");
         assert_eq!(declared, id_for(LaunchIdentity::Stable), "the launcher names a window that never appears");
 
         // The nightly bundle rewrites that line as it stages the entry.
-        let flatpak = include_str!("../../../packaging/linux/flatpak-bundle.sh");
+        let flatpak = include_str!("../../../../packaging/linux/flatpak-bundle.sh");
         let nightly = id_for(LaunchIdentity::NightlyV1);
         assert!(flatpak.contains(&format!("StartupWMClass={nightly}")), "the nightly launcher does not name the nightly window class {nightly}");
     }
@@ -681,7 +681,7 @@ mod tests {
     /// take the icon embedded in `oryn-deck.exe`; only `ARPPRODUCTICON` uses the MSI `<Icon>`.
     #[test]
     fn windows_shortcuts_use_the_icon_embedded_in_the_exe() {
-        let wxs = include_str!("../../../packaging/windows/oryn-deck.wxs");
+        let wxs = include_str!("../../../../packaging/windows/oryn-deck.wxs");
         let shortcuts: Vec<&str> = wxs.split("<Shortcut").skip(1).filter_map(|s| s.split("/>").next()).collect();
         assert!(!shortcuts.is_empty(), "oryn-deck.wxs has no shortcut");
         for shortcut in shortcuts {
@@ -694,7 +694,7 @@ mod tests {
     /// exe without `ORYN_DECK_REQUIRE_WINRES`, so the script has to refuse one with no icon.
     #[test]
     fn the_windows_package_script_rejects_an_exe_without_an_icon() {
-        let script = include_str!("../../../packaging/windows/package.ps1");
+        let script = include_str!("../../../../packaging/windows/package.ps1");
         assert!(script.contains("ExtractIconEx"), "package.ps1 does not count the exe's icons");
         assert!(script.contains("has no embedded icon"), "package.ps1 does not reject an iconless exe");
     }

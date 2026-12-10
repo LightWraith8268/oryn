@@ -91,17 +91,22 @@ FreeBSD/web (WASM).
   (vello_cpu), `pptx`, `ppt` (97-2003 import); L4 `pdf` (export); L5 `engine`
   (session, history, commands, tools, keys); L6 `ui-egui`, `mcp`. Nothing
   below L6 depends on egui/eframe/winit/rfd.
-- Apps: `apps/oryn-deck` (desktop), `apps/oryn-deck-cli`, `apps/oryn-deck-web`.
-  Browser build runs for real: `cd apps/oryn-deck-web && trunk build`, serve
+- Tree: one directory per application at the root — `deck/` today, the next
+  beside it. Below it, every path is the one the file had upstream, so `deck/`
+  is a prefix, not a rename. Shared at the root: `assets/`, `packaging/`,
+  `i18n/`, `contributors/`, `docs/`, `site/`, `xtask/`, `tools/`. A crate that
+  reaches one of those counts the extra level. See `docs/workspace-layout.md`.
+- Apps: `deck/apps/oryn-deck` (desktop), `deck/apps/oryn-deck-cli`, `deck/apps/oryn-deck-web`.
+  Browser build runs for real: `cd deck/apps/oryn-deck-web && trunk build`, serve
   `dist/web`, open it. `cargo xtask wasm` only type-checks — it cannot tell you
   the app starts.
-- Agent folder: `crates/engine/src/agent_folder.rs` — `APP_NAME` and the default
+- Agent folder: `deck/crates/engine/src/agent_folder.rs` — `APP_NAME` and the default
   `Documents/Oryn/Agents/Oryn Deck`, used by both the window and the MCP server so
   they cannot disagree. Never call the inherited `craft::control::agents::default_folder`:
   it builds upstream's folder and refuses a name with a space, so it returns `None` for us.
-- Commands: one file per `crates/engine/src/cmd/*` — id, label, menu place,
+- Commands: one file per `deck/crates/engine/src/cmd/*` — id, label, menu place,
   shortcut, params doc, `enabled`, `run`. Pointer → `Session::pointer`, keys →
-  `Session::key`. Panic guard: `crates/engine/src/guard.rs`.
+  `Session::key`. Panic guard: `deck/crates/engine/src/guard.rs`.
 - Checks for crates you changed: `cargo fmt --all --check`,
   `cargo clippy -p <crate> --all-targets -- -D warnings`,
   `cargo test -p <crate>`, `cargo xtask wasm`, `cargo xtask assets` when assets
@@ -131,7 +136,7 @@ FreeBSD/web (WASM).
   `git clone --depth 1 https://github.com/storytold/craft-fonts.git ../craft-fonts`
   (MIT OR Apache-2.0, ~130 MB). CI clones it and sets both variables.
 - Translations: `i18n/locales/<locale>/{common,oryn-deck}.tsv`, in this repo, embedded
-  by `crates/ui-egui/build.rs`. Plain checkout = translated. From craft-i18n, product
+  by `deck/crates/ui-egui/build.rs`. Plain checkout = translated. From craft-i18n, product
   names rewritten in keys and translations. `CRAFT_I18N_DIR` overrides for testing
   against upstream's. A key is the English string as the code spells it.
 - Attribution: `ATTRIBUTION.md`, a row per asset file; `cargo xtask assets`

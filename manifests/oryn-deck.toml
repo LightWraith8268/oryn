@@ -5,6 +5,8 @@
 #
 # Rule of the house: `crates/<name>` directory paths are never renamed, so that
 # `git log -p upstream-deckcraft/main -- crates/model` keeps working for years.
+# This application's tree now hangs below `deck/`, which is a prefix, not a rename:
+# every path below it is still the one the file had upstream.
 # Only product-facing identity changes. Internal `craft-*` crate names from
 # craft-libs are deliberately left alone for the same reason.
 

@@ -4,7 +4,7 @@
 
 Oryn Deck's interface is shown in English or German. Strings stay English literals in the code and
 are looked up in the shared [craft-i18n](https://github.com/storytold/craft-i18n) catalogs when the
-UI is drawn (`tl!`, `crates/ui-egui/src/i18n.rs`); `build.rs` embeds them from `CRAFT_I18N_DIR` at
+UI is drawn (`tl!`, `deck/crates/ui-egui/src/i18n.rs`); `build.rs` embeds them from `CRAFT_I18N_DIR` at
 the commit in `craft-i18n.rev`, and a build without it is English only. The interface follows the
 system language (#15), or Preferences › Interface language and `app.language` (`auto`, `en`,
 `de`). Command ids, engine labels returned to scripts, the control channel, the CLI and MCP stay
@@ -19,11 +19,11 @@ support partly there), **45–80 h** to parity plus native-speaker review.
 ## How the numbers are measured
 
 - **UI strings:** ~1,050 user-visible string literals (measured 2026-10-10: distinct
-  capitalized literals in `crates/ui-egui/src`, `crates/engine/src/cmd` and `crates/model/src`,
+  capitalized literals in `deck/crates/ui-egui/src`, `deck/crates/engine/src/cmd` and `deck/crates/model/src`,
   including the 226 command labels). A catalog will refine the count; until then percentages are
   against this figure.
 - **Script support** is about slide text (what users type and import), separately from the UI:
-  bidi and shaping live in `crates/text` (UAX #9, HarfRust, UAX #14 line breaking).
+  bidi and shaping live in `deck/crates/text` (UAX #9, HarfRust, UAX #14 line breaking).
 - **PowerPoint's languages:** `Contents/Resources/*.lproj` in PowerPoint 16.113.4: ar, cs, da, de,
   el, en, en_GB, es, es_MX, fi, fr, fr_CA, he, hu, id, it, ja, ko, nl, no, pl, pt (Brazil), pt_PT,
   ru, sk, sv, th, tr, zh_CN, zh_TW (26 languages). PowerPoint for **Mac** has no Hindi or Vietnamese
@@ -62,7 +62,7 @@ the next re-measure.
 
 PowerPoint checks spelling in dozens of languages and lets each run carry a proofing language.
 Oryn Deck keeps `a:rPr/@lang` on round trip and checks each run in its own language against the
-Hunspell dictionaries installed on the system (`crates/engine/src/spell.rs`), falling back to a
+Hunspell dictionaries installed on the system (`deck/crates/engine/src/spell.rs`), falling back to a
 built-in list of common English misspellings when there is none (`review.spelling`); see
 [gaps.md](gaps.md#proofing-spelling-thesaurus-autocorrect).
 Review › Language sets the proofing language of the selected text or, with *Whole presentation*,

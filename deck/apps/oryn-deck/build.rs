@@ -28,8 +28,8 @@ fn main() {
             std::process::exit(1);
         }
     };
-    println!("cargo:rerun-if-changed=../../assets/app-icon/oryn-deck.ico");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/oryn-deck-nightly.ico");
+    println!("cargo:rerun-if-changed=../../../assets/app-icon/oryn-deck.ico");
+    println!("cargo:rerun-if-changed=../../../assets/app-icon/oryn-deck-nightly.ico");
     println!("cargo:rerun-if-env-changed=ORYN_DECK_REQUIRE_WINRES");
     println!("cargo:rerun-if-env-changed=ORYN_DECK_VERSION");
     let built_version = if nightly {
