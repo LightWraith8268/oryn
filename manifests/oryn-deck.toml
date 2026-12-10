@@ -11,8 +11,15 @@
 # Retained verbatim. Upstream URLs and pinned revisions are provenance the
 # inherited licenses require us to keep, and the build breaks without them.
 protected = [
-  "https://github.com/storytold/deckcraft",
   "https://github.com/storytold/craft-libs",
+  # Upstream maintains its own forks of these three, pinned by rev. They are
+  # real repositories we build against; rewriting the organisation name points
+  # at repositories that do not exist and cargo fails with a 404 before
+  # compiling anything. Listed without the `.git` suffix so both spellings are
+  # covered by the literal match.
+  "https://github.com/storytold/egui",
+  "https://github.com/storytold/winit",
+  "https://github.com/storytold/cpal",
   "https://github.com/storytold/craft-i18n",
   "https://github.com/storytold/craft-fonts",
   "82ae5969349f2f70175011e01983eea32e4ae905",
@@ -93,6 +100,22 @@ ours = [
 "ai.storyteller.deckcraft" = "com.orynapps.oryn-deck"
 "ai.storyteller" = "com.orynapps"
 "getartcraft.com" = "orynapps.com"
+# Upstream's forward-order domain, used in the Linux maintainer address.
+# Distinct from the reverse-DNS `ai.storyteller` above, and missed by it.
+"storyteller.ai" = "orynapps.com"
+# Where the app sends people: About, "report a bug", crate metadata. These must
+# reach Oryn. Longer than the bare `storytold` token, so longest-match-first
+# ordering picks it.
+"https://github.com/storytold/deckcraft" = "https://github.com/oryn-apps/oryn"
+# Crate metadata and user-visible licence lines. The inherited LICENSE, NOTICE
+# and ATTRIBUTION files are immutable and keep saying MIT OR Apache-2.0, which
+# is correct: that is the licence the code arrived under. What we redistribute
+# is GPL, and the About dialog and package metadata must say so.
+"MIT OR Apache-2.0" = "GPL-3.0-or-later"
+# Copyright holder of the combined work. Longer than the bare `ArtCraft` token,
+# so it is matched first; upstream's own notices are immutable and keep naming
+# the ArtCraft Team, as Apache-2.0 section 4 requires.
+"ArtCraft Team" = "Multi-Class Holdings LLC"
 "Crafting Apps" = "Oryn apps"
 "Craft App Suite" = "Oryn suite"
 "DeckCraft" = "Oryn Deck"

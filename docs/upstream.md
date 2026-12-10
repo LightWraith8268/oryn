@@ -74,3 +74,35 @@ faces. `CRAFT_FONTS_REQUIRED` turns that warning into an error.
 
 So the workspace builds without the font checkout, and releases must set both
 variables or they will ship an application with no embedded fonts.
+
+## Forked third-party dependencies
+
+Upstream maintains its own forks of three crates, pinned by rev in
+`Cargo.toml`:
+
+| Crate | Fork |
+|---|---|
+| `egui` | `https://github.com/storytold/egui.git` |
+| `winit` | `https://github.com/storytold/winit.git` |
+| `cpal` | `https://github.com/storytold/cpal` |
+
+These are protected literals in the rebrand manifest. Rewriting the
+organisation name in them produces URLs for repositories that do not exist,
+and cargo fails with a 404 before compiling anything — which is exactly how
+the first post-rebrand build failed.
+
+They join `craft-libs`, `craft-fonts` and `craft-i18n` on the list of things
+to fork when we want to stop depending on storytold. Until then the pinned
+revs are immutable, so the dependency is stable rather than merely borrowed.
+
+## What the rebrand deliberately changes beyond names
+
+- `license` in crate metadata becomes `GPL-3.0-or-later`, and the About
+  dialog and Windows `LegalCopyright` resource with it. The inherited licence
+  files keep saying MIT OR Apache-2.0, which is correct: that is the licence
+  the code arrived under.
+- `repository` and the in-app GitHub and issue links point at
+  `oryn-apps/oryn`. Shipping an application whose "report a bug" link opens
+  another project's tracker would be a real defect, not a cosmetic one.
+- The copyright holder of the combined work becomes Multi-Class Holdings LLC.
+  Upstream's own notices are immutable and keep naming the ArtCraft Team.
