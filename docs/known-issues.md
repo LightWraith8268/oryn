@@ -899,3 +899,26 @@ show the English. Removing the lookup fails it.
 
 This does not make the strings translated — nobody has translated them — it
 makes them translatable, which is what the rule asks for.
+
+## There is no release workflow, and the packaging scripts treat fonts as optional
+
+`AGENTS.md` says releases must set both `CRAFT_FONTS_DIR` and
+`CRAFT_FONTS_REQUIRED` or they ship fontless. Checking what that rule applies
+to: `.github/workflows/` holds one file, `ci.yml`. There is no release
+workflow. The packaging scripts refer to "the release workflow" as though
+there were, and `packaging/macos/nightly.sh` lists `CRAFT_FONTS_DIR` among its
+optional inputs.
+
+So nothing is shipped yet, and the rule has nothing to be violated by. What
+exists is the shape of the trap: `copy_font_licences` returned quietly when the
+variable was unset, and a package built that way has no embedded faces, carries
+no font licences, and looks finished. It is only on a machine with no system
+font for the script in the document that anybody finds out.
+
+It now says so on standard error. Run both ways here: without the variable it
+prints the line, with it set to a craft-fonts checkout it copies 39 OFL files.
+That is the last place it can be said before the package exists.
+
+Writing the release workflow is the owner's, and the rule should be enforced
+there — a release build with `CRAFT_FONTS_REQUIRED` unset should not start, not
+merely complain.

@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | There is no release workflow — one CI file, and packaging scripts referring to a release workflow that does not exist. A package built without CRAFT_FONTS_DIR now says it embeds no fonts rather than returning quietly. |
 | 2026-12-10 | Messages the engine builds now go through the catalog, looked up where they are shown rather than where they are built. Both notices added tonight would otherwise have been English in every language. |
 | 2026-12-10 | Finished the gap-list audit: thirteen sections checked, seven wrong or stale, six correct. The division is the finding — sections describing partial work are accurate to the percent; sections claiming a feature is absent are as likely as not out of date. |
 | 2026-12-10 | Three xtask tests now hold the inherited-document claims: every listed document carries the banner, every banner is listed, every count is what the stated command produces. The second failed twice on first run and found two documents nobody had listed — fourteen, not eleven, holding 447 references. |

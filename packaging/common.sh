@@ -57,11 +57,19 @@ copy_docs() {
   return
 }
 
-# Builds made with craft-fonts (CRAFT_FONTS_DIR, set by the release workflow) embed its fonts, so
-# the package carries their licences as OFL-<family-dir>.txt. Nothing without CRAFT_FONTS_DIR.
+# Builds made with craft-fonts (CRAFT_FONTS_DIR) embed its fonts, so the package carries their
+# licences as OFL-<family-dir>.txt. Nothing without CRAFT_FONTS_DIR.
+#
+# A package built without it has no embedded faces at all, and looks finished: it is only on a
+# machine with no system font for a script that anybody finds out. Releases are supposed to set
+# both CRAFT_FONTS_DIR and CRAFT_FONTS_REQUIRED, which turns the build's warning into an error.
+# Saying it here as well costs one line and is the last place it can be said.
 copy_font_licences() {
   local dest="$1" f
-  [[ -n "${CRAFT_FONTS_DIR:-}" ]] || return 0
+  if [[ -z "${CRAFT_FONTS_DIR:-}" ]]; then
+    echo "packaging: CRAFT_FONTS_DIR is not set, so this package embeds no fonts and carries no font licences" >&2
+    return 0
+  fi
   for f in "$CRAFT_FONTS_DIR"/fonts/*/OFL.txt; do
     if [[ -f "$f" ]]; then cp "$f" "$dest/OFL-$(basename "$(dirname "$f")").txt"; fi
   done
