@@ -314,3 +314,17 @@ hour to learn that `cargo fmt` was not run.
 Not changed here: splitting the job trades the one-command guarantee for
 parallelism, and which matters more is the owner's call. Recorded with the
 measurement so the choice has a number behind it.
+
+**And every push runs the whole thing, even when it is already out of date.**
+The workflow's concurrency group is
+`ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}`
+with `cancel-in-progress` only for pull requests. On a push the group is the
+run id, which is unique, so no push ever supersedes another: five pushes in an
+evening are five complete runs of seven jobs, each carrying that gate, and on a
+private repository those minutes are billed. The result for the commit that
+matters — the newest one — arrives last, behind the ones it replaced.
+
+That is a real choice, not an oversight: a per-commit result is what you want
+when bisecting a failure later. Changing it is one line (group by
+`github.ref` on pushes too, and cancel in progress), and it is the owner's to
+make now that the cost has a number: this session alone queued five runs.
