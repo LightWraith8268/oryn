@@ -109,6 +109,26 @@ fn trademarked_assets_and_upstream_tooling_are_removed() {
     assert!(!root.join(".coderabbit.yaml").exists());
 }
 
+/// The crate-identifier rule has to run before the general tokens, because the
+/// file-extension rule `.deckcraft` is the same length and would otherwise eat
+/// the second dot of Rust's struct-update syntax, turning `..deckcraft_geom`
+/// into `..oryndeck_geom`. Placing it in `cfg_pairs` is what orders it first,
+/// so the real manifest is asserted, not just the mechanism.
+#[test]
+fn crate_identifier_rule_runs_before_the_extension_rule() {
+    let (rules, _) = load_manifest(&manifest_path()).unwrap();
+
+    assert!(
+        rules.cfg_pairs.iter().any(|(from, _)| from == "deckcraft_"),
+        "`deckcraft_` must be in cfg_pairs, which runs first; found cfg_pairs: {:?}",
+        rules.cfg_pairs
+    );
+    assert!(
+        !rules.tokens.iter().any(|(from, _)| from == "deckcraft_"),
+        "`deckcraft_` in tokens ties with `.deckcraft` on length and may lose"
+    );
+}
+
 /// Upstream's agent rules bind agents to another organisation's review process
 /// and forbid reading GPL source, which would forbid working on this project.
 /// Rewriting their tokens would leave rules pointing at repositories that do

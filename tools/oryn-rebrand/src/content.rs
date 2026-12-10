@@ -118,6 +118,40 @@ mod tests {
         }
     }
 
+    /// Rust's struct-update syntax puts two dots in front of an identifier, so
+    /// `..deckcraft_geom::Xfrm` contains the literal `.deckcraft`. The file
+    /// extension rule and the crate-identifier rule are both ten characters
+    /// long, so longest-match-first cannot separate them, and the extension
+    /// rule won: the result was `..oryndeck_geom`, which does not compile.
+    /// The crate-identifier rule therefore runs in the earlier pass.
+    #[test]
+    fn struct_update_syntax_is_not_eaten_by_the_extension_rule() {
+        let mut rules = deck_rules();
+        rules.tokens.push((".deckcraft".into(), ".oryndeck".into()));
+        rules
+            .cfg_pairs
+            .push(("deckcraft_".into(), "oryn_deck_".into()));
+
+        assert_eq!(
+            rewrite("Xfrm { flip_v, ..deckcraft_geom::Xfrm::new(x, y) }", &rules),
+            "Xfrm { flip_v, ..oryn_deck_geom::Xfrm::new(x, y) }"
+        );
+    }
+
+    #[test]
+    fn document_extension_still_moves() {
+        let mut rules = deck_rules();
+        rules.tokens.push((".deckcraft".into(), ".oryndeck".into()));
+        rules
+            .cfg_pairs
+            .push(("deckcraft_".into(), "oryn_deck_".into()));
+
+        assert_eq!(
+            rewrite("const EXT: &str = \".deckcraft\";", &rules),
+            "const EXT: &str = \".oryndeck\";"
+        );
+    }
+
     #[test]
     fn display_name_is_rewritten() {
         assert_eq!(
