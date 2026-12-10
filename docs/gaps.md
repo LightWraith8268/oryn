@@ -5,6 +5,15 @@
 > scores are theirs, not taken here. The two duplicated "Last reviewed" lines below are
 > theirs too. See [inherited-documents.md](inherited-documents.md).
 
+> **Four sections below are out of date, checked 2026-12-10.** "No printing" has a note
+> on it. "Notes and Handout masters", "SmartArt editing is shallow" and "Equations" are
+> contradicted by the code: there is a handout master view with placeholders, SmartArt has
+> 16 commands over 28 layouts and 9 styles, and equations round-trip as OMML. Each landed
+> after this file was written. "SVG pictures don't render" was checked and is correct.
+> `docs/known-issues.md` gives the evidence for all of it. The sections are left as they
+> were written, because correcting someone else's analysis in their own words would mean
+> guessing what they would now say.
+
 > **Last reviewed:** 2026-10-30 · **Last updated:** 2026-11-03 · **Change:** minor (English and German interface, #15; previous: trivial (run alternate language and reflection transforms survive saves; reused slide contents scale to the destination, picker thumbnails remain a gap; previous: trivial (locked No Fill and no-outline click-through regression coverage added; No Fill hit-testing follows resolved fill instead of the presence of a style (#1621); scores unchanged))) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
 > **Last reviewed:** 2026-10-30 · **Last updated:** 2026-11-09 · **Change:** minor (legacy `.ppt` import landed; its entry lists what it leaves out; previous: trivial (workflow-breaking regression fixed: Ctrl+C/X/V use the system clipboard again; #1414 to re-test on Windows; previous: trivial, run alternate language and reflection transforms survive saves; reused slide contents scale to the destination, picker thumbnails remain a gap; previous: trivial (locked No Fill and no-outline click-through regression coverage added; No Fill hit-testing follows resolved fill instead of the presence of a style (#1621); scores unchanged))) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
 
@@ -146,6 +155,11 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Estimate:** 5–8 h (vector paths, fills and text through the PDF writer). **Beta blocker.**
 
 ### No printing
+> **Out of date, checked 2026-12-10.** There is a 392-line print pane offering Full
+> Page Slides, Notes Pages and handouts at 1, 2, 3, 4, 6 and 9 per page, with slide
+> scope and ranges, printing through a PDF handed to the system viewer. It landed
+> after this file was written. Only the outline layout is absent. "PR #66" is the
+> original project's numbering, not ours. See `docs/known-issues.md`.
 - **Evidence:** checklist row "Print" is missing; PR #66 (browser print) is open.
 - **Impact:** handouts and speaker notes are printed in many workplaces.
 - **Estimate:** 5–8 h (print through the PDF path and each OS's print dialog). **Beta blocker.**

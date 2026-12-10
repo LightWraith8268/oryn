@@ -419,7 +419,7 @@ when bisecting a failure later. Changing it is one line (group by
 `github.ref` on pushes too, and cancel in progress), and it is the owner's to
 make now that the cost has a number: this session alone queued five runs.
 
-## The inherited checklist understates the code, in at least five rows
+## The inherited checklist understates the code, in at least six rows
 
 The worry about the published figure was that it might be too high. Checking it
 turned up the opposite, which is worth as much care.
@@ -436,8 +436,25 @@ upstream history, five of the fifteen do not describe the code we have:
 | Handout and Notes masters | `view.handoutMaster`, `handout.placeholders`, 510 lines | Landed 2026-10-26, twelve days *after* the scoring. Stale, not wrong |
 | Print (slides, handouts, notes, outline) | A 392-line print pane: Full Page Slides, Notes Pages, handouts at 1, 2, 3, 4, 6 and 9 per page, slide scope and ranges, printed through a PDF handed to the system viewer | Landed after the scoring. Three of the four the row names are there; only outline is not |
 
+A sixth, found later the same way: **Equations** is marked Missing, and the
+document model carries an inline equation run that keeps the OMML as XML with
+its linear form as text (`deck/crates/model/src/text.rs:580`), which
+`deck/crates/pptx/src/convert.rs:804` maps in both directions. A deck with
+equations in it opens, saves and keeps them. There is no equation editor and
+no mathematical typesetting, so the row is partial, not missing — the
+difference matters to anyone deciding whether opening a file here will lose
+their work.
+
 So the 84% is a floor rather than a ceiling, and `docs/gaps.md` still carries a
 section saying there is no printing.
+
+The rows that are right are worth naming too, because they show the house rule
+working. Password protection is marked Missing, and
+`deck/crates/engine/src/cmd/file.rs:169` detects such a file and refuses it
+with a message that says exactly what it cannot do and that it cannot do it
+*yet*. Insert screenshot, .odp and screen recording are absent with nothing
+pretending otherwise; `file.rs:505` names `.odp` and `.svg` as extensions the
+application does not write.
 
 **Nothing here was re-scored.** `cargo xtask parity` computes the summary from
 the rows, and the house rule is that a parity number is never hand-edited up —
@@ -462,3 +479,95 @@ and looked like an answer. `git fetch --unshallow upstream-deckcraft` fixes it:
 16 MB, 3,126 commits, and `.git` grows from 6 to 22 MB. Worth knowing, because
 `docs/upstream.md` rests its case for never renaming a directory on exactly
 this history being minable, and until now it was not.
+
+## The checklist is eight weeks behind the code, and its denominator is not PowerPoint
+
+The checklist was scored on 2026-10-14. The fork was taken on 2026-12-09.
+Between those dates, 33 command files were added under
+`crates/engine/src/cmd/` upstream — some are splits of files that already
+existed, several are features. The checklist saw none of it.
+
+The clearest case is SmartArt, which the summary table scores at **50%** and
+whose two rows are both marked Partial. What is actually in the tree:
+
+- 16 commands: insert, text pane, edit text, add and remove shape, promote,
+  demote, change layout, convert to and from text, convert to shapes, insert
+  picture in diagram, styles, change colours.
+- 28 layouts — list, blockList, hBulletList, process, chevron,
+  verticalProcess, stepUp, cycle, blockCycle, radial, hierarchy, pyramid,
+  invertedPyramid, matrix, titledMatrix, pictureList, pictureCaption,
+  pictureProcess, pictureHList, timeline, venn, target, textCycle,
+  continuousCycle, horizontalHierarchy, gridMatrix, gear, funnel.
+- 9 styles: flat, subtle, intense, outline, polished, inset, cartoon, powder,
+  brick.
+- 2,377 lines, in seven files that all landed after the scoring date.
+
+The row reads "Insert SmartArt (lists, processes, cycles, hierarchy)". All four
+are there, along with twenty-four more.
+
+### The denominator is upstream's list, not Microsoft's
+
+Photo Album is 909 lines and a full command — pictures or a dialogue, seven
+layouts, three frame styles, captions, greyscale, a theme. PowerPoint has the
+feature. **The checklist has no row for it.**
+
+That matters for how the figure is read. "84% of PowerPoint" is really 84% of
+the 191 rows someone else chose to write down, and those rows are not a
+complete map of PowerPoint — they miss at least one feature this application
+implements, so they presumably miss others it does not. A percentage is only
+as honest as its denominator, and this one is inherited too.
+
+### Searching the checklist is easy to get wrong
+
+Three "no row for this" findings in the first pass were false, from one
+mistake: `grep -E` was given `a\|b`, where `\|` is a literal pipe rather than
+alternation, so the pattern matched nothing and the empty result read as an
+answer. Slide size, East Asian text, freeform tools and edit points all have
+rows. Photo Album has none, and that survived the recheck because it was found
+with basic regex, where `\|` *is* alternation.
+
+Two rules, then, for anyone extending this work. Alternate with `|` under `-E`
+and `\|` without it, and never read an empty result as a finding until the same
+question has been asked a second way. A search that fails looks exactly like a
+search that succeeded and found nothing.
+
+One row to look at, found on the way and not resolved: Edit points is marked
+Partial, and `shape.editPoints`, `shape.points` and `shape.segmentType` exist
+over 250 lines, with straight and curved segments. Whether that is complete is
+the kind of judgement a person makes with the mouse.
+
+## Inserting an SVG succeeds and draws a grey box with an X
+
+`SVG pictures` is marked Missing, and that is accurate: the decoder in
+`deck/crates/render/src/images.rs` handles BMP, GIF, JPEG, PNG, TIFF and WebP,
+and nothing rasterises SVG. What is not accurate is what happens when you try.
+
+- `deck/crates/engine/src/cmd/insert/picture.rs:73` recognises an SVG, by
+  extension or by `<svg` in the first 512 bytes, and types it
+  `image/svg+xml`.
+- `deck/crates/engine/src/cmd/insert/album.rs:329` goes further: its check
+  rejects anything `decode_image` cannot read, *unless* the content type is
+  `image/svg+xml`, which short-circuits the test. An SVG passes a check whose
+  purpose is to reject pictures that cannot be drawn.
+- At paint time `deck/crates/render/src/paint.rs:213` cannot decode it and
+  calls `missing`, which fills the box light grey and strokes a diagonal cross
+  through it.
+
+So the command reports success, automation sees success, and the slide shows a
+broken-image marker. The renderer is being honest; the insert path is not. The
+house rule is that partial behaviour is never presented as success, in the
+interface and in automation results alike.
+
+Two ways to settle it, and the choice is a product decision rather than a
+cleanup:
+
+1. Refuse an SVG at insert, with a message that names the format and says it
+   is not supported yet. Honest immediately, and it takes away something that
+   currently half-works — a placeholder does hold the position and the crop
+   for a file you mean to convert.
+2. Rasterise it, which makes the row Done and adds a dependency (`resvg` is
+   Mozilla Public Licence 2.0, compatible with GPL-3.0-or-later, so this is
+   open to us).
+
+Left alone deliberately: option 1 removes a capability and option 2 adds a
+dependency, and neither is an agent's call at three in the morning.

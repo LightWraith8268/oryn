@@ -480,6 +480,12 @@ function parity() {
   still hold &mdash; and &ldquo;should&rdquo; is doing real work in that sentence. Rows get
   re-scored as the features behind them are touched, and the month of real use below is the
   test that does not inherit.</p>
+  <p>Two things found while checking it, both worth saying. The figure is a floor rather than a
+  ceiling: five rows marked missing describe features the code has, because two landed after
+  the scoring and three were simply mis-scored. And the denominator is inherited as well
+  &mdash; it is 191 rows someone else chose to write down, not a complete map of PowerPoint.
+  One feature this application ships, Photo Album, has no row at all. A percentage is only as
+  honest as the list it divides by.</p>
 </section>
 
 <section class="app-sec">
