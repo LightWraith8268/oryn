@@ -57,6 +57,12 @@ fn fixture() -> tempfile::TempDir {
         b"craft = { git = \"https://github.com/storytold/craft-libs\", rev = \"82ae5969349f2f70175011e01983eea32e4ae905\" }\n",
     );
     write(root, ".coderabbit.yaml", b"reviews: true\n");
+    write(
+        root,
+        "AGENTS.md",
+        b"You MUST NOT read GPL, LGPL or AGPL source.\nGit dependencies SHOULD come only from storytold.\n",
+    );
+    write(root, "CLAUDE.md", b"@AGENTS.md\n");
 
     dir
 }
@@ -101,6 +107,22 @@ fn trademarked_assets_and_upstream_tooling_are_removed() {
 
     assert!(!root.join("docs/brand").exists(), "brand dir must be gone");
     assert!(!root.join(".coderabbit.yaml").exists());
+}
+
+/// Upstream's agent rules bind agents to another organisation's review process
+/// and forbid reading GPL source, which would forbid working on this project.
+/// Rewriting their tokens would leave rules pointing at repositories that do
+/// not exist, so they are deleted outright and replaced by Oryn's own.
+#[test]
+fn upstream_agent_governance_is_deleted_not_rewritten() {
+    let dir = fixture();
+    let root = dir.path();
+    let (rules, globs) = load_manifest(&manifest_path()).unwrap();
+    let plan = build_plan(&read_tree(root).unwrap(), &rules, &globs);
+    apply_plan(root, &plan, &rules).unwrap();
+
+    assert!(!root.join("AGENTS.md").exists(), "upstream AGENTS.md must be gone");
+    assert!(!root.join("CLAUDE.md").exists(), "upstream CLAUDE.md must be gone");
 }
 
 #[test]

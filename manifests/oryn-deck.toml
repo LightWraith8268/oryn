@@ -50,6 +50,15 @@ delete_globs = [
   ".github/workflows/packaging-lint.yml",
   ".github/workflows/ci.yml",
   ".github/workflows/release.yml",
+  # Upstream's agent governance. Deleted rather than rewritten: it binds agents
+  # to RFCs in storytold/craft-contrib, to dependencies from storytold only, and
+  # to PRs into that org, and its clean-room rule forbids reading GPL source,
+  # which would forbid working on Oryn at all. Rewriting the tokens inside it
+  # would leave rules pointing at repositories that do not exist. Oryn's own
+  # AGENTS.md replaces it; the useful per-repository technical notes are carried
+  # over there by hand.
+  "AGENTS.md",
+  "CLAUDE.md",
 ]
 
 # Applied to file contents.
