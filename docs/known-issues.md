@@ -792,3 +792,31 @@ The screenshot looked exactly like a change that did not work. The rule was
 confirmed by injecting it into the live page and watching the list stack, then
 left in the source where it belongs. Sixth tonight, same shape as the others:
 the way the answer arrived was broken, not the answer.
+
+## The presenter window forgot which display it was put on
+
+The checklist has presenter view as Partial, and checking it found notes,
+a pausable timer and a next-slide preview all present, in a window of their
+own. What was missing is smaller than "a second display" and more annoying:
+the window did not remember where it had been put.
+
+The application already counts displays. `app/playback.rs:13` opens presenter
+view only when there are two or more, which is what PowerPoint does and for a
+good reason given in the comment: on one display the two windows cover each
+other, and the compositor stops pacing whichever ends up behind. The window
+is also built with `opens_over_full_screen`, so it stands beside a full-screen
+show rather than becoming a layer over it.
+
+What it lacked was a save key. The shell keeps a window's place and size
+across runs under one, and caps a saved place to the work area of a monitor
+that still exists, so unplugging the second display cannot open it off the
+edge of the first. The second document window has used this since before the
+fork; the presenter window now uses it too, under
+`oryn_deck_ui_egui.presenter_view`.
+
+**Not verified on two displays.** This machine has one, and the control
+channel cannot move an operating-system window, so what was checked is that it
+compiles, that the eighteen presenter tests pass, and that it is the same call
+the second document window already makes. The row stays Partial: nothing yet
+*puts* the window on the other display by itself, which is what would finish
+it.

@@ -4,7 +4,7 @@ use crate::presenter::{Command, Preview, Snapshot, SnapshotDelta};
 use crate::presenter_view::{NextPic, PresenterModel, PreviewPic, presenter_body, slide_aspect};
 use craft::behavior::kurbo::{Point, Rect, Size};
 use craft::i18n::Word;
-use craft::ui::contract::{Politeness, Show as _};
+use craft::ui::contract::{Politeness, SaveKey, Show as _};
 use craft::ui::notices::{Notice, NoticeAction, NoticeLayout};
 use craft::ui::runtime::commands::{CommandRef, CommandSet as _};
 use craft::ui::runtime::env::Env;
@@ -142,6 +142,12 @@ pub(super) fn presenter_pass(ui: &mut Ui, app: &mut crate::SlideApp, show: &mut 
                 .overlay(|overlay| overlay.size(egui::vec2(1100.0, 700.0)).body_scroll(false))
                 .takes_unfocused_keys()
                 .opens_over_full_screen()
+                // A presenter puts this window on the display the audience cannot see, and wants
+                // it there again next time. Without a key it opens wherever the system decides,
+                // which on two displays is usually on top of the show. The shell caps a saved
+                // place to the work area of a monitor that still exists, so unplugging the second
+                // display does not open it off the edge of the first.
+                .remember(SaveKey::new("oryn_deck_ui_egui.presenter_view"))
                 .show(ui, |ui, cx| {
                     if !craft::ui::runtime::measure::active(ui.ctx()) {
                         viewport = Some(ui.ctx().viewport_id());
