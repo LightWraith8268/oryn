@@ -629,7 +629,9 @@ mod tests {
         // One MIME type covers all three PowerPoint 97-2003 extensions.
         let mime_exts = |m: &str| -> Option<&[&str]> {
             Some(match m {
-                "application/x-oryn-deck" => &["oryndeck"],
+                // The type the package declares inside itself, which every
+                // platform's declaration now names; see crates/container.
+                "application/vnd.orynapps.oryn-deck+zip" => &["oryndeck"],
                 "application/vnd.openxmlformats-officedocument.presentationml.presentation" => &["pptx"],
                 "application/vnd.openxmlformats-officedocument.presentationml.template" => &["potx"],
                 "application/vnd.openxmlformats-officedocument.presentationml.slideshow" => &["ppsx"],

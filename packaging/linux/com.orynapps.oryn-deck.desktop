@@ -10,5 +10,5 @@ Terminal=false
 StartupNotify=true
 StartupWMClass=com.orynapps.oryn-deck
 Categories=Office;Presentation;
-MimeType=application/x-oryn-deck;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.openxmlformats-officedocument.presentationml.template;application/vnd.openxmlformats-officedocument.presentationml.slideshow;application/vnd.ms-powerpoint;
+MimeType=application/vnd.orynapps.oryn-deck+zip;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.openxmlformats-officedocument.presentationml.template;application/vnd.openxmlformats-officedocument.presentationml.slideshow;application/vnd.ms-powerpoint;
 Keywords=presentation;slides;slide show;deck;pptx;keynote;powerpoint;

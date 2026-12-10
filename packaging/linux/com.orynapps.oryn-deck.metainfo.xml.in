@@ -56,7 +56,7 @@
   </supports>
   <provides>
     <binary>oryn-deck</binary>
-    <mediatype>application/x-oryn-deck</mediatype>
+    <mediatype>application/vnd.orynapps.oryn-deck+zip</mediatype>
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>

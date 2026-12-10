@@ -59,7 +59,7 @@
 
         <!-- .oryndeck: Oryn Deck's own format. -->
         <ProgId Id="Oryn Deck.Presentation" Description="Oryn Deck Presentation" Icon="DeckcraftExe" IconIndex="0">
-          <Extension Id="oryn-deck" ContentType="application/x-oryn-deck">
+          <Extension Id="oryn-deck" ContentType="application/vnd.orynapps.oryn-deck+zip">
             <Verb Id="open" Command="Open" TargetFile="DeckcraftExe" Argument="&quot;%1&quot;" />
           </Extension>
         </ProgId>

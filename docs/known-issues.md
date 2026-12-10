@@ -23,6 +23,20 @@ Nothing else about the container changed: the golden package has the same
 seven entries, in the same order, with the same bytes apart from those two
 fields.
 
+## Fixed: the nightly Flatpak claimed to be the stable application
+
+`flatpak-bundle.sh` builds the nightly bundle by rewriting the stable
+manifest's application id. The pattern it matched on was written out in full,
+and the rebrand rewrote the half of it that was a product name, leaving a
+pattern that matched nothing. The nightly manifest kept `id:
+com.orynapps.oryn-deck` and installed files under that name, while the staging
+step beside it had already renamed them to the nightly's — so the bundle
+either failed on a missing file or installed over the stable application. The
+script's own check covered three lines of the manifest, none of them the id.
+
+The pattern is built from the id variable now, so a rename cannot break it
+again, and the check covers the id.
+
 ## Upstream's identity reaches users through the dependency
 
 **Status:** real, unfixable here. Needs craft-libs forked.

@@ -1,9 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-oryn-deck">
+  <!-- The type a package declares inside itself, so the desktop and the file
+       agree on what it is. `application/x-oryn-deck` was the registered name
+       before the container was forked; it stays as an alias so associations
+       made under it keep working. -->
+  <mime-type type="application/vnd.orynapps.oryn-deck+zip">
     <comment>Oryn Deck presentation</comment>
+    <alias type="application/x-oryn-deck"/>
     <sub-class-of type="application/zip"/>
     <glob pattern="*.oryndeck"/>
     <icon name="com.orynapps.oryn-deck"/>
+    <!-- A package carries its media type as the first, stored member, so a file
+         is recognised by what it contains and not only by its name. Offset 30 is
+         where that member's name begins in a local file header with no extra
+         field, which is how the package is written. -->
+    <magic priority="60">
+      <match type="string" value="PK\003\004" offset="0">
+        <match type="string" value="mimetypeapplication/vnd.orynapps.oryn-deck+zip" offset="30"/>
+      </match>
+    </magic>
   </mime-type>
 </mime-info>

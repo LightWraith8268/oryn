@@ -155,7 +155,7 @@
         <key>public.filename-extension</key>
         <array><string>oryndeck</string></array>
         <key>public.mime-type</key>
-        <array><string>application/x-oryn-deck</string></array>
+        <array><string>application/vnd.orynapps.oryn-deck+zip</string></array>
       </dict>
     </dict>
   </array>

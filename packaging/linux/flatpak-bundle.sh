@@ -89,13 +89,18 @@ if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
     "$WORK/stage/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png"
   # Flatpak starts `command`, and the desktop entry's Exec names the same launcher; the GUI sits
   # beside it in /app/bin, where the launcher looks first.
-  sed -e "s|ai\.storyteller\.oryndeck|$FLATPAK_ID|g" \
+  # Every id and file name in the template carries $APP_ID; the nightly bundle must carry
+  # $FLATPAK_ID instead or it installs over the stable app. The pattern is built from
+  # $APP_ID rather than written out, because a literal here once survived a rename of the
+  # id only half-rewritten, matched nothing, and left the nightly manifest claiming to be
+  # the stable application. The check below now covers the id for the same reason.
+  sed -e "s|${APP_ID//./\\.}|$FLATPAK_ID|g" \
       -e 's|^command: oryn-deck$|command: oryn-deck-nightly|' \
       -e 's|^      - install -Dm755 bin/oryn-deck /app/bin/oryn-deck$|      - install -Dm755 bin/oryn-deck-bin /app/bin/oryn-deck-bin\n      - install -Dm755 bin/oryn-deck-nightly /app/bin/oryn-deck-nightly|' \
       -e 's|<binary>oryn-deck</binary>|<binary>oryn-deck-nightly</binary>|' \
       "$HERE/flatpak/$APP_ID.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
   # A template change must fail here, not as a bundle whose menu entry cannot find a program.
-  for expected in 'command: oryn-deck-nightly' \
+  for expected in "id: $FLATPAK_ID" 'command: oryn-deck-nightly' \
     '      - install -Dm755 bin/oryn-deck-bin /app/bin/oryn-deck-bin' \
     '      - install -Dm755 bin/oryn-deck-nightly /app/bin/oryn-deck-nightly'; do
     grep -qxF "$expected" "$WORK/$FLATPAK_ID.yml" || {
