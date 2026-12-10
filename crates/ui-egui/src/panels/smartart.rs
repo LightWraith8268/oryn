@@ -17,7 +17,7 @@ struct LineAction {
 /// SmartArt Text Pane: one line per node, indented by level. Enter adds a line after, Tab and
 /// Shift+Tab demote and promote, Backspace in an empty line removes it.
 pub(super) fn smartart(app: &mut SlideApp, ui: &mut Ui) {
-    let Some((gid, d)) = app.session.active().and_then(deckcraft_engine::cmd::smartart::selected) else {
+    let Some((gid, d)) = app.session.active().and_then(oryn_deck_engine::cmd::smartart::selected) else {
         Text::new(tl!("Select a Diagram graphic to edit its text.")).show(ui);
         return;
     };

@@ -2,8 +2,8 @@
 //! their options arrow.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use deckcraft_engine::Session;
-use deckcraft_model::{LayoutId, ShapeId};
+use oryn_deck_engine::Session;
+use oryn_deck_model::{LayoutId, ShapeId};
 use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;

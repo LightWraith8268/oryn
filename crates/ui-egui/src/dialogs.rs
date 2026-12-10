@@ -49,7 +49,7 @@ mod zoom;
 
 pub use about::version_line;
 #[cfg(test)]
-// PLAN: assumed hyperlink::current_link_of(Option<&deckcraft_engine::DocState>) -> craft::text::ui::hyperlink::CurrentLink (dialogs-w9)
+// PLAN: assumed hyperlink::current_link_of(Option<&oryn_deck_engine::DocState>) -> craft::text::ui::hyperlink::CurrentLink (dialogs-w9)
 use hyperlink::{common_click, current_link_of, link_covering};
 pub use language::selected_language;
 

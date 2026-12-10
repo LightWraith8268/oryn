@@ -15,7 +15,7 @@ fn new_presentation_is_valid() {
     let s = &p.slides[0];
     let (m, l) = p.master_for(s).unwrap();
     assert_eq!(l.unwrap().kind, LayoutType::Title);
-    assert_eq!(m.theme.name, "DeckCraft");
+    assert_eq!(m.theme.name, "Oryn Deck");
     // Title slide has a centred title and a subtitle.
     let kinds: Vec<_> = s.shapes.iter().filter_map(|x| x.ph_type()).collect();
     assert_eq!(kinds, vec![PhType::CtrTitle, PhType::SubTitle]);
@@ -211,7 +211,7 @@ fn hyperlinked_runs_take_the_theme_hyperlink_look() {
     });
     assert_eq!(resolve::run(&ctx, title, &para, &RunProps { link: slide, ..Default::default() }).fill, hlink);
     // The run's own colour and underline win; u="none" removes the underline.
-    let red = Some(Fill::solid(ColorRef::rgb(deckcraft_color::Rgba::rgb(255, 0, 0))));
+    let red = Some(Fill::solid(ColorRef::rgb(oryn_deck_color::Rgba::rgb(255, 0, 0))));
     let own = RunProps { link: link.clone(), fill: red.clone(), underline: Some("none".into()), ..Default::default() };
     let r = resolve::run(&ctx, title, &para, &own);
     assert_eq!((r.fill, r.underline.as_deref()), (red, Some("none")));
@@ -252,7 +252,7 @@ fn linked_text_stays_readable_on_accent_filled_shapes_in_builtin_themes() {
 #[test]
 fn other_themes_keep_their_hyperlink_colour_on_any_fill() {
     use crate::text::{Action, Hyperlink};
-    use deckcraft_color::Rgba;
+    use oryn_deck_color::Rgba;
 
     // An opened deck's own theme, here under a built-in name, with a link the colour of Accent 1.
     let mut p = Presentation::default();
@@ -284,7 +284,7 @@ fn a_hyperlink_colour_the_user_picked_is_kept_with_built_in_accents() {
     let mut p = Presentation::default();
     let colors = &mut std::sync::Arc::make_mut(&mut p.masters[0]).theme.colors;
     let accent = colors.get(SchemeSlot::Accent1);
-    colors.set(SchemeSlot::Hlink, deckcraft_color::Rgba::rgb(accent.r ^ 1, accent.g, accent.b));
+    colors.set(SchemeSlot::Hlink, oryn_deck_color::Rgba::rgb(accent.r ^ 1, accent.g, accent.b));
     let ctx = Ctx::for_slide(&p, &p.slides[0]).unwrap();
     let shape = Shape { style: Some(ShapeStyle::accent(SchemeSlot::Accent1)), ..Default::default() };
     let link = RunProps {
@@ -305,7 +305,7 @@ fn a_hyperlink_colour_the_user_picked_is_kept_with_built_in_accents() {
 #[test]
 fn linked_text_uses_opaque_highlight_as_its_background() {
     use crate::text::{Action, Hyperlink};
-    use deckcraft_color::Rgba;
+    use oryn_deck_color::Rgba;
 
     let p = Presentation::default();
     let ctx = Ctx::for_slide(&p, &p.slides[0]).unwrap();
@@ -329,7 +329,7 @@ fn linked_text_uses_opaque_highlight_as_its_background() {
 #[test]
 fn translucent_highlight_keeps_the_theme_hyperlink_colour() {
     use crate::text::{Action, Hyperlink};
-    use deckcraft_color::Rgba;
+    use oryn_deck_color::Rgba;
 
     let p = Presentation::default();
     let ctx = Ctx::for_slide(&p, &p.slides[0]).unwrap();
@@ -353,7 +353,7 @@ fn translucent_highlight_keeps_the_theme_hyperlink_colour() {
 #[test]
 fn automatic_hyperlink_ink_rejects_transparent_theme_colours() {
     use crate::text::{Action, Hyperlink};
-    use deckcraft_color::Rgba;
+    use oryn_deck_color::Rgba;
 
     for alpha in [0, 128] {
         for transparent_hlink in [false, true] {
@@ -507,7 +507,7 @@ fn only_web_and_mail_links_are_safe_to_open() {
 
 #[test]
 fn colour_alpha_follows_alpha_mod_and_off() {
-    use deckcraft_color::{ColorTransform, Rgba};
+    use oryn_deck_color::{ColorTransform, Rgba};
     let base = || ColorRef::rgb(Rgba::rgb(1, 2, 3));
     let mod_half = base().with(ColorTransform::AlphaMod(50000));
     assert!((mod_half.alpha() - 0.5).abs() < 1e-9, "{}", mod_half.alpha());

@@ -13,7 +13,7 @@ use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::runtime::commands::{CommandRef, CommandState, Commands as _, EditCommands};
 use craft::ui::runtime::env::{Env, Label};
 use craft::ui::tile_grid::{CaptionPlace, ColumnRule, GridEvent, HeaderScroll, PictureEdge, TailRow, Tile, TileGrid, TileGroup, TileMark};
-use deckcraft_engine::Target;
+use oryn_deck_engine::Target;
 use egui::{Response, Ui};
 use serde_json::json;
 
@@ -93,7 +93,7 @@ pub(crate) fn body(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>) {
         })
         .collect();
     let tail = [TailRow::new(NEW_SLIDE, words.new_slide.clone())];
-    let source = keyed(&doc.slides, |slide: &std::sync::Arc<deckcraft_model::Slide>| u64::from(slide.id.0));
+    let source = keyed(&doc.slides, |slide: &std::sync::Arc<oryn_deck_model::Slide>| u64::from(slide.id.0));
     // Measuring does not consume app requests. A real pass takes the reveal once; a second pass only applies its own events.
     let reveal = if craft::ui::runtime::measure::active(ui.ctx()) { None } else { app.slide_reveal.take().map(|id| u64::from(id.0)) };
     cx.publish(EditCommands::SelectAll, CommandState::new().enabled(!doc.slides.is_empty()));
@@ -366,7 +366,7 @@ fn master_list(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>) {
 #[cfg(test)]
 mod tests {
     use craft::ui::runtime::env::WordSet as _;
-    use deckcraft_engine::{DocState, Session};
+    use oryn_deck_engine::{DocState, Session};
     use egui::accesskit::Role;
     use egui::{Event, Modifiers, MouseWheelSource, MouseWheelUnit, Pos2, Rect, vec2};
     use egui_kittest::Harness;
@@ -540,7 +540,7 @@ mod tests {
     }
 
     /// The slide menu's Hide/Show row acts on every selected slide, as the ribbon's toggle does: a mixed selection
-    /// hides, and one click covers the whole selection in a single undo step (deckcraft#2553).
+    /// hides, and one click covers the whole selection in a single undo step (oryn-deck#2553).
     #[test]
     fn the_slide_menu_hides_and_shows_every_selected_slide() -> Result<(), String> {
         let words = ThumbWords::english();

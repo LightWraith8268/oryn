@@ -3,12 +3,12 @@
 use std::io::{Cursor, Read, Write};
 
 use craft_xml::Local;
-use deckcraft_model::{Presentation, defaults};
+use oryn_deck_model::{Presentation, defaults};
 
 const PRESENTATION: &str = "ppt/presentation.xml";
 
 fn imported_with_style(style_xml: &str) -> Presentation {
-    let base = deckcraft_pptx::export(&defaults::new_presentation(None)).expect("author fixture");
+    let base = oryn_deck_pptx::export(&defaults::new_presentation(None)).expect("author fixture");
     let mut original = zip::ZipArchive::new(Cursor::new(base)).expect("open fixture package");
     let mut fixture = zip::ZipWriter::new(Cursor::new(Vec::new()));
     for i in 0..original.len() {
@@ -27,13 +27,13 @@ fn imported_with_style(style_xml: &str) -> Presentation {
         }
     }
     let bytes = fixture.finish().expect("finish fixture package").into_inner();
-    deckcraft_pptx::import(&bytes).expect("import authored fixture")
+    oryn_deck_pptx::import(&bytes).expect("import authored fixture")
 }
 
 fn assert_empty_after_two_saves(mut presentation: Presentation) {
     assert!(presentation.default_text_style.is_empty(), "the imported style begins empty");
     for save in 1..=2 {
-        let bytes = deckcraft_pptx::export(&presentation).expect("save PPTX");
+        let bytes = oryn_deck_pptx::export(&presentation).expect("save PPTX");
         let mut package = zip::ZipArchive::new(Cursor::new(&bytes)).expect("open saved package");
         let mut xml = Vec::new();
         package.by_name(PRESENTATION).expect("presentation part").read_to_end(&mut xml).expect("read presentation XML");
@@ -42,7 +42,7 @@ fn assert_empty_after_two_saves(mut presentation: Presentation) {
             document.child(Local("defaultTextStyle")).is_none_or(|style| style.elements().next().is_none()),
             "save {save} must not add inherited text formatting to an empty presentation style"
         );
-        presentation = deckcraft_pptx::import(&bytes).expect("reopen PPTX");
+        presentation = oryn_deck_pptx::import(&bytes).expect("reopen PPTX");
         assert!(presentation.default_text_style.is_empty(), "reopen {save} must retain the empty style");
     }
 }
@@ -67,8 +67,8 @@ fn authored_presentation_text_styles_survive_two_saves() {
     for mut presentation in [imported, new_deck] {
         let expected = presentation.default_text_style.clone();
         for _ in 0..2 {
-            let bytes = deckcraft_pptx::export(&presentation).expect("save authored style");
-            presentation = deckcraft_pptx::import(&bytes).expect("reopen authored style");
+            let bytes = oryn_deck_pptx::export(&presentation).expect("save authored style");
+            presentation = oryn_deck_pptx::import(&bytes).expect("reopen authored style");
             assert_eq!(presentation.default_text_style, expected);
         }
     }

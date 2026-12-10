@@ -9,7 +9,7 @@ use craft::ui::pickers::Select;
 use craft::ui::runtime::env::{LengthUnits, UnitKind};
 use craft::ui::sections::Section;
 use craft::ui::text::{AltText, AltTextField, NumberField, StepArrows};
-use deckcraft_geom::Unit;
+use oryn_deck_geom::Unit;
 use egui::Ui;
 use serde_json::json;
 
@@ -17,11 +17,11 @@ use crate::SlideApp;
 use crate::panels::run;
 
 /// Shows size, rotation, scale, position and alt text in the user's measurement units.
-pub(super) fn tab(app: &mut SlideApp, ui: &mut Ui, sh: &deckcraft_model::Shape, uid: u64) {
+pub(super) fn tab(app: &mut SlideApp, ui: &mut Ui, sh: &oryn_deck_model::Shape, uid: u64) {
     let Some(state) = app.session.active() else { return };
     let selected = state.selected_shapes();
     let single = selected.len() == 1;
-    let x = deckcraft_engine::cmd::xfrm_of(&state.doc, &state.selection, sh);
+    let x = oryn_deck_engine::cmd::xfrm_of(&state.doc, &state.selection, sh);
     // Agreement is independent: [a, b] and [true, true] must keep the shared decorative flag.
     let text = if selected.iter().all(|shape| shape.descr == sh.descr) { Mixed::Same(sh.descr.clone()) } else { Mixed::Mixed };
     let decorative = if selected.iter().all(|shape| shape.decorative == sh.decorative) { Mixed::Same(sh.decorative) } else { Mixed::Mixed };

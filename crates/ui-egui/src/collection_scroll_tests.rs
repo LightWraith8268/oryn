@@ -3,8 +3,8 @@
 //! every task pane and every File page over a deck whose selection brings up the contextual tabs, and draws each, so a
 //! collection put back into a scrolling body fails here.
 
-use deckcraft_engine::Session;
-use deckcraft_model::ShapeId;
+use oryn_deck_engine::Session;
+use oryn_deck_model::ShapeId;
 use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -16,12 +16,12 @@ use crate::{Services, SlideApp};
 /// returns their ids.
 fn harness() -> (Harness<'static, SlideApp>, Vec<ShapeId>) {
     let mut s = Session::new();
-    deckcraft_engine::sample::open_sample(&mut s).unwrap();
-    let png = deckcraft_render::Image { width: 2, height: 2, pixels: [255, 0, 0, 255].repeat(4) }.to_png();
+    oryn_deck_engine::sample::open_sample(&mut s).unwrap();
+    let png = oryn_deck_render::Image { width: 2, height: 2, pixels: [255, 0, 0, 255].repeat(4) }.to_png();
     let mut slides = Vec::new();
     for (cmd, params) in [
         ("shape.insert", json!({"preset": "rect", "rect": [100.0, 100.0, 200.0, 120.0]})),
-        ("insert.picture", json!({"data": deckcraft_engine::cmd::base64_encode(&png), "name": "a.png", "rect": [100, 100, 400, 200]})),
+        ("insert.picture", json!({"data": oryn_deck_engine::cmd::base64_encode(&png), "name": "a.png", "rect": [100, 100, 400, 200]})),
         ("insert.table", json!({"rows": 2, "cols": 2, "rect": [80, 80, 600, 160]})),
         ("insert.smartArt", json!({"kind": "process", "items": ["Plan", "Build", "Ship"]})),
         ("insert.chart", json!({})),

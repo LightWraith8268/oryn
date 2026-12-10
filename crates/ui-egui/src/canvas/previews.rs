@@ -6,7 +6,7 @@ use craft::ui::canvas::ToolContext;
 use craft::ui::canvas_controls::{Marquee, MarqueeLook, SmartGuides, SmartLine};
 use craft::ui::primitives::{DataWidth, Draw, HandleShape, PaintShape, StrokeWidth};
 use craft::ui::style::DataColor;
-use deckcraft_engine::ToolKind;
+use oryn_deck_engine::ToolKind;
 
 use super::handles::paint_handle;
 use crate::SlideApp;
@@ -41,11 +41,11 @@ pub(crate) fn paint(draw: &Draw<'_>, cx: &ToolContext<'_>, app: &SlideApp) {
     let path = &tool.path_preview;
     if path.len() > 1 {
         let points = if tool.path_smooth && path.len() > 2 {
-            let data = deckcraft_engine::cmd::shape::freeform_path(path, false, true);
-            let outline = deckcraft_render::parse_path(&data);
+            let data = oryn_deck_engine::cmd::shape::freeform_path(path, false, true);
+            let outline = oryn_deck_render::parse_path(&data);
             let mut points = Vec::new();
-            deckcraft_geom::preset_flatten(&outline, &mut |element| match element {
-                deckcraft_geom::PathEl::MoveTo(p) | deckcraft_geom::PathEl::LineTo(p) => points.push(view.to_screen(p)),
+            oryn_deck_geom::preset_flatten(&outline, &mut |element| match element {
+                oryn_deck_geom::PathEl::MoveTo(p) | oryn_deck_geom::PathEl::LineTo(p) => points.push(view.to_screen(p)),
                 _ => {}
             });
             points
@@ -69,7 +69,7 @@ pub(crate) fn paint(draw: &Draw<'_>, cx: &ToolContext<'_>, app: &SlideApp) {
         && let ToolKind::Ink { color, width, mode } = &tool.kind
     {
         let points = &tool.ink_preview;
-        let legacy = deckcraft_engine::model::ink_pressure_is_legacy(points);
+        let legacy = oryn_deck_engine::model::ink_pressure_is_legacy(points);
         let color = DataColor::new(egui::Color32::from_rgba_unmultiplied(color.r, color.g, color.b, color.a));
         let stroke = |draw: &Draw<'_>| {
             if legacy || mode == "highlighter" {
@@ -79,8 +79,8 @@ pub(crate) fn paint(draw: &Draw<'_>, cx: &ToolContext<'_>, app: &SlideApp) {
             } else {
                 for pair in points.windows(2) {
                     let [a, b] = pair else { continue };
-                    let wa = deckcraft_engine::model::ink_sample_width(*width, a.2, legacy);
-                    let wb = deckcraft_engine::model::ink_sample_width(*width, b.2, legacy);
+                    let wa = oryn_deck_engine::model::ink_sample_width(*width, a.2, legacy);
+                    let wb = oryn_deck_engine::model::ink_sample_width(*width, b.2, legacy);
                     let width = ((wa + wb) * 0.5 * view.zoom.abs()).max(1.0) as f32;
                     let path = vec![view.to_screen(Point::new(a.0, a.1)), view.to_screen(Point::new(b.0, b.1))];
                     draw.stroke(&PaintShape::Path(path), DataWidth::points(width), color);
@@ -95,7 +95,7 @@ pub(crate) fn paint(draw: &Draw<'_>, cx: &ToolContext<'_>, app: &SlideApp) {
     }
 }
 
-fn paint_shape(draw: &Draw<'_>, view: &CanvasView, tool: &ToolKind, x: deckcraft_geom::Xfrm) {
+fn paint_shape(draw: &Draw<'_>, view: &CanvasView, tool: &ToolKind, x: oryn_deck_geom::Xfrm) {
     let preset = match tool {
         ToolKind::Shape { preset } => preset.as_str(),
         _ => "rect",
@@ -105,7 +105,7 @@ fn paint_shape(draw: &Draw<'_>, view: &CanvasView, tool: &ToolKind, x: deckcraft
         let a = x.affine();
         PaintShape::Path(vec![view.to_screen(a * Point::ZERO), view.to_screen(a * Point::new(x.w, x.h))])
     };
-    if preset == deckcraft_engine::tools::DRAW_TABLE {
+    if preset == oryn_deck_engine::tools::DRAW_TABLE {
         if x.w < 0.5 || x.h < 0.5 {
             draw.stroke(&diagonal(), StrokeWidth::Medium, accent);
         } else {
@@ -114,7 +114,7 @@ fn paint_shape(draw: &Draw<'_>, view: &CanvasView, tool: &ToolKind, x: deckcraft
         }
         return;
     }
-    if deckcraft_geom::preset::is_line_like(preset) {
+    if oryn_deck_geom::preset::is_line_like(preset) {
         draw.stroke(&diagonal(), StrokeWidth::Medium, accent);
         return;
     }

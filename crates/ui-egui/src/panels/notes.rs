@@ -9,7 +9,7 @@ use craft::ui::contract::{Bind, BodyCx, Props as _, Show as _, ShowContainer as 
 use craft::ui::display::Divider;
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::runtime::commands::CommandRef;
-use deckcraft_model::text::{Bullet, Strike, TextBody};
+use oryn_deck_model::text::{Bullet, Strike, TextBody};
 use egui::{Color32, Ui};
 use serde_json::json;
 
@@ -36,7 +36,7 @@ pub fn to_notes(body: &TextBody) -> NotesText {
             .map(|paragraph| {
                 let marker = match paragraph.props.bullet.as_ref() {
                     Some(Bullet::Char { char }) => {
-                        Some(ListMarker::Bullet(deckcraft_text::map_symbol_bullet(char, paragraph.props.bullet_font.as_deref())))
+                        Some(ListMarker::Bullet(oryn_deck_text::map_symbol_bullet(char, paragraph.props.bullet_font.as_deref())))
                     }
                     Some(Bullet::AutoNum { scheme, start_at }) => Some(ListMarker::from_autonum(scheme, *start_at)),
                     Some(Bullet::Picture { .. }) => Some(ListMarker::Bullet("•".into())),
@@ -47,16 +47,16 @@ pub fn to_notes(body: &TextBody) -> NotesText {
                     .iter()
                     .map(|run| {
                         let color = match &run.props.fill {
-                            Some(deckcraft_model::Fill::Solid { color }) => {
+                            Some(oryn_deck_model::Fill::Solid { color }) => {
                                 // PLAN: plan error: to_notes has no document colour scheme for theme-relative run fills
                                 let base = match &color.base {
-                                    deckcraft_model::ColorBase::Rgb { rgb } => Some(*rgb),
-                                    deckcraft_model::ColorBase::System { last, .. } => Some(*last),
-                                    deckcraft_model::ColorBase::Preset { name } => deckcraft_color::preset(name),
-                                    deckcraft_model::ColorBase::Scheme { .. } => None,
+                                    oryn_deck_model::ColorBase::Rgb { rgb } => Some(*rgb),
+                                    oryn_deck_model::ColorBase::System { last, .. } => Some(*last),
+                                    oryn_deck_model::ColorBase::Preset { name } => oryn_deck_color::preset(name),
+                                    oryn_deck_model::ColorBase::Scheme { .. } => None,
                                 };
                                 base.map(|c| {
-                                    let c = deckcraft_color::apply(c, &color.mods);
+                                    let c = oryn_deck_color::apply(c, &color.mods);
                                     Color32::from_rgba_unmultiplied(c.r, c.g, c.b, c.a)
                                 })
                             }
@@ -79,11 +79,11 @@ pub fn to_notes(body: &TextBody) -> NotesText {
 /// Applies text edits while preserving untouched document runs and paragraph properties.
 pub fn apply(body: &TextBody, notes: &NotesText) -> TextBody {
     let mut body = body.clone();
-    deckcraft_model::edit::replace_text(&mut body, &notes.plain());
+    oryn_deck_model::edit::replace_text(&mut body, &notes.plain());
     body
 }
 
-fn notes_lang(s: &deckcraft_model::Slide) -> Option<String> {
+fn notes_lang(s: &oryn_deck_model::Slide) -> Option<String> {
     s.notes.paragraphs.iter().flat_map(|p| &p.runs).find_map(|r| r.props.lang.clone())
 }
 
@@ -91,7 +91,7 @@ fn notes_lang(s: &deckcraft_model::Slide) -> Option<String> {
 pub(crate) fn pane_body(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>) {
     let words = cx.words::<NotesWords>();
     let Some(st) = app.session.active() else { return };
-    if st.selection.target != deckcraft_engine::Target::Slides {
+    if st.selection.target != oryn_deck_engine::Target::Slides {
         return;
     }
     let index = st.selection.slide;
@@ -160,7 +160,7 @@ pub(crate) fn pane_body(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>) {
         let span = byte(from)..byte(end);
         plain.replace_range(span, &replacement);
         let mut changed = apply(&body, &notes);
-        deckcraft_model::edit::replace_text(&mut changed, &plain);
+        oryn_deck_model::edit::replace_text(&mut changed, &plain);
         let _ = app.run("slide.notes", json!({"body": changed, "index": index}));
         app.squiggles.notes_menu = None;
     }
@@ -174,7 +174,7 @@ fn word_at(plain: &str, lang: &str, at: usize) -> Option<crate::squiggles::MenuW
     for line in plain.split('\n') {
         let end = start + line.chars().count();
         if at < end {
-            return crate::squiggles::menu_word(&deckcraft_model::Paragraph::new(line), lang, crate::squiggles::Tag::Notes { start }, at - start);
+            return crate::squiggles::menu_word(&oryn_deck_model::Paragraph::new(line), lang, crate::squiggles::Tag::Notes { start }, at - start);
         }
         start = end + 1;
     }

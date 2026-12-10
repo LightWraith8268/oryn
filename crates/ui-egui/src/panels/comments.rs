@@ -9,7 +9,7 @@ use craft::ui::buttons::Button;
 use craft::ui::contract::{Outcome as _, Show as _};
 use craft::ui::display::Divider;
 use craft::ui::primitives::SubmitKey;
-use deckcraft_model::{Comment, Presentation};
+use oryn_deck_model::{Comment, Presentation};
 
 /// Shows slide comments with the presentation's reply-only editing commands.
 pub(super) fn comments(app: &mut SlideApp, ui: &mut Ui) {
@@ -147,7 +147,7 @@ mod tests {
     use craft::ui::contract::Role;
     use craft::ui::runtime::env::Env;
     use craft::ui::testing::Fixture;
-    use deckcraft_engine::Session;
+    use oryn_deck_engine::Session;
     use std::cell::RefCell;
     use std::rc::Rc;
     use std::sync::Arc;

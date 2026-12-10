@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/deckcraft-<version>-macos-<arch>.dmg          DeckCraft.app on a drag-to-Applications DMG
-#   $DIST/deckcraft-cli-<version>-macos-<arch>.zip      the headless CLI
+#   $DIST/oryn-deck-<version>-macos-<arch>.dmg          Oryn Deck.app on a drag-to-Applications DMG
+#   $DIST/oryn-deck-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -39,9 +39,9 @@ export MACOSX_DEPLOYMENT_TARGET=11.0
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
-APP="$WORK/DeckCraft.app"
-DMG="$DIST/deckcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/deckcraft-cli-$VERSION-macos-$ARCH.zip"
+APP="$WORK/Oryn Deck.app"
+DMG="$DIST/oryn-deck-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/oryn-deck-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then
@@ -52,18 +52,18 @@ else
   warn "macOS: APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID incomplete; signed but not notarized"
 fi
 
-echo "==> DeckCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
+echo "==> Oryn Deck $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
 
 # ---- build -------------------------------------------------------------------------------------
 if [[ "$SKIP_BUILD" = 0 ]]; then
   args=()
   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
-  (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli "${args[@]}")
+  (cd "$ROOT" && cargo build --release --locked -p oryn-deck -p oryn-deck-cli "${args[@]}")
 fi
 
 rm -rf "$WORK"
 mkdir -p "$WORK/bin"
-for bin in deckcraft deckcraft-cli; do
+for bin in oryn-deck oryn-deck-cli; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   lipo -create -output "$WORK/bin/$bin" "${inputs[@]}"
@@ -112,34 +112,34 @@ notarize() {
   fi
 }
 
-# ---- DeckCraft.app ----------------------------------------------------------------------------
+# ---- Oryn Deck.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
-cp "$WORK/bin/deckcraft" "$APP/Contents/MacOS/DeckCraft"
-# The CLI too, beside the app: the ArtCraft Launcher finds `deckcraft-cli` next to the app's
-# executable and registers `deckcraft-cli mcp` for agents.
-cp "$WORK/bin/deckcraft-cli" "$APP/Contents/MacOS/deckcraft-cli"
-cp "$ROOT/assets/app-icon/deckcraft.icns" "$APP/Contents/Resources/DeckCraft.icns"
+cp "$WORK/bin/oryn-deck" "$APP/Contents/MacOS/Oryn Deck"
+# The CLI too, beside the app: the Oryn Launcher finds `oryn-deck-cli` next to the app's
+# executable and registers `oryn-deck-cli mcp` for agents.
+cp "$WORK/bin/oryn-deck-cli" "$APP/Contents/MacOS/oryn-deck-cli"
+cp "$ROOT/assets/app-icon/oryn-deck.icns" "$APP/Contents/Resources/Oryn Deck.icns"
 # The licences and README, as in the CLI zip, plus the licences of the embedded craft-fonts
 # fonts when built with CRAFT_FONTS_DIR. Before signing, so the seal covers them.
 copy_docs "$APP/Contents/Resources"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
-  -e "s/@BUILD_SHA@/${DECKCRAFT_BUILD_SHA:-unknown}/g" \
+  -e "s/@BUILD_SHA@/${ORYN_DECK_BUILD_SHA:-unknown}/g" \
   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist"
 printf 'APPL????' >"$APP/Contents/PkgInfo"
 
 # Sign inside-out: nested code first, then the bundle itself (no --deep on the final signature).
 # The bundled CLI is nested executable code; sign it before sealing the app bundle.
-sign --options runtime --identifier ai.storyteller.deckcraft-cli "$APP/Contents/MacOS/deckcraft-cli"
-sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/DeckCraft"
+sign --options runtime --identifier com.orynapps.oryn-deck-cli "$APP/Contents/MacOS/oryn-deck-cli"
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/Oryn Deck"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 
 if [[ "$NOTARIZE" = 1 ]]; then
-  ditto -c -k --keepParent "$APP" "$WORK/DeckCraft-notarize.zip"
-  notarize "$WORK/DeckCraft-notarize.zip"
+  ditto -c -k --keepParent "$APP" "$WORK/Oryn Deck-notarize.zip"
+  notarize "$WORK/Oryn Deck-notarize.zip"
   stapler_retry staple "$APP"
   stapler_retry validate "$APP"
   spctl --assess --type execute -vvv "$APP"
@@ -149,7 +149,7 @@ fi
 echo "==> building $DMG"
 STAGE="$WORK/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/DeckCraft.app"
+ditto "$APP" "$STAGE/Oryn Deck.app"
 ln -s /Applications "$STAGE/Applications"
 # Finder window layout: background, icon size and positions (packaging/macos/dmg/README.md).
 mkdir -p "$STAGE/.background"
@@ -159,7 +159,7 @@ rm -f "$DMG" "$WORK/raw.dmg"
 # makehybrid + convert builds the image without attaching a device, unlike `create -srcfolder`,
 # which is flaky on CI runners ("Resource busy") and hangs in sandboxed sessions.
 # The volume name has no version: .DS_Store finds the background through an alias that includes it.
-hdiutil makehybrid -hfs -hfs-volume-name "DeckCraft" -hfs-openfolder "$STAGE" -o "$WORK/raw.dmg" "$STAGE"
+hdiutil makehybrid -hfs -hfs-volume-name "Oryn Deck" -hfs-openfolder "$STAGE" -o "$WORK/raw.dmg" "$STAGE"
 hdiutil convert "$WORK/raw.dmg" -format UDZO -imagekey zlib-level=9 -o "$DMG"
 rm -f "$WORK/raw.dmg"
 sign "$DMG"
@@ -173,17 +173,17 @@ fi
 
 # ---- CLI ---------------------------------------------------------------------------------------
 echo "==> building $CLI_ZIP"
-CLI_DIR="$WORK/deckcraft-cli-$VERSION-macos-$ARCH"
+CLI_DIR="$WORK/oryn-deck-cli-$VERSION-macos-$ARCH"
 mkdir -p "$CLI_DIR"
-cp "$WORK/bin/deckcraft-cli" "$CLI_DIR/"
+cp "$WORK/bin/oryn-deck-cli" "$CLI_DIR/"
 copy_docs "$CLI_DIR"
-sign --options runtime "$CLI_DIR/deckcraft-cli"
-codesign --verify --strict --verbose=2 "$CLI_DIR/deckcraft-cli"
+sign --options runtime "$CLI_DIR/oryn-deck-cli"
+codesign --verify --strict --verbose=2 "$CLI_DIR/oryn-deck-cli"
 rm -f "$CLI_ZIP"
 ditto -c -k --keepParent "$CLI_DIR" "$CLI_ZIP"
 # A bare Mach-O can't carry a stapled ticket; Gatekeeper looks the notarization up online.
 if [[ "$NOTARIZE" = 1 ]]; then notarize "$CLI_ZIP"; fi
 
-"$WORK/bin/deckcraft-cli" --version
+"$WORK/bin/oryn-deck-cli" --version
 echo "==> done"
 ls -lh "$DMG" "$CLI_ZIP"

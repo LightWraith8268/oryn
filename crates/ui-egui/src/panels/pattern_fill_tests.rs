@@ -1,9 +1,9 @@
 //! Pattern edits preserve colour references in both fill hosts.
 
-use deckcraft_color::Rgba;
-use deckcraft_engine::Session;
-use deckcraft_model::style::PatternFill;
-use deckcraft_model::{Background, ColorBase, ColorRef, Fill, ShapeId};
+use oryn_deck_color::Rgba;
+use oryn_deck_engine::Session;
+use oryn_deck_model::style::PatternFill;
+use oryn_deck_model::{Background, ColorBase, ColorRef, Fill, ShapeId};
 use egui::accesskit::Role;
 use egui::{Event, Key, Modifiers};
 use egui_kittest::Harness;

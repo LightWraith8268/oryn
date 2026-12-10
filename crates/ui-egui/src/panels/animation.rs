@@ -9,7 +9,7 @@ use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::env::{Env, Label};
 use craft::ui::value_drag::{RangeSlider, RangeSliderForm};
-use deckcraft_model::{AnimClass, AnimStart};
+use oryn_deck_model::{AnimClass, AnimStart};
 use egui::Ui;
 use serde_json::json;
 
@@ -56,7 +56,7 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
     let uid = st.uid;
     let slide_index = st.selection.slide;
     let anims = slide.animations.clone();
-    let tl = deckcraft_anim::Timeline::new(slide, st.doc.slide_size.width, st.doc.slide_size.height);
+    let tl = oryn_deck_anim::Timeline::new(slide, st.doc.slide_size.width, st.doc.slide_size.height);
     let bars = animtimeline::bars(anims.len(), &tl.effects());
     let selected: Vec<usize> = anims.iter().enumerate().filter(|(_, a)| st.selection.shapes.contains(&a.shape)).map(|(i, _)| i).collect();
     // Triggered effects have no position on the click sequence.

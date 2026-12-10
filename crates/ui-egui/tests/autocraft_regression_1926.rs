@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use deckcraft_engine::Session;
-use deckcraft_ui_egui::{Platform, Services, SlideApp};
+use oryn_deck_engine::Session;
+use oryn_deck_ui_egui::{Platform, Services, SlideApp};
 use egui::{Key, Modifiers};
 use egui_kittest::Harness;
 use serde_json::json;
@@ -25,13 +25,13 @@ impl eframe::App for Window {
 }
 
 fn window(cc: &mut eframe::CreationContext<'_>, session: Session) -> Window {
-    let host = craft::host::Host::builder(craft::host::AppInfo { id: "deckcraft", name: "DeckCraft", version: "0" })
+    let host = craft::host::Host::builder(craft::host::AppInfo { id: "oryn-deck", name: "Oryn Deck", version: "0" })
         .files(Arc::new(craft::host::ScriptedFiles::new()))
         .build();
     let clipboard = craft::platform::clipboard::Clipboard::new(craft::platform::clipboard::MemoryClipboard::default());
     let platform = Platform {
         install: craft::ui::runtime::InstallSpec::new(Default::default(), Arc::new(craft::window::system::SystemWindows))
-            .app_id("deckcraft")
+            .app_id("oryn-deck")
             .clipboard(clipboard),
         host,
         settings: craft::settings::Location::Memory,

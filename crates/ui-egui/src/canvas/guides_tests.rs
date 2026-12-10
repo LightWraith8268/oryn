@@ -2,7 +2,7 @@
 
 use craft::ui::canvas_controls::CanvasControlWords;
 use craft::ui::runtime::env::Env;
-use deckcraft_engine::Session;
+use oryn_deck_engine::Session;
 use egui::{Modifiers, PointerButton, Pos2};
 use egui_kittest::{Harness, kittest::Queryable as _};
 use serde_json::json;

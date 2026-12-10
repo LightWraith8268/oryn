@@ -2421,295 +2421,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
-name = "deckcraft"
-version = "0.20.0"
-dependencies = [
- "chrono",
- "cpal",
- "craft",
- "craft-nightly",
- "craft-update",
- "deckcraft-engine",
- "deckcraft-media",
- "deckcraft-ui-egui",
- "eframe",
- "egui",
- "image",
- "log",
- "rfd",
- "serde_json",
- "thiserror 2.0.21",
- "winit",
- "winresource",
- "winsafe",
-]
-
-[[package]]
-name = "deckcraft-anim"
-version = "0.20.0"
-dependencies = [
- "deckcraft-geom",
- "deckcraft-model",
- "serde",
-]
-
-[[package]]
-name = "deckcraft-cli"
-version = "0.20.0"
-dependencies = [
- "craft",
- "deckcraft-engine",
- "deckcraft-mcp",
- "serde_json",
- "zip 3.0.0",
-]
-
-[[package]]
-name = "deckcraft-color"
-version = "0.20.0"
-dependencies = [
- "craft-drawingml",
-]
-
-[[package]]
-name = "deckcraft-engine"
-version = "0.20.0"
-dependencies = [
- "chrono",
- "craft-metafile",
- "craft-mime",
- "deckcraft-anim",
- "deckcraft-color",
- "deckcraft-fonts",
- "deckcraft-format",
- "deckcraft-geom",
- "deckcraft-media",
- "deckcraft-model",
- "deckcraft-pdf",
- "deckcraft-ppt",
- "deckcraft-pptx",
- "deckcraft-render",
- "deckcraft-text",
- "i_overlay",
- "image",
- "js-sys",
- "log",
- "memory-stats",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "unicode-properties",
- "zip 3.0.0",
-]
-
-[[package]]
-name = "deckcraft-fonts"
-version = "0.20.0"
-dependencies = [
- "craft",
- "epaint_default_fonts",
- "harfrust 0.13.3",
- "kurbo",
- "log",
- "skrifa 0.47.0",
- "unicode-bidi",
-]
-
-[[package]]
-name = "deckcraft-format"
-version = "0.20.0"
-dependencies = [
- "craft-deckcraft-format",
- "craft-rtf",
- "deckcraft-model",
- "serde_json",
- "zip 3.0.0",
-]
-
-[[package]]
-name = "deckcraft-geom"
-version = "0.20.0"
-dependencies = [
- "craft-drawingml",
- "kurbo",
- "serde",
-]
-
-[[package]]
-name = "deckcraft-mcp"
-version = "0.20.0"
-dependencies = [
- "craft",
- "craft-mcp-server",
- "deckcraft-engine",
- "deckcraft-render",
- "log",
- "serde_json",
-]
-
-[[package]]
-name = "deckcraft-media"
-version = "0.20.0"
-dependencies = [
- "craft-audio",
- "craft-media",
- "craft-video",
- "image",
- "log",
- "symphonia",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "deckcraft-model"
-version = "0.20.0"
-dependencies = [
- "craft-drawingml",
- "deckcraft-color",
- "deckcraft-geom",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "deckcraft-pdf"
-version = "0.20.0"
-dependencies = [
- "craft-pdf",
- "deckcraft-fonts",
- "deckcraft-model",
- "deckcraft-render",
- "deckcraft-text",
- "hayro-syntax",
- "krilla",
- "kurbo",
- "log",
- "serde",
- "thiserror 2.0.21",
- "wasm-bindgen-test",
-]
-
-[[package]]
-name = "deckcraft-ppt"
-version = "0.20.0"
-dependencies = [
- "deckcraft-color",
- "deckcraft-engine",
- "deckcraft-geom",
- "deckcraft-model",
- "image",
- "log",
- "miniz_oxide 0.9.1",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "deckcraft-pptx"
-version = "0.20.0"
-dependencies = [
- "craft-cfb",
- "craft-drawingml",
- "craft-opc",
- "craft-pptx",
- "craft-xml",
- "deckcraft-color",
- "deckcraft-engine",
- "deckcraft-geom",
- "deckcraft-model",
- "image",
- "quick-xml 0.41.0",
- "serde_json",
- "thiserror 2.0.21",
- "zip 3.0.0",
-]
-
-[[package]]
-name = "deckcraft-render"
-version = "0.20.0"
-dependencies = [
- "craft-metafile",
- "deckcraft-anim",
- "deckcraft-color",
- "deckcraft-fonts",
- "deckcraft-geom",
- "deckcraft-model",
- "deckcraft-text",
- "image",
- "kurbo",
- "log",
- "skrifa 0.47.0",
- "vello_common",
- "vello_cpu",
-]
-
-[[package]]
-name = "deckcraft-text"
-version = "0.20.0"
-dependencies = [
- "chrono",
- "craft",
- "deckcraft-color",
- "deckcraft-fonts",
- "deckcraft-geom",
- "deckcraft-model",
- "unicode-bidi",
- "unicode-linebreak",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "deckcraft-ui-egui"
-version = "0.20.0"
-dependencies = [
- "chrono",
- "craft",
- "craft-i18n",
- "craft-update",
- "deckcraft-anim",
- "deckcraft-color",
- "deckcraft-engine",
- "deckcraft-fonts",
- "deckcraft-geom",
- "deckcraft-media",
- "deckcraft-model",
- "deckcraft-render",
- "deckcraft-text",
- "eframe",
- "egui",
- "egui_kittest",
- "log",
- "memory-stats",
- "serde",
- "serde_json",
- "skrifa 0.47.0",
- "sys-locale",
- "toml",
- "ttf-parser",
- "web-time",
-]
-
-[[package]]
-name = "deckcraft-web"
-version = "0.20.0"
-dependencies = [
- "craft",
- "deckcraft-engine",
- "deckcraft-ui-egui",
- "eframe",
- "egui",
- "js-sys",
- "log",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "wasm-bindgen-test",
- "web-sys",
-]
-
-[[package]]
 name = "der"
 version = "0.7.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5856,6 +5567,295 @@ checksum = "9aa2b01e1d916879f73a53d01d1d6cee68adbb31d6d9177a8cfce093cced1d50"
 dependencies = [
  "futures-core",
  "pin-project-lite",
+]
+
+[[package]]
+name = "oryn-deck"
+version = "0.20.0"
+dependencies = [
+ "chrono",
+ "cpal",
+ "craft",
+ "craft-nightly",
+ "craft-update",
+ "eframe",
+ "egui",
+ "image",
+ "log",
+ "oryn-deck-engine",
+ "oryn-deck-media",
+ "oryn-deck-ui-egui",
+ "rfd",
+ "serde_json",
+ "thiserror 2.0.21",
+ "winit",
+ "winresource",
+ "winsafe",
+]
+
+[[package]]
+name = "oryn-deck-anim"
+version = "0.20.0"
+dependencies = [
+ "oryn-deck-geom",
+ "oryn-deck-model",
+ "serde",
+]
+
+[[package]]
+name = "oryn-deck-cli"
+version = "0.20.0"
+dependencies = [
+ "craft",
+ "oryn-deck-engine",
+ "oryn-deck-mcp",
+ "serde_json",
+ "zip 3.0.0",
+]
+
+[[package]]
+name = "oryn-deck-color"
+version = "0.20.0"
+dependencies = [
+ "craft-drawingml",
+]
+
+[[package]]
+name = "oryn-deck-engine"
+version = "0.20.0"
+dependencies = [
+ "chrono",
+ "craft-metafile",
+ "craft-mime",
+ "i_overlay",
+ "image",
+ "js-sys",
+ "log",
+ "memory-stats",
+ "oryn-deck-anim",
+ "oryn-deck-color",
+ "oryn-deck-fonts",
+ "oryn-deck-format",
+ "oryn-deck-geom",
+ "oryn-deck-media",
+ "oryn-deck-model",
+ "oryn-deck-pdf",
+ "oryn-deck-ppt",
+ "oryn-deck-pptx",
+ "oryn-deck-render",
+ "oryn-deck-text",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "unicode-properties",
+ "zip 3.0.0",
+]
+
+[[package]]
+name = "oryn-deck-fonts"
+version = "0.20.0"
+dependencies = [
+ "craft",
+ "epaint_default_fonts",
+ "harfrust 0.13.3",
+ "kurbo",
+ "log",
+ "skrifa 0.47.0",
+ "unicode-bidi",
+]
+
+[[package]]
+name = "oryn-deck-format"
+version = "0.20.0"
+dependencies = [
+ "craft-deckcraft-format",
+ "craft-rtf",
+ "oryn-deck-model",
+ "serde_json",
+ "zip 3.0.0",
+]
+
+[[package]]
+name = "oryn-deck-geom"
+version = "0.20.0"
+dependencies = [
+ "craft-drawingml",
+ "kurbo",
+ "serde",
+]
+
+[[package]]
+name = "oryn-deck-mcp"
+version = "0.20.0"
+dependencies = [
+ "craft",
+ "craft-mcp-server",
+ "log",
+ "oryn-deck-engine",
+ "oryn-deck-render",
+ "serde_json",
+]
+
+[[package]]
+name = "oryn-deck-media"
+version = "0.20.0"
+dependencies = [
+ "craft-audio",
+ "craft-media",
+ "craft-video",
+ "image",
+ "log",
+ "symphonia",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "oryn-deck-model"
+version = "0.20.0"
+dependencies = [
+ "craft-drawingml",
+ "oryn-deck-color",
+ "oryn-deck-geom",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "oryn-deck-pdf"
+version = "0.20.0"
+dependencies = [
+ "craft-pdf",
+ "hayro-syntax",
+ "krilla",
+ "kurbo",
+ "log",
+ "oryn-deck-fonts",
+ "oryn-deck-model",
+ "oryn-deck-render",
+ "oryn-deck-text",
+ "serde",
+ "thiserror 2.0.21",
+ "wasm-bindgen-test",
+]
+
+[[package]]
+name = "oryn-deck-ppt"
+version = "0.20.0"
+dependencies = [
+ "image",
+ "log",
+ "miniz_oxide 0.9.1",
+ "oryn-deck-color",
+ "oryn-deck-engine",
+ "oryn-deck-geom",
+ "oryn-deck-model",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "oryn-deck-pptx"
+version = "0.20.0"
+dependencies = [
+ "craft-cfb",
+ "craft-drawingml",
+ "craft-opc",
+ "craft-pptx",
+ "craft-xml",
+ "image",
+ "oryn-deck-color",
+ "oryn-deck-engine",
+ "oryn-deck-geom",
+ "oryn-deck-model",
+ "quick-xml 0.41.0",
+ "serde_json",
+ "thiserror 2.0.21",
+ "zip 3.0.0",
+]
+
+[[package]]
+name = "oryn-deck-render"
+version = "0.20.0"
+dependencies = [
+ "craft-metafile",
+ "image",
+ "kurbo",
+ "log",
+ "oryn-deck-anim",
+ "oryn-deck-color",
+ "oryn-deck-fonts",
+ "oryn-deck-geom",
+ "oryn-deck-model",
+ "oryn-deck-text",
+ "skrifa 0.47.0",
+ "vello_common",
+ "vello_cpu",
+]
+
+[[package]]
+name = "oryn-deck-text"
+version = "0.20.0"
+dependencies = [
+ "chrono",
+ "craft",
+ "oryn-deck-color",
+ "oryn-deck-fonts",
+ "oryn-deck-geom",
+ "oryn-deck-model",
+ "unicode-bidi",
+ "unicode-linebreak",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "oryn-deck-ui-egui"
+version = "0.20.0"
+dependencies = [
+ "chrono",
+ "craft",
+ "craft-i18n",
+ "craft-update",
+ "eframe",
+ "egui",
+ "egui_kittest",
+ "log",
+ "memory-stats",
+ "oryn-deck-anim",
+ "oryn-deck-color",
+ "oryn-deck-engine",
+ "oryn-deck-fonts",
+ "oryn-deck-geom",
+ "oryn-deck-media",
+ "oryn-deck-model",
+ "oryn-deck-render",
+ "oryn-deck-text",
+ "serde",
+ "serde_json",
+ "skrifa 0.47.0",
+ "sys-locale",
+ "toml",
+ "ttf-parser",
+ "web-time",
+]
+
+[[package]]
+name = "oryn-deck-web"
+version = "0.20.0"
+dependencies = [
+ "craft",
+ "eframe",
+ "egui",
+ "js-sys",
+ "log",
+ "oryn-deck-engine",
+ "oryn-deck-ui-egui",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "wasm-bindgen-test",
+ "web-sys",
 ]
 
 [[package]]

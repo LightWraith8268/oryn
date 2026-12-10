@@ -1,9 +1,9 @@
 [package]
-name = "deckcraft-pptx"
+name = "oryn-deck-pptx"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "DeckCraft PPTX: Office Open XML (PresentationML/DrawingML) import and export, written from the public ECMA-376 standard"
+description = "Oryn Deck PPTX: Office Open XML (PresentationML/DrawingML) import and export, written from the public ECMA-376 standard"
 
 [lints]
 workspace = true
@@ -14,16 +14,16 @@ craft-opc.workspace = true
 craft-xml.workspace = true
 craft-cfb.workspace = true
 craft-drawingml.workspace = true
-deckcraft-model = { workspace = true }
-deckcraft-geom = { workspace = true }
-deckcraft-color = { workspace = true }
+oryn-deck-model = { workspace = true }
+oryn-deck-geom = { workspace = true }
+oryn-deck-color = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
-deckcraft-engine = { workspace = true }
+oryn-deck-engine = { workspace = true }
 serde_json = { workspace = true }
-deckcraft-color = { workspace = true }
-deckcraft-geom = { workspace = true }
+oryn-deck-color = { workspace = true }
+oryn-deck-geom = { workspace = true }
 image = { workspace = true }
 quick-xml = { workspace = true }
 zip = { workspace = true }

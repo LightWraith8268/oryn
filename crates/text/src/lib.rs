@@ -25,13 +25,13 @@ pub mod datetime;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use deckcraft_color::Rgba;
-use deckcraft_fonts::script::{self, joins_following, joins_preceding};
-use deckcraft_fonts::{FontDb, FontFace, FontSlot, ScriptTag, ShapeParams};
-use deckcraft_geom::{Point, Rect};
-use deckcraft_model::resolve::{self, Ctx};
-use deckcraft_model::text::{Align, Anchor, AutoFit, BodyProps, Bullet, Caps, ParaProps, RunKind, RunProps, Spacing, Strike, TextBody, TextDir};
-use deckcraft_model::{Fill, Shape};
+use oryn_deck_color::Rgba;
+use oryn_deck_fonts::script::{self, joins_following, joins_preceding};
+use oryn_deck_fonts::{FontDb, FontFace, FontSlot, ScriptTag, ShapeParams};
+use oryn_deck_geom::{Point, Rect};
+use oryn_deck_model::resolve::{self, Ctx};
+use oryn_deck_model::text::{Align, Anchor, AutoFit, BodyProps, Bullet, Caps, ParaProps, RunKind, RunProps, Spacing, Strike, TextBody, TextDir};
+use oryn_deck_model::{Fill, Shape};
 use unicode_segmentation::UnicodeSegmentation;
 
 mod breaking;

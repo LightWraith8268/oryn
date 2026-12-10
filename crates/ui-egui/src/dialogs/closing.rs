@@ -5,7 +5,7 @@ use std::sync::Arc;
 use craft::quit::{CloseAnswer, CloseGuard, CloseScope, GuardStep};
 use craft::ui::dialog::{DialogHost, DialogId, StackDialog, UnsavedChangesDialog};
 use craft::ui::runtime::windows::{WindowAction, WindowHost};
-use deckcraft_model::Presentation;
+use oryn_deck_model::Presentation;
 use egui::{Context, ViewportId};
 use serde_json::json;
 
@@ -252,7 +252,7 @@ mod tests {
     use std::sync::Arc;
 
     use craft::ui::shell::embed::CloseDecision;
-    use deckcraft_engine::Session;
+    use oryn_deck_engine::Session;
 
     use super::*;
     use crate::Services;
@@ -331,11 +331,11 @@ mod tests {
     #[test]
     fn a_cancelled_quit_keeps_the_recovery_of_a_presentation_answered_dont_save() {
         let (mut session, uids) = two_unsaved();
-        let dir = std::env::temp_dir().join(format!("deckcraft-closing-recovery-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oryn-deck-closing-recovery-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         session.recovery_dir = Some(dir.clone());
-        deckcraft_engine::recovery::save(&session, &dir).unwrap();
-        let recoverable = || deckcraft_engine::recovery::list(&dir).into_iter().map(|(uid, _)| uid).collect::<Vec<_>>();
+        oryn_deck_engine::recovery::save(&session, &dir).unwrap();
+        let recoverable = || oryn_deck_engine::recovery::list(&dir).into_iter().map(|(uid, _)| uid).collect::<Vec<_>>();
         let mut h = harness(session, Services::default());
         h.state_mut().start_closing(CloseScope::Quit, uids.clone());
         h.run_steps(4);
@@ -362,7 +362,7 @@ mod tests {
     fn a_presentation_changed_during_quit_is_asked_about() {
         let (mut session, uids) = two_unsaved();
         let second = session.documents()[1].doc.clone();
-        deckcraft_engine::cmd::file::mark_saved_snapshot(&mut session, uids[1], second, None).unwrap();
+        oryn_deck_engine::cmd::file::mark_saved_snapshot(&mut session, uids[1], second, None).unwrap();
         session.set_active(1);
         let mut h = harness(session, Services::default());
         h.state_mut().start_closing(CloseScope::Quit, vec![uids[0]]);
@@ -394,7 +394,7 @@ mod tests {
         h.run_steps(4);
         let ticket = h.state().pending_files.last().expect("the download waits").ticket;
         h.state_mut().session.execute("slide.new", &json!({})).unwrap();
-        files.answer_to(ticket, craft::host::Picked::Downloaded("Presentation.deckcraft".into()));
+        files.answer_to(ticket, craft::host::Picked::Downloaded("Presentation.oryndeck".into()));
         h.run_steps(4);
         assert!(h.state().session.documents().iter().any(|doc| doc.uid == uid), "the later edit keeps the presentation open");
         assert!(crate::dialogs::top_dialog(&h.ctx).is_some(), "the later edit is asked about");

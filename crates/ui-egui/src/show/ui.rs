@@ -25,7 +25,7 @@ use craft::ui::runtime::env::{Word, with_env};
 use craft::ui::runtime::keys::{Intent, with_window_intents};
 use craft::ui::runtime::{frame, measure, pointer};
 use craft::ui::style::TypeRole;
-use deckcraft_model::Presentation;
+use oryn_deck_model::Presentation;
 use egui::{Rect, Ui, UiBuilder};
 use serde_json::json;
 use std::sync::Arc;
@@ -301,7 +301,7 @@ fn wheel_lines(ctx: &egui::Context, show: &mut Show, doc: &Presentation, now: f6
             Some(target) if target != show.state.slide => out.actions.push(show.state.goto(doc, target)),
             Some(_) | None if forward => {
                 // A looping show wraps from its last visible slide to the first instead of ending.
-                if deckcraft_anim::looping(doc)
+                if oryn_deck_anim::looping(doc)
                     && let Some(first) = show.state.first_index(doc)
                 {
                     out.actions.push(show.state.goto(doc, first));
@@ -452,14 +452,14 @@ fn media_bar(
     ui: &mut Ui,
     doc: &Presentation,
     doc_uid: u64,
-    id: deckcraft_model::ShapeId,
-    clip: &deckcraft_model::MediaClip,
+    id: oryn_deck_model::ShapeId,
+    clip: &oryn_deck_model::MediaClip,
     rect: Rect,
 ) {
     let status = app.media.status(id);
     let position = status.as_ref().map_or(clip.trim_start_ms as f64 / 1000.0, |s| s.position);
     let duration = status.as_ref().map(|s| s.duration).filter(|d| *d > 0.0).unwrap_or(clip.duration_ms as f64 / 1000.0);
-    let playing = status.as_ref().is_some_and(|s| matches!(s.state, deckcraft_media::PlayState::Playing | deckcraft_media::PlayState::Loading));
+    let playing = status.as_ref().is_some_and(|s| matches!(s.state, oryn_deck_media::PlayState::Playing | oryn_deck_media::PlayState::Loading));
     let mut controls = MediaControls::new(Word::plain("Media controls"), position, duration)
         .over_picture()
         .playing(playing)

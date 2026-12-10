@@ -6,7 +6,7 @@ use std::sync::Arc;
 use craft::host::{PickId, Picked, ScriptedFiles};
 use craft::platform::open::DroppedFile;
 
-use deckcraft_model::ShapeKind;
+use oryn_deck_model::ShapeKind;
 use serde_json::json;
 
 use super::{Services, SlideApp};
@@ -50,13 +50,13 @@ fn deliver(files: &ScriptedFiles, ticket: PickId, name: &str, bytes: Vec<u8>) {
     files.answer_to(ticket, Picked::Contents(vec![(name.into(), bytes)]));
 }
 
-fn pictures(app: &SlideApp, doc: u64, slide: deckcraft_model::SlideId) -> usize {
+fn pictures(app: &SlideApp, doc: u64, slide: oryn_deck_model::SlideId) -> usize {
     let st = app.session.documents().iter().find(|d| d.uid == doc).expect("document");
     let i = st.doc.slide_index(slide).expect("slide");
     st.doc.slides[i].shapes.iter().filter(|s| matches!(s.kind, ShapeKind::Picture { .. })).count()
 }
 
-fn audios(app: &SlideApp, doc: u64, slide: deckcraft_model::SlideId) -> usize {
+fn audios(app: &SlideApp, doc: u64, slide: oryn_deck_model::SlideId) -> usize {
     let st = app.session.documents().iter().find(|d| d.uid == doc).expect("document");
     let i = st.doc.slide_index(slide).expect("slide");
     st.doc.slides[i].shapes.iter().filter(|s| matches!(s.kind, ShapeKind::Media(ref m) if !m.video)).count()
@@ -218,7 +218,7 @@ fn change_picture_replaces_the_picture_selected_when_the_dialog_opened() {
     for movement in 0..3 {
         let (mut h, files) = setup();
         let app = h.state_mut();
-        let data = deckcraft_engine::cmd::base64_encode(&png());
+        let data = oryn_deck_engine::cmd::base64_encode(&png());
         let a = app.session.execute("insert.picture", &json!({"name": "a.png", "data": data})).unwrap()["id"].as_u64().unwrap();
         let b = app.session.execute("insert.picture", &json!({"name": "b.png", "data": data})).unwrap()["id"].as_u64().unwrap();
         let (a_before, b_before) = (media_of(app, a), media_of(app, b));
@@ -272,8 +272,8 @@ fn a_transition_sound_goes_to_the_slides_selected_when_the_dialog_opened() {
 fn reuse_slides_uses_the_nonblocking_dialog() {
     let mut source = Session::with_new();
     source.execute("slide.new", &json!({"title": "From elsewhere"})).unwrap();
-    let bytes = deckcraft_engine::cmd::file::save_bytes(&source.doc().unwrap().doc, "deckcraft").unwrap();
-    let params = json!({"name": "source.deckcraft", "data": deckcraft_engine::cmd::base64_encode(&bytes)});
+    let bytes = oryn_deck_engine::cmd::file::save_bytes(&source.doc().unwrap().doc, "oryn-deck").unwrap();
+    let params = json!({"name": "source.oryndeck", "data": oryn_deck_engine::cmd::base64_encode(&bytes)});
     for switch_document in [false, true] {
         let (mut h, files) = setup();
         let app = h.state_mut();
@@ -295,7 +295,7 @@ fn reuse_slides_uses_the_nonblocking_dialog() {
         }
         let active = app.session.active_index();
         let saved_view = app.session.active().unwrap().selection.clone();
-        deliver(&files, ticket, "source.deckcraft", bytes.clone());
+        deliver(&files, ticket, "source.oryndeck", bytes.clone());
         app.take_file_answers();
         assert!(app.reuse_target.is_some(), "the deferred file is offered for reuse");
         app.reuse_slides(&params, false, &[1]).unwrap();
@@ -344,16 +344,16 @@ fn async_only_dialogs_apply_diagram_pictures_themes_and_comparisons() {
 
     let mut source = Session::with_new();
     source.execute("design.fonts", &json!({"major": "Lato", "minor": "Lato"})).unwrap();
-    let theme = deckcraft_engine::cmd::file::save_bytes(&source.doc().unwrap().doc, "pptx").unwrap();
+    let theme = oryn_deck_engine::cmd::file::save_bytes(&source.doc().unwrap().doc, "pptx").unwrap();
     app.run("app.browseThemeDialog", json!({})).unwrap();
     deliver(&files, app.pending_files[0].ticket, "brand.pptx", theme);
     app.take_file_answers();
     assert_eq!(app.session.active().unwrap().doc.masters[0].theme.fonts.major.latin, "Lato");
 
     source.execute("slide.new", &json!({"title": "Revised"})).unwrap();
-    let revised = deckcraft_engine::cmd::file::save_bytes(&source.doc().unwrap().doc, "deckcraft").unwrap();
+    let revised = oryn_deck_engine::cmd::file::save_bytes(&source.doc().unwrap().doc, "oryn-deck").unwrap();
     app.run("app.compareDialog", json!({})).unwrap();
-    deliver(&files, app.pending_files[0].ticket, "revised.deckcraft", revised);
+    deliver(&files, app.pending_files[0].ticket, "revised.oryndeck", revised);
     app.take_file_answers();
     let changes = app.session.execute("review.revisions", &json!({})).unwrap();
     assert!(!changes["changes"].as_array().unwrap().is_empty());

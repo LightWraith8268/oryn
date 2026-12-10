@@ -5,7 +5,7 @@ use craft::text::ui::ruler::{ParagraphModel, RulerNumbers, RulerValues, TabAlign
 use craft::ui::canvas::{CENTIMETRE_LABEL_STEP_MIN, CanvasSpace, RulerText, Rulers};
 use craft::ui::contract::{Bind, Show as _};
 use craft::ui::runtime::env::UnitKind;
-use deckcraft_geom::Unit;
+use oryn_deck_geom::Unit;
 use serde_json::json;
 
 use crate::SlideApp;

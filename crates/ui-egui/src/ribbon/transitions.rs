@@ -50,7 +50,7 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
     row.group(RibbonGroup::new("transitions", "Transition to This Slide", Icon::EffectOptions.id().into()), |ui| {
         ui.horizontal(|ui| {
-            let list = deckcraft_model::anim::TRANSITIONS;
+            let list = oryn_deck_model::anim::TRANSITIONS;
             let shown: Vec<_> = list.iter().take(12).collect();
             let cats = ["Subtle", "Exciting", "Dynamic Content"];
             let all: Vec<_> = cats.iter().flat_map(|cat| list.iter().filter(move |x| x.2 == *cat)).collect();
@@ -101,7 +101,7 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 .show(ui);
             Menu::new(tl!("Effect Options")).opened_by(&button.response, Trigger::Click).show(ui, |ui, _| {
                 for &(option, on) in &options {
-                    if MenuItem::new(deckcraft_model::anim::transition_option_label(&kind, option)).radio_mark(on).show(ui).ran {
+                    if MenuItem::new(oryn_deck_model::anim::transition_option_label(&kind, option)).radio_mark(on).show(ui).ran {
                         let _ = app.run("transition.options", json!({"option": option}));
                     }
                 }
@@ -125,7 +125,7 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         };
         let mut entries =
             vec![Entry::new(SoundChoice::None, "[No Sound]"), Entry::new(SoundChoice::Stop, "[Stop Previous Sound]"), Entry::separator()];
-        entries.extend(deckcraft_engine::sounds::BUILTIN.into_iter().map(|(id, label)| Entry::new(SoundChoice::Builtin(id), label)));
+        entries.extend(oryn_deck_engine::sounds::BUILTIN.into_iter().map(|(id, label)| Entry::new(SoundChoice::Builtin(id), label)));
         entries.push(Entry::separator());
         let other = Entry::new(SoundChoice::Other, tl!("Other Sound…")).stepped(false);
         entries.push(if app.host.files().can_pick() { other } else { other.disabled_reason(tl!("Choosing a sound file needs the desktop app")) });
@@ -160,7 +160,7 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 
 /// The Timing group's labelled Duration field, On Mouse Click, and the After check box with its field, over the
 /// current transition `cur`.
-fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&deckcraft_model::Transition>) {
+fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&oryn_deck_model::Transition>) {
     let duration = cur.map(|t| t.duration_ms as f64 / 1000.0).unwrap_or(1.0);
     let mut field = Field::new(tl!("Duration")).id_salt("duration").show(ui, |ui, _| {
         NumberField::new(tl!("Duration"), Bind::given(Some(duration)))
@@ -276,6 +276,6 @@ fn paint_transition_tile(cx: &ContentPainterCx<'_>, r: Rect, id: &str) {
 
 /// One row of Transitions ▸ Effect Options: the stored option and whether it is the current one.
 pub(super) fn transition_effect_rows(kind: &str, current: Option<&str>) -> Vec<(&'static str, bool)> {
-    let opts = deckcraft_model::anim::TRANSITIONS.iter().find(|x| x.0 == kind).map(|x| x.4).unwrap_or(&[]);
+    let opts = oryn_deck_model::anim::TRANSITIONS.iter().find(|x| x.0 == kind).map(|x| x.4).unwrap_or(&[]);
     marked_options(opts, current)
 }

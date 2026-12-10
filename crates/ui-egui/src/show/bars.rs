@@ -9,7 +9,7 @@ use craft::ui::display::Text;
 use craft::ui::layout_components::Stack;
 use craft::ui::runtime::env::{Env, Word};
 use craft::ui::style::SurfaceKind;
-use deckcraft_model::Presentation;
+use oryn_deck_model::Presentation;
 use egui::{Rect, Ui, UiBuilder, pos2, vec2};
 
 const STRIP_HEIGHT: f32 = 34.0;

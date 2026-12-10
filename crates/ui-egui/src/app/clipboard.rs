@@ -128,8 +128,8 @@ impl SlideApp {
     /// Read the clipboard for this command only: no pending request can change a later Ctrl+V.
     pub(crate) fn paste_text(&mut self, ctx: &egui::Context) {
         let result = (|| -> Result<(), String> {
-            // The text last copied inside DeckCraft stands in for a host that has no readable system clipboard
-            // (the web app) and for DeckCraft's own sentinel, never for a picture or HTML the user copied elsewhere.
+            // The text last copied inside Oryn Deck stands in for a host that has no readable system clipboard
+            // (the web app) and for Oryn Deck's own sentinel, never for a picture or HTML the user copied elsewhere.
             let clipboard = ClipboardHandle::of(ctx);
             let system = clipboard.read_text().map_err(|e| e.to_string())?.filter(|text| !text.is_empty());
             let text = match system {
@@ -150,6 +150,6 @@ impl SlideApp {
 
     pub(super) fn paste_picture(&mut self, image: &egui::ColorImage) -> Result<(), String> {
         let png = color_image_png(image)?;
-        self.run("insert.picture", json!({"name": "Pasted image.png", "data": deckcraft_engine::cmd::base64_encode(&png)})).map(|_| ())
+        self.run("insert.picture", json!({"name": "Pasted image.png", "data": oryn_deck_engine::cmd::base64_encode(&png)})).map(|_| ())
     }
 }

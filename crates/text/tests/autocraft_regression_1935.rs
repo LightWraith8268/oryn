@@ -1,4 +1,4 @@
-use deckcraft_text::map_symbol_bullet;
+use oryn_deck_text::map_symbol_bullet;
 
 #[test]
 fn monotype_sorts_m_bullet_is_open_circle() {

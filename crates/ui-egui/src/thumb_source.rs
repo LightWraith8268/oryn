@@ -6,7 +6,7 @@ use craft::ui::primitives::{
     ContentPainterCx, LoadedPicture, Priority, Revision, ThumbPaint, ThumbRender, ThumbRequest, ThumbSource, ThumbnailOptions, Thumbnails,
 };
 use craft::ui::runtime::env::Label;
-use deckcraft_model::{Master, Presentation, Slide, SlideId};
+use oryn_deck_model::{Master, Presentation, Slide, SlideId};
 use egui::Rect;
 use std::any::Any;
 use std::sync::Arc;
@@ -96,7 +96,7 @@ impl ThumbSource<ThumbKey> for DeckThumbs {
                 return Ok(LoadedPicture::Blank);
             }
             let scale = f64::from(request.side.max(1)) / region_width.max(region_height);
-            let opts = deckcraft_render::RenderOpts {
+            let opts = oryn_deck_render::RenderOpts {
                 scale,
                 size: Some(((region_width * scale).round().max(1.0) as u32, (region_height * scale).round().max(1.0) as u32)),
                 offset: (-f64::from(region.min.x) * width * scale, -f64::from(region.min.y) * height * scale),
@@ -107,9 +107,9 @@ impl ThumbSource<ThumbKey> for DeckThumbs {
             let image = match key {
                 ThumbKey::Slide(id) => {
                     let Some(index) = doc.slide_index(id) else { return Ok(LoadedPicture::Blank) };
-                    deckcraft_render::render_slide(&doc, index, &opts)
+                    oryn_deck_render::render_slide(&doc, index, &opts)
                 }
-                ThumbKey::Layout { master, layout } => deckcraft_render::render_layout(&doc, master, layout, &opts),
+                ThumbKey::Layout { master, layout } => oryn_deck_render::render_layout(&doc, master, layout, &opts),
             };
             Ok(LoadedPicture::Image(crate::textures::to_color_image(&image, grayscale)))
         }))
@@ -118,7 +118,7 @@ impl ThumbSource<ThumbKey> for DeckThumbs {
 
 /// Returns the shared deck thumbnail store.
 pub(crate) fn thumbnails(ctx: &egui::Context) -> Thumbnails<ThumbKey> {
-    Thumbnails::in_context(ctx, "deckcraft.slides", ThumbnailOptions::new())
+    Thumbnails::in_context(ctx, "oryn-deck.slides", ThumbnailOptions::new())
 }
 
 /// Shows a deck thumbnail picture.

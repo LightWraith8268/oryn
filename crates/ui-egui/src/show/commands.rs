@@ -1,7 +1,7 @@
 use super::presenter::NOTES_STEP;
 use super::zoom::toggle_blank;
 use super::{Blank, Show, ShowZoomInputs};
-use deckcraft_model::Presentation;
+use oryn_deck_model::Presentation;
 use std::sync::Arc;
 
 /// The show window a command targets.

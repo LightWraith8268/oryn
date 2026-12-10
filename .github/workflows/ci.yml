@@ -1,7 +1,9 @@
 name: CI
 
-# Quality gates for every push to main and every pull request (`cargo xtask ci`), through the
-# suite's shared gate workflow in craft-common-actions.
+# Oryn's own gates. Upstream's workflows called storytold/craft-common-actions,
+# a repository with no licence, so none of them could be carried over; these are
+# written from scratch against the inherited `cargo xtask ci` harness.
+
 on:
   push:
     branches: [main]
@@ -11,55 +13,97 @@ on:
 permissions:
   contents: read
 
-# A newer push to a PR branch cancels its older run; every push to main runs to the end.
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
 jobs:
-  # Keep the early manifest preflight separate from the reusable workflow. The shared gate
-  # also runs with require-craft-fonts: true, so the build script enforces actual required faces.
-  # Keep this pin identical to gate, freebsd.yml and release.yml.
-  font-pin:
+  # The gate that makes this fork honest: no upstream trademark may survive in
+  # the tree, and the licence files we are obliged to carry must still be there.
+  # Cheap, so it runs first and alone.
+  brand:
+    name: Brand and licence gate
     runs-on: ubuntu-latest
-    env:
-      # Same craft-fonts commit as release.yml.
-      CRAFT_FONTS_REF: 37827adc41fd165f9a9234ac40f94dbad353aa69
     steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@v2.22.4
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Licence files present and non-empty
+        run: cargo run --manifest-path tools/oryn-rebrand/Cargo.toml --bin oryn-rebrand -- licenses --root .
+      - name: No residual upstream marks
+        run: cargo run --manifest-path tools/oryn-rebrand/Cargo.toml --bin oryn-rebrand -- scan --manifest manifests/oryn-deck.toml --root .
+
+  # fmt, clippy, tests, the layering check and the wasm check, through the
+  # harness the apps already carry.
+  gate:
+    name: xtask ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          egress-policy: audit
-      - name: Check out craft-fonts
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: storytold/craft-fonts
-          ref: ${{ env.CRAFT_FONTS_REF }}
-          path: craft-fonts
-      - name: Font pin gate
-        env:
-          # The only pin allowed to predate the reviewed Chinese manifest. It is a sentinel, not
-          # a proposed future SHA; update it together with all three workflow pins.
-          PENDING_CRAFT_FONTS_PIN: 43913056ce82a3fdad0ef69f6b88d1dc922a8104
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: System dependencies
         run: |
-          manifest="$GITHUB_WORKSPACE/craft-fonts/fonts/simplified-chinese-manifest.txt"
-          if [ -f "$manifest" ]; then
-            echo "craft-fonts pin carries the reviewed simplified-Chinese manifest."
-          elif [ "$CRAFT_FONTS_REF" = "$PENDING_CRAFT_FONTS_PIN" ]; then
-            echo "::warning title=craft-fonts pin pending::The pinned craft-fonts commit has no fonts/simplified-chinese-manifest.txt, so CJK checks may skip. Advance ci.yml, freebsd.yml and release.yml together to the reviewed immutable SHA before claiming shipped Chinese fonts."
-          else
-            echo "::error title=craft-fonts pin missing Chinese manifest::CRAFT_FONTS_REF advanced past the known pending pin ($PENDING_CRAFT_FONTS_PIN) but still has no fonts/simplified-chinese-manifest.txt. Update the pin to the reviewed commit that carries it."
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libudev-dev pkg-config
+      - run: cargo xtask ci
+
+  # Every platform we promise a download for has to actually compile, on every
+  # change, because an unsigned build we never produced is worse than an
+  # unsigned build people have to click through a warning for.
+  build:
+    name: Build ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: System dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libudev-dev pkg-config
+      - run: cargo build --release --workspace
+
+  # The browser build is a delivery mode we advertise, so it is a gate, not a
+  # nightly extra.
+  wasm:
+    name: Browser build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: jetli/trunk-action@v0.5.0
+      - run: cargo xtask wasm
+
+  # The site publishes the parity ledger. If the generator breaks, the ledger
+  # silently stops updating, which is the one failure this project cannot have.
+  site:
+    name: Site builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node site/build.mjs
+      - name: Ledger claims no unmeasured parity
+        run: |
+          if grep -rE '>(100|9[0-9]|8[0-9])%<' site/dist/index.html; then
+            echo "::error title=Unmeasured parity::The ledger claims high parity. Every number must come from cargo xtask parity, never from the data file by hand."
             exit 1
           fi
-
-  gate:
-    needs: font-pin
-    # Tracks @main so suite-wide CI fixes reach every app without a PR in each repository.
-    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
-    with:
-      # Same craft-fonts commit as release.yml.
-      craft-fonts-ref: 37827adc41fd165f9a9234ac40f94dbad353aa69
-      require-craft-fonts: true
-      packages: >-
-        libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev
-        libgl1-mesa-dev
+          echo "Ledger parity numbers are within the measured range."

@@ -9,7 +9,7 @@ use craft::ui::pickers::Select;
 use craft::ui::runtime::env::UnitKind;
 use craft::ui::sections::Section;
 use craft::ui::text::NumberField;
-use deckcraft_engine::cmd::three_d::{BEVELS, CAMERAS, LIGHTS, MATERIALS, Shape3d};
+use oryn_deck_engine::cmd::three_d::{BEVELS, CAMERAS, LIGHTS, MATERIALS, Shape3d};
 use egui::Ui;
 use serde_json::json;
 
@@ -18,7 +18,7 @@ use crate::panels::color_row::color_row;
 use crate::panels::{cref_param, effect_presets, run};
 
 /// Shows the Shadow, Reflection, Glow, Soft Edges and 3-D controls.
-pub(super) fn tab(app: &mut SlideApp, ui: &mut Ui, sh: &deckcraft_model::Shape) {
+pub(super) fn tab(app: &mut SlideApp, ui: &mut Ui, sh: &oryn_deck_model::Shape) {
     let fx = sh.effects.clone().unwrap_or_default();
     Section::fixed(Word::plain(tl!("Shadow"))).id_salt((sh.id.0, "shadow")).show(ui, |ui, _| {
         if let Some(value) = effect_presets::shadow_row(ui, effect_presets::shadow_preset_id(&fx)) {

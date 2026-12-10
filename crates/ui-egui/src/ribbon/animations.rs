@@ -12,7 +12,7 @@ use craft::ui::pickers::Select;
 use craft::ui::primitives::{ContentPainterCx, IconSpec};
 use craft::ui::text::{NumberField, StepArrows};
 use craft::ui::tile_grid::{CaptionPlace, Tile, TileGrid};
-use deckcraft_model::AnimClass;
+use oryn_deck_model::AnimClass;
 use egui::{Rect, Ui, pos2, vec2};
 use serde_json::json;
 
@@ -34,7 +34,7 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
     row.group(RibbonGroup::new("animations", tl!("Animation"), Icon::AnimEntrance.id().into()), |ui| {
         ui.horizontal(|ui| {
-            let quick: Vec<_> = deckcraft_model::anim::ANIMATIONS
+            let quick: Vec<_> = oryn_deck_model::anim::ANIMATIONS
                 .iter()
                 .filter(|a| {
                     matches!(
@@ -57,7 +57,7 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 .collect();
             let classes =
                 [(AnimClass::Entrance, "Entrance"), (AnimClass::Emphasis, "Emphasis"), (AnimClass::Exit, "Exit"), (AnimClass::Path, "Motion Paths")];
-            let all: Vec<_> = classes.iter().flat_map(|(class, _)| deckcraft_model::anim::ANIMATIONS.iter().filter(move |a| a.2 == *class)).collect();
+            let all: Vec<_> = classes.iter().flat_map(|(class, _)| oryn_deck_model::anim::ANIMATIONS.iter().filter(move |a| a.2 == *class)).collect();
             let sections: Vec<_> = classes.iter().map(|(class, label)| (tl!(*label), all.iter().filter(|a| a.2 == *class).count())).collect();
             let groups = tile_groups(&sections);
             let selected = cur.as_ref().and_then(|c| quick.iter().position(|a| a.0 == c.effect && a.2 == c.class));
@@ -143,7 +143,7 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     (AnimClass::Path, "Motion Paths"),
                 ] {
                     MenuItem::heading(tl!(label)).show(ui);
-                    for a in deckcraft_model::anim::ANIMATIONS.iter().filter(|a| a.2 == class) {
+                    for a in oryn_deck_model::anim::ANIMATIONS.iter().filter(|a| a.2 == class) {
                         // An effect's name shows as written: `&&` keeps its ampersand from marking a mnemonic.
                         if MenuItem::new(a.1.replace('&', "&&")).show(ui).ran {
                             let _ = app.run("animation.add", json!({"effect": a.0, "class": a.2.xml()}));
@@ -196,9 +196,9 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         let start = cur
             .as_ref()
             .map(|c| match c.start {
-                deckcraft_model::AnimStart::OnClick => "onClick",
-                deckcraft_model::AnimStart::WithPrevious => "withPrevious",
-                deckcraft_model::AnimStart::AfterPrevious => "afterPrevious",
+                oryn_deck_model::AnimStart::OnClick => "onClick",
+                oryn_deck_model::AnimStart::WithPrevious => "withPrevious",
+                oryn_deck_model::AnimStart::AfterPrevious => "afterPrevious",
             })
             .unwrap_or("")
             .to_string();
@@ -208,7 +208,7 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 }
 
 /// The Timing group's labelled Start, Duration and Delay fields over the current animation `cur`.
-fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&deckcraft_model::Animation>, starts: &[Entry<String>], start: &str) {
+fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&oryn_deck_model::Animation>, starts: &[Entry<String>], start: &str) {
     let mut field = Field::new(tl!("Start")).id_salt("start").show(ui, |ui, _| {
         Select::new(tl!("Start"), Bind::given(start.to_owned()), starts).enabled(cur.is_some()).show(ui).events.committed().cloned()
     });
@@ -258,7 +258,7 @@ pub(super) fn marked_options<'a>(options: &'a [&'a str], current: Option<&str>) 
 
 /// One row of Animations ▸ Effect Options for the selected effect.
 pub(super) fn animation_effect_rows(effect: &str, class: AnimClass, current: Option<&str>) -> Vec<(&'static str, bool)> {
-    let opts = deckcraft_model::anim::animation_info(effect, class).map(|x| x.5).unwrap_or(&[]);
+    let opts = oryn_deck_model::anim::animation_info(effect, class).map(|x| x.5).unwrap_or(&[]);
     marked_options(opts, current)
 }
 
@@ -326,12 +326,12 @@ fn title_first(value: &str) -> String {
     chars.next().map(|c| c.to_uppercase().collect::<String>() + chars.as_str()).unwrap_or_default()
 }
 
-pub(super) fn text_build_id(build: deckcraft_model::anim::TextBuild) -> &'static str {
+pub(super) fn text_build_id(build: oryn_deck_model::anim::TextBuild) -> &'static str {
     match build {
-        deckcraft_model::anim::TextBuild::ByParagraph => "byParagraph",
-        deckcraft_model::anim::TextBuild::ByWord => "byWord",
-        deckcraft_model::anim::TextBuild::ByLetter => "byLetter",
-        deckcraft_model::anim::TextBuild::AsOne => "asOne",
+        oryn_deck_model::anim::TextBuild::ByParagraph => "byParagraph",
+        oryn_deck_model::anim::TextBuild::ByWord => "byWord",
+        oryn_deck_model::anim::TextBuild::ByLetter => "byLetter",
+        oryn_deck_model::anim::TextBuild::AsOne => "asOne",
     }
 }
 

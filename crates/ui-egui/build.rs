@@ -8,9 +8,9 @@
 //!
 //! A missing or malformed file gives empty tables (or no names) and a warning.
 //!
-//! - `CRAFT_I18N_DIR`, a craft-i18n checkout (storytold/craft-i18n, at the SHA in
-//!   `craft-i18n.rev`): `craft_i18n.rs` holds `CRAFT_I18N`, one (locale, shared catalog, DeckCraft
-//!   catalog) entry per locale that has a `deckcraft.tsv`. Unset, or not a checkout (a warning),
+//! - `CRAFT_I18N_DIR`, a craft-i18n checkout (oryn-apps/craft-i18n, at the SHA in
+//!   `craft-i18n.rev`): `craft_i18n.rs` holds `CRAFT_I18N`, one (locale, shared catalog, Oryn Deck
+//!   catalog) entry per locale that has a `oryn-deck.tsv`. Unset, or not a checkout (a warning),
 //!   it is empty and the interface is English only; with `CRAFT_I18N_REQUIRED=1` (releases) that
 //!   is an error instead. Recipe: craft-i18n's `docs/integration.md`.
 
@@ -22,32 +22,32 @@ fn main() {
     // The compiled channel and the version the binary was built as. The desktop crate's build
     // script reads the same two variables, so the About dialog, the window name and the version
     // query agree in one build.
-    println!("cargo::rerun-if-env-changed=DECKCRAFT_BUILD_CHANNEL");
-    println!("cargo::rerun-if-env-changed=DECKCRAFT_VERSION");
-    println!("cargo::rustc-check-cfg=cfg(deckcraft_nightly_v1)");
-    let nightly = match std::env::var("DECKCRAFT_BUILD_CHANNEL").as_deref() {
+    println!("cargo::rerun-if-env-changed=ORYN_DECK_BUILD_CHANNEL");
+    println!("cargo::rerun-if-env-changed=ORYN_DECK_VERSION");
+    println!("cargo::rustc-check-cfg=cfg(oryn_deck_nightly_v1)");
+    let nightly = match std::env::var("ORYN_DECK_BUILD_CHANNEL").as_deref() {
         Ok("nightly-v1") => {
-            println!("cargo::rustc-cfg=deckcraft_nightly_v1");
+            println!("cargo::rustc-cfg=oryn_deck_nightly_v1");
             true
         }
         Ok("stable" | "") | Err(std::env::VarError::NotPresent) => false,
         _ => {
-            println!("cargo::error=unsupported DECKCRAFT_BUILD_CHANNEL (expected stable or nightly-v1)");
+            println!("cargo::error=unsupported ORYN_DECK_BUILD_CHANNEL (expected stable or nightly-v1)");
             std::process::exit(1);
         }
     };
     let version = if nightly {
-        match std::env::var("DECKCRAFT_VERSION") {
+        match std::env::var("ORYN_DECK_VERSION") {
             Ok(version) if version.contains("-nightly.") => version,
             _ => {
-                println!("cargo::error=nightly-v1 requires an explicit DECKCRAFT_VERSION feed identity");
+                println!("cargo::error=nightly-v1 requires an explicit ORYN_DECK_VERSION feed identity");
                 std::process::exit(1);
             }
         }
     } else {
         std::env::var("CARGO_PKG_VERSION").unwrap_or_default()
     };
-    println!("cargo::rustc-env=DECKCRAFT_BUILT_VERSION={version}");
+    println!("cargo::rustc-env=ORYN_DECK_BUILT_VERSION={version}");
 
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contributors");
     let json = read(&dir.join("contributors.json"), "the About window shows no contributors", |t| {
@@ -66,8 +66,8 @@ fn main() {
     }
 }
 
-/// The catalog this app reads in each locale: `locales/<locale>/deckcraft.tsv`.
-const APP_CATALOG: &str = "deckcraft.tsv";
+/// The catalog this app reads in each locale: `locales/<locale>/oryn-deck.tsv`.
+const APP_CATALOG: &str = "oryn-deck.tsv";
 
 /// `CRAFT_I18N` from `CRAFT_I18N_DIR`: the `Embedded` list the craft-i18n crate reads.
 fn craft_i18n() -> String {
@@ -91,7 +91,7 @@ fn craft_i18n() -> String {
             Vec::new()
         }
     };
-    let mut o = String::from("/// (locale, shared catalog, DeckCraft's catalog), one entry per locale; `\"\"` for a missing file.\n");
+    let mut o = String::from("/// (locale, shared catalog, Oryn Deck's catalog), one entry per locale; `\"\"` for a missing file.\n");
     o.push_str("pub static CRAFT_I18N: &craft_i18n::Embedded = &[\n");
     for (code, shared, app) in entries {
         // `{:?}` escapes the path (Windows backslashes) as a Rust string literal.

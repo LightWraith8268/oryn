@@ -200,7 +200,7 @@ pub struct Backstage {
     pub print_hidden: bool,
     /// Draws a frame around slides in printed output.
     pub print_frame: bool,
-    /// Notes and handouts: a paper id from [`deckcraft_engine::cmd::file::PAPERS`] and its orientation.
+    /// Notes and handouts: a paper id from [`oryn_deck_engine::cmd::file::PAPERS`] and its orientation.
     pub print_paper: &'static str,
     /// Uses landscape paper for notes and handouts.
     pub print_landscape: bool,

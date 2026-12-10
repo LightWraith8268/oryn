@@ -60,13 +60,13 @@ pub(crate) fn harness_with(
 fn window(cc: &mut eframe::CreationContext<'_>, session: Session, services: Services, adjust: impl FnOnce(&mut Platform)) -> SlideApp {
     {
         let host =
-            craft::host::Host::builder(craft::host::AppInfo { id: "deckcraft", name: crate::flavor::app_name(), version: crate::flavor::version() })
+            craft::host::Host::builder(craft::host::AppInfo { id: "oryn-deck", name: crate::flavor::app_name(), version: crate::flavor::version() })
                 .files(Arc::new(craft::host::ScriptedFiles::new()))
                 .build();
         let clipboard = craft::platform::clipboard::Clipboard::new(craft::platform::clipboard::MemoryClipboard::default());
         let mut platform = Platform {
             install: craft::ui::runtime::InstallSpec::new(Default::default(), Arc::new(craft::window::system::SystemWindows))
-                .app_id("deckcraft")
+                .app_id("oryn-deck")
                 .clipboard(clipboard),
             host,
             settings: craft::settings::Location::Memory,

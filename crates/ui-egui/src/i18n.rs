@@ -5,8 +5,8 @@
 //! English, so coverage can grow one entry at a time, and a missing translation never fails a
 //! build, a test or a release.
 //!
-//! The catalogs live in [storytold/craft-i18n](https://github.com/storytold/craft-i18n)
-//! (`locales/<locale>/common.tsv` and `deckcraft.tsv`), not in this repository. `build.rs` embeds
+//! The catalogs live in [oryn-apps/craft-i18n](https://github.com/storytold/craft-i18n)
+//! (`locales/<locale>/common.tsv` and `oryn-deck.tsv`), not in this repository. `build.rs` embeds
 //! them from `CRAFT_I18N_DIR` (CI and releases check out the SHA in `craft-i18n.rev`); without it
 //! the build is English only. Lookup, fallback (`de-at` → `de` → English, app rows over shared
 //! ones), plurals, language names and locale matching are the `craft-i18n` crate's (craft-libs).
@@ -17,12 +17,12 @@
 //! `app.language` command pick one by hand.
 //!
 //! # Adding or changing a translation
-//! In craft-i18n: add rows to `locales/<locale>/deckcraft.tsv` (its `docs/integration.md`); they
+//! In craft-i18n: add rows to `locales/<locale>/oryn-deck.tsv` (its `docs/integration.md`); they
 //! show here once `craft-i18n.rev` moves to a commit that has them. A feature PR here adds the
 //! English only.
 //!
 //! # Adding a language
-//! 1. craft-i18n gets `locales/<code>/deckcraft.tsv` (its `common.tsv` already names the language).
+//! 1. craft-i18n gets `locales/<code>/oryn-deck.tsv` (its `common.tsv` already names the language).
 //! 2. Add its code to [`LANGUAGES`].
 //!
 //! The Preferences dropdown, `app.language` and the system-language match pick it up from there.
@@ -66,7 +66,7 @@ pub fn host_lang(lang: Lang) -> craft_i18n::Lang {
 /// The `language` setting that follows the system.
 pub const AUTO: &str = "auto";
 
-/// The languages DeckCraft offers, as lowercase BCP 47 codes (also the `language` setting's value
+/// The languages Oryn Deck offers, as lowercase BCP 47 codes (also the `language` setting's value
 /// and the craft-i18n locale), when their catalogs are embedded. English first: it is the source
 /// language and the fallback. German (`de`) is neutral across Germany, Austria and Switzerland:
 /// `de-DE`, `de-AT`, `de_CH.UTF-8` … resolve to it.
@@ -148,7 +148,7 @@ pub fn lang_from_tag(tag: &str) -> Option<Lang> {
     I18N.match_tag(tag).and_then(|lang| Lang::from_code(I18N.code(lang)))
 }
 
-/// The first of the system's preferred languages DeckCraft has, in the user's order: someone
+/// The first of the system's preferred languages Oryn Deck has, in the user's order: someone
 /// who prefers French, then German, gets German rather than English.
 pub fn first_supported<'a>(tags: impl IntoIterator<Item = &'a str>) -> Option<Lang> {
     tags.into_iter().find_map(lang_from_tag)
@@ -166,7 +166,7 @@ pub fn system_lang() -> Lang {
 
 fn detect_system_lang() -> Lang {
     // An explicit override, then the platform's preferred UI languages.
-    if let Some(l) = std::env::var("DECKCRAFT_LANGUAGE").ok().and_then(|v| lang_from_tag(&v)) {
+    if let Some(l) = std::env::var("ORYN_DECK_LANGUAGE").ok().and_then(|v| lang_from_tag(&v)) {
         return l;
     }
     let tags: Vec<String> = sys_locale::get_locales().take(16).collect();
@@ -244,7 +244,7 @@ pub fn location(loc: &str) -> String {
     loc.split(" › ").map(t).collect::<Vec<_>>().join(" › ")
 }
 
-/// A test language whose DeckCraft catalog is `source` (catalog format), so tests of lookup code
+/// A test language whose Oryn Deck catalog is `source` (catalog format), so tests of lookup code
 /// don't depend on the embedded catalogs' wording.
 #[cfg(test)]
 pub(crate) fn fixture_lang(code: &'static str, source: &'static str) -> Lang {

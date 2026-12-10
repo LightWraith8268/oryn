@@ -7,10 +7,10 @@ use craft::behavior::{CanvasView, PixelSize};
 use craft::ui::canvas::{AppPaint, CanvasSpace, Extent, PixelRect, RasterDisplay};
 use craft::ui::contract::Show as _;
 use craft::ui::primitives::{Revision, StrokeWidth, TextureState, TextureStore, TextureStoreOptions, texture_side};
-use deckcraft_engine::Target;
-use deckcraft_geom::Rect;
-use deckcraft_model::{Master, ShapeId, Slide};
-use deckcraft_render::{Region, RenderOpts};
+use oryn_deck_engine::Target;
+use oryn_deck_geom::Rect;
+use oryn_deck_model::{Master, ShapeId, Slide};
+use oryn_deck_render::{Region, RenderOpts};
 
 use crate::{SlideApp, thumb_source};
 
@@ -55,7 +55,7 @@ fn same<T>(a: &Option<Arc<T>>, b: &Option<Arc<T>>) -> bool {
 }
 
 /// Zero identifies the at-rest picture; a preview at zero seconds still hides entrances.
-fn anim_key(anim: Option<(&deckcraft_anim::Timeline, f64)>) -> u64 {
+fn anim_key(anim: Option<(&oryn_deck_anim::Timeline, f64)>) -> u64 {
     let Some((_, t)) = anim else { return 0 };
     let ms = if t.is_finite() { (t * 1000.0).clamp(0.0, 1.0e12) as u64 } else { 0 };
     ms.wrapping_add(1).wrapping_mul(0x9E37_79B9_7F4A_7C15)
@@ -104,7 +104,7 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
     if slide.is_none() && master.is_none() {
         return;
     }
-    let page_doc = target.is_page_master().then(|| deckcraft_engine::master_page(&doc, target)).flatten();
+    let page_doc = target.is_page_master().then(|| oryn_deck_engine::master_page(&doc, target)).flatten();
     let render_doc = page_doc.as_ref().unwrap_or(&doc);
     let page_size = render_doc.slide_size;
     let dimensions = (page_size.width.to_bits(), page_size.height.to_bits());
@@ -119,14 +119,14 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
     let source = picture.source.get_or_insert(Reach { uid, page, dimensions, slide: None, master: None, estimate: Rect::ZERO, drawn: Rect::ZERO });
     if source.uid != uid || source.page != page || source.dimensions != dimensions || !same(&source.slide, &slide) || !same(&source.master, &master) {
         let estimate = match layout {
-            Some((master, layout)) => deckcraft_render::layout_extent(render_doc, master, layout),
-            None => deckcraft_render::slide_extent(render_doc, index),
+            Some((master, layout)) => oryn_deck_render::layout_extent(render_doc, master, layout),
+            None => oryn_deck_render::slide_extent(render_doc, index),
         };
         let drawn = if source.uid == uid && source.page == page && source.dimensions == dimensions { source.drawn } else { estimate };
         *source = Reach { uid, page, dimensions, slide, master, estimate, drawn };
     }
     let limit = texture_side(ui.ctx());
-    let region_for = |reach| fit_texture(deckcraft_render::pasteboard_region(size, scale, reach, visible), visible, limit);
+    let region_for = |reach| fit_texture(oryn_deck_render::pasteboard_region(size, scale, reach, visible), visible, limit);
     let mut region = region_for(source.estimate.union(source.drawn));
     let revision_of = |region| {
         Revision::of(&(
@@ -141,7 +141,7 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
         _ => {
             let t0 = craft::platform::clock::monotonic_ms();
             let state_of = |id: ShapeId| anim.map(|(tl, time)| crate::preview::shape_state_at(tl, id, time)).unwrap_or_default();
-            let state: Option<&dyn Fn(ShapeId) -> deckcraft_render::ShapeState> = if anim.is_some() { Some(&state_of) } else { None };
+            let state: Option<&dyn Fn(ShapeId) -> oryn_deck_render::ShapeState> = if anim.is_some() { Some(&state_of) } else { None };
             let render = |region: Region| {
                 let opts = RenderOpts {
                     scale,
@@ -155,8 +155,8 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
                     ..Default::default()
                 };
                 match layout {
-                    Some((master, layout)) => (deckcraft_render::render_layout(render_doc, master, layout, &opts), source.estimate),
-                    None => deckcraft_render::render_slide_drawn(render_doc, index, &opts),
+                    Some((master, layout)) => (oryn_deck_render::render_layout(render_doc, master, layout, &opts), source.estimate),
+                    None => oryn_deck_render::render_slide_drawn(render_doc, index, &opts),
                 }
             };
             let (mut image, mut drawn) = render(region);
@@ -187,7 +187,7 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
     picture.region = Some(egui::Rect::from_points(&picture_quad(space.view, area, ppp)));
     let notes = (target == Target::NotesMaster)
         .then(|| {
-            let frame = doc.notes_master.as_ref()?.shapes.iter().find(|s| s.ph_type() == Some(deckcraft_model::PhType::SlideImage))?.xfrm?;
+            let frame = doc.notes_master.as_ref()?.shapes.iter().find(|s| s.ph_type() == Some(oryn_deck_model::PhType::SlideImage))?.xfrm?;
             let slide = doc.slides.get(index.min(doc.slides.len().saturating_sub(1)))?;
             if frame.w <= 1.0 || frame.h <= 1.0 {
                 return None;
@@ -206,7 +206,7 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
     let thumbs = notes.map(|_| thumb_source::thumbnails(ui.ctx()));
     let source = notes.map(|_| thumb_source::DeckThumbs::new(doc.clone(), app.ui.grayscale));
     let boxes = if target == Target::Handout {
-        deckcraft_engine::pdf::handout_boxes(
+        oryn_deck_engine::pdf::handout_boxes(
             app.ui.handout_per_page,
             (doc.notes_size.width, doc.notes_size.height),
             doc.slide_size.width / doc.slide_size.height.max(1.0),
@@ -275,7 +275,7 @@ fn fit_texture(mut r: Region, visible: Region, max: u32) -> Region {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use deckcraft_engine::Session;
+    use oryn_deck_engine::Session;
     use egui_kittest::Harness;
     use serde_json::json;
 
@@ -338,7 +338,7 @@ mod tests {
         session.execute("slide.new", &json!({"layout": "blank"}))?;
         let inserted = session.execute(
             "insert.picture",
-            &json!({"name": "revision.gif", "data": deckcraft_engine::cmd::base64_encode(&animated_picture()), "rect": [40, 40, 80, 80]}),
+            &json!({"name": "revision.gif", "data": oryn_deck_engine::cmd::base64_encode(&animated_picture()), "rect": [40, 40, 80, 80]}),
         )?;
         let gif = inserted["id"].clone();
         session.execute("media.gifPlay", &json!({"id": gif, "play": false}))?;

@@ -6,12 +6,12 @@ use craft::ui::display::{Shade, Text};
 use craft::ui::list::{List, ListRow};
 use craft::ui::runtime::env::Env;
 use craft::ui::text::TextField;
-use deckcraft_engine::thesaurus::Sense;
+use oryn_deck_engine::thesaurus::Sense;
 use std::borrow::Cow;
 
 craft::ui::words! {
     struct ThesaurusWords {
-        no_synonyms: template "deckcraft.noSynonyms" = "No synonyms for \"{word}\".";
+        no_synonyms: template "oryn-deck.noSynonyms" = "No synonyms for \"{word}\".";
     }
 }
 
@@ -58,7 +58,7 @@ pub(super) fn thesaurus(app: &mut SlideApp, ui: &mut Ui) {
         Text::new(Word::plain(tl!("Select a word on the slide, or type one above."))).shade(Shade::Muted).show(ui);
         return;
     }
-    let senses = deckcraft_engine::thesaurus::lookup(query);
+    let senses = oryn_deck_engine::thesaurus::lookup(query);
     if senses.is_empty() {
         let words = Env::of(ui).words::<ThesaurusWords>();
         Text::new(words.no_synonyms.fill(&[("word", query)])).shade(Shade::Muted).show(ui);

@@ -48,7 +48,7 @@ pub fn status_bar(app: &mut SlideApp, ui: &mut Ui) {
     let words = env.words::<StatusWords>();
     let Some(st) = app.session.active() else { return };
     let count = st.doc.slides.len();
-    let counter = if st.selection.target == deckcraft_engine::Target::Slides {
+    let counter = if st.selection.target == oryn_deck_engine::Target::Slides {
         words
             .slide_count
             .fill(&[

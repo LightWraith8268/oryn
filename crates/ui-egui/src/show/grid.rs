@@ -18,7 +18,7 @@ pub enum GridSource<'a> {
     /// Presentation slides rendered as thumbnails.
     Deck {
         /// Presentation.
-        doc: &'a deckcraft_model::Presentation,
+        doc: &'a oryn_deck_model::Presentation,
         /// Thumbnail store.
         thumbs: &'a craft::ui::primitives::Thumbnails<crate::thumb_source::ThumbKey>,
         /// Presentation thumbnail source.

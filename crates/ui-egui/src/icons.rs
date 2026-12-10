@@ -1,7 +1,7 @@
 //! Ribbon and UI icons, registered as SVG documents.
 //!
 //! Every icon here is an original drawing expressed as an SVG document on a 24×24 design
-//! grid (contributor-original, `MIT OR Apache-2.0`). Nothing is traced from or modelled on any
+//! grid (contributor-original, `GPL-3.0-or-later`). Nothing is traced from or modelled on any
 //! vendor's artwork (AGENTS.md §1).
 //!
 //! Style: line icons in the theme's ink colour with one or two fixed accent colours.
@@ -32,7 +32,7 @@ const DARK: Color32 = Color32::from_rgb(0x2B, 0x2B, 0x2B);
 
 macro_rules! icons {
     ($($(#[$m:meta])* $v:ident => $n:literal,)*) => {
-        /// Every icon DeckCraft draws.
+        /// Every icon Oryn Deck draws.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum Icon {
             $($(#[$m])* $v,)*
@@ -56,7 +56,7 @@ macro_rules! icons {
 
             fn registered_name(self) -> &'static str {
                 match self {
-                    $(Icon::$v => concat!("deckcraft-", $n),)*
+                    $(Icon::$v => concat!("oryn-deck-", $n),)*
                 }
             }
 
@@ -352,7 +352,7 @@ pub fn register() {
     static SET: OnceLock<AppIcons> = OnceLock::new();
     let docs = DOCS.get_or_init(|| Icon::ALL.iter().map(|&icon| (icon.registered_name(), geometry::document(icon))).collect());
     let entries = ENTRIES.get_or_init(|| docs.iter().map(|(name, bytes)| (*name, bytes.as_slice())).collect());
-    register_app_icons(SET.get_or_init(|| AppIcons::new("deckcraft", Some(geometry::BASE_STROKE), entries.as_slice())));
+    register_app_icons(SET.get_or_init(|| AppIcons::new("oryn-deck", Some(geometry::BASE_STROKE), entries.as_slice())));
 }
 
 #[cfg(test)]

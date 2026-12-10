@@ -36,7 +36,7 @@ pub(crate) fn open(_app: &SlideApp, ctx: &egui::Context, params: &Value) -> Host
     fields.set("minor", params["minor"].as_str().unwrap_or(major));
     let mut seen = std::collections::HashSet::new();
     let rows = Arc::new(
-        deckcraft_model::theme::builtin_font_schemes()
+        oryn_deck_model::theme::builtin_font_schemes()
             .into_iter()
             .flat_map(|scheme| [scheme.major.latin, scheme.minor.latin])
             .filter(|face| !face.is_empty() && seen.insert(face.clone()))

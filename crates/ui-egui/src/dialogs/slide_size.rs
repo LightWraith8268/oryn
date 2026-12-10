@@ -1,11 +1,11 @@
 use craft::ui::contract::Bind;
 use craft::ui::patterns::form_dialogs::{DialogFields, HostedParamDialog, Param, ParamDialog, ParamKind, ParamLayout, ParamResult};
 use craft::ui::runtime::env::{LengthUnits, UnitKind, Word};
-use deckcraft_model::defaults::SLIDE_SIZES;
+use oryn_deck_model::defaults::SLIDE_SIZES;
 use serde_json::json;
 
-// PLAN: assumed deckcraft_engine::cmd::design::SLIDE_SIZE_RANGE re-export (ribbon-w3)
-use deckcraft_engine::cmd::design::SLIDE_SIZE_RANGE;
+// PLAN: assumed oryn_deck_engine::cmd::design::SLIDE_SIZE_RANGE re-export (ribbon-w3)
+use oryn_deck_engine::cmd::design::SLIDE_SIZE_RANGE;
 
 fn oriented(w: f64, h: f64, portrait: bool) -> (f64, f64) {
     if portrait && w > h || !portrait && h > w { (h, w) } else { (w, h) }
@@ -48,12 +48,12 @@ fn swap(fields: &mut DialogFields) {
 
 /// Opens Slide Size with exact point dimensions and the preferred display unit.
 pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &serde_json::Value) -> HostedParamDialog {
-    let size = app.session.active().map_or(deckcraft_model::defaults::WIDE, |st| st.doc.slide_size);
+    let size = app.session.active().map_or(oryn_deck_model::defaults::WIDE, |st| st.doc.slide_size);
     let (shown, width, height) = match app.session.prefs.units {
-        deckcraft_geom::Unit::Inches => (UnitKind::Inches, "Width (in):", "Height (in):"),
-        deckcraft_geom::Unit::Centimeters => (UnitKind::Centimetres, "Width (cm):", "Height (cm):"),
-        deckcraft_geom::Unit::Points => (UnitKind::Points, "Width (pt):", "Height (pt):"),
-        deckcraft_geom::Unit::Pixels => (UnitKind::Pixels, "Width (px):", "Height (px):"),
+        oryn_deck_geom::Unit::Inches => (UnitKind::Inches, "Width (in):", "Height (in):"),
+        oryn_deck_geom::Unit::Centimeters => (UnitKind::Centimetres, "Width (cm):", "Height (cm):"),
+        oryn_deck_geom::Unit::Points => (UnitKind::Points, "Width (pt):", "Height (pt):"),
+        oryn_deck_geom::Unit::Pixels => (UnitKind::Pixels, "Width (px):", "Height (px):"),
     };
     let mut fields = DialogFields::new();
     fields.set("w", size.width);

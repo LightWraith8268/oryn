@@ -18,7 +18,7 @@ use craft::ui::runtime::access::PopupKind;
 use craft::ui::runtime::commands::CommandRef;
 use craft::ui::style::DataColor;
 use craft::ui::tile_grid::{ColumnRule, TileGrid};
-use deckcraft_model::{ColorRef, ShapeKind};
+use oryn_deck_model::{ColorRef, ShapeKind};
 use egui::{Color32, CornerRadius, Rect, pos2, vec2};
 use serde_json::{Value, json};
 
@@ -53,7 +53,7 @@ pub(crate) fn table_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         });
     });
     row.group(RibbonGroup::new("table.styles", "Table Styles", Icon::QuickStyles.id().into()), |ui| {
-        let styles = deckcraft_model::table::table_styles();
+        let styles = oryn_deck_model::table::table_styles();
         let sc = app.color_scheme();
         let current = table.as_ref().map(|t| t.style.clone()).unwrap_or_default();
         let quick: Vec<_> = styles.iter().filter(|(id, _)| id.starts_with("medium2") || id == "none" || id == "grid").take(8).collect();
@@ -96,7 +96,7 @@ pub(crate) fn table_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         apply_shading(app, pick);
     }
     row.group(RibbonGroup::new("table.shading", "Shading", Icon::Shading.id().into()), |ui| {
-        let accent = app.color_scheme().get(deckcraft_color::SchemeSlot::Accent1);
+        let accent = app.color_scheme().get(oryn_deck_color::SchemeSlot::Accent1);
         let accent = Color32::from_rgb(accent.r, accent.g, accent.b);
         // A small swatch split on the group's top row, as the font colour's.
         Stack::new().show(ui, |ui, _| {
@@ -183,9 +183,9 @@ pub(crate) fn table_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 }
 
 /// The Draw Borders group's toggles.
-pub(super) fn draw_borders() -> [(Icon, &'static str, deckcraft_engine::ToolKind); 2] {
-    use deckcraft_engine::ToolKind;
-    use deckcraft_engine::tools::{DRAW_TABLE, TABLE_ERASER};
+pub(super) fn draw_borders() -> [(Icon, &'static str, oryn_deck_engine::ToolKind); 2] {
+    use oryn_deck_engine::ToolKind;
+    use oryn_deck_engine::tools::{DRAW_TABLE, TABLE_ERASER};
     [
         (Icon::Pencil, "Draw Table", ToolKind::Shape { preset: DRAW_TABLE.into() }),
         (Icon::Eraser, "Table Eraser", ToolKind::Shape { preset: TABLE_ERASER.into() }),
@@ -197,15 +197,15 @@ fn apply_shading(app: &mut SlideApp, pick: Option<ColorRef>) {
     let _ = app.run("table.cellFill", params);
 }
 
-fn paint_table_style(cx: &ContentPainterCx<'_>, r: Rect, id: &str, sc: &deckcraft_color::ColorScheme) {
+fn paint_table_style(cx: &ContentPainterCx<'_>, r: Rect, id: &str, sc: &oryn_deck_color::ColorScheme) {
     let slot = match id.rsplit('-').next().unwrap_or("accent1") {
-        "accent2" => deckcraft_color::SchemeSlot::Accent2,
-        "accent3" => deckcraft_color::SchemeSlot::Accent3,
-        "accent4" => deckcraft_color::SchemeSlot::Accent4,
-        "accent5" => deckcraft_color::SchemeSlot::Accent5,
-        "accent6" => deckcraft_color::SchemeSlot::Accent6,
-        "tx1" => deckcraft_color::SchemeSlot::Dk1,
-        _ => deckcraft_color::SchemeSlot::Accent1,
+        "accent2" => oryn_deck_color::SchemeSlot::Accent2,
+        "accent3" => oryn_deck_color::SchemeSlot::Accent3,
+        "accent4" => oryn_deck_color::SchemeSlot::Accent4,
+        "accent5" => oryn_deck_color::SchemeSlot::Accent5,
+        "accent6" => oryn_deck_color::SchemeSlot::Accent6,
+        "tx1" => oryn_deck_color::SchemeSlot::Dk1,
+        _ => oryn_deck_color::SchemeSlot::Accent1,
     };
     let accent = sc.get(slot);
     let a = Color32::from_rgb(accent.r, accent.g, accent.b);

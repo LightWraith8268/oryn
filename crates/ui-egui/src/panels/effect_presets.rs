@@ -4,7 +4,7 @@
 use craft::i18n::Word;
 use craft::ui::list::ThumbAspect;
 use craft::ui::runtime::env::Env;
-use deckcraft_model::style::Effects;
+use oryn_deck_model::style::Effects;
 use egui::{Color32, CornerRadius, Painter, Rect, Stroke, StrokeKind, Ui, pos2, vec2};
 
 use super::preset_grid::preset_grid;

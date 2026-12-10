@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use craft::host::{Picked, ScriptedFiles};
 
-use deckcraft_engine::Session;
+use oryn_deck_engine::Session;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
@@ -15,7 +15,7 @@ use crate::Services;
 fn browse_button_applies_the_picked_files_theme() {
     let mut brand = Session::with_new();
     brand.execute("design.fonts", &json!({"major": "Lato", "minor": "Lato"})).unwrap();
-    let bytes = deckcraft_engine::cmd::file::save_bytes(&brand.active().unwrap().doc, "pptx").unwrap();
+    let bytes = oryn_deck_engine::cmd::file::save_bytes(&brand.active().unwrap().doc, "pptx").unwrap();
     let files = Arc::new(ScriptedFiles::answering([Picked::Contents(vec![("Brand.pptx".into(), bytes)])]).hosted());
     let mut s = Session::with_new();
     s.execute("slide.new", &json!({"layout": "title", "title": "Hello"})).unwrap();
@@ -34,7 +34,7 @@ fn browse_button_applies_the_picked_files_theme() {
 fn browse_button_applies_a_deferred_ticket_without_a_blocking_picker() {
     let mut brand = Session::with_new();
     brand.execute("design.fonts", &json!({"major": "Lato", "minor": "Lato"})).unwrap();
-    let bytes = deckcraft_engine::cmd::file::save_bytes(&brand.active().unwrap().doc, "pptx").unwrap();
+    let bytes = oryn_deck_engine::cmd::file::save_bytes(&brand.active().unwrap().doc, "pptx").unwrap();
     let files = Arc::new(ScriptedFiles::held());
     let mut h =
         crate::test_harness::harness_with(Session::with_new(), Services::default(), Harness::builder().with_size(egui::vec2(1600.0, 900.0)), |p| {

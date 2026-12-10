@@ -11,9 +11,9 @@ use egui::{Color32, Rect, Stroke, pos2};
 use std::sync::LazyLock;
 
 /// A ColorRef as a command colour parameter.
-pub fn cref_param(c: &deckcraft_model::ColorRef) -> Value {
+pub fn cref_param(c: &oryn_deck_model::ColorRef) -> Value {
     match &c.base {
-        deckcraft_model::ColorBase::Scheme { slot } => {
+        oryn_deck_model::ColorBase::Scheme { slot } => {
             let mut o = serde_json::Map::new();
             o.insert("scheme".into(), json!(slot.xml_name()));
             for m in &c.mods {
@@ -23,8 +23,8 @@ pub fn cref_param(c: &deckcraft_model::ColorRef) -> Value {
             }
             Value::Object(o)
         }
-        deckcraft_model::ColorBase::Rgb { rgb } if c.mods.is_empty() => json!(format!("#{}", rgb.hex())),
-        deckcraft_model::ColorBase::Rgb { rgb } => {
+        oryn_deck_model::ColorBase::Rgb { rgb } if c.mods.is_empty() => json!(format!("#{}", rgb.hex())),
+        oryn_deck_model::ColorBase::Rgb { rgb } => {
             let mut o = serde_json::Map::new();
             o.insert("rgb".into(), json!(format!("#{}", rgb.hex())));
             for m in &c.mods {
@@ -34,7 +34,7 @@ pub fn cref_param(c: &deckcraft_model::ColorRef) -> Value {
             }
             Value::Object(o)
         }
-        deckcraft_model::ColorBase::Preset { name } => {
+        oryn_deck_model::ColorBase::Preset { name } => {
             let mut o = serde_json::Map::new();
             o.insert("preset".into(), json!(name));
             for m in &c.mods {
@@ -44,7 +44,7 @@ pub fn cref_param(c: &deckcraft_model::ColorRef) -> Value {
             }
             Value::Object(o)
         }
-        deckcraft_model::ColorBase::System { name, last } => {
+        oryn_deck_model::ColorBase::System { name, last } => {
             let mut o = serde_json::Map::new();
             o.insert("system".into(), json!(name));
             o.insert("last".into(), json!(format!("#{}", last.hex())));
@@ -78,12 +78,12 @@ pub(crate) struct LayoutPick<'a> {
     /// The colour scheme the previews draw in.
     pub colors: &'a str,
     /// The selected diagram's items, previewed in each layout.
-    pub nodes: Option<&'a [deckcraft_model::DiagramNode]>,
+    pub nodes: Option<&'a [oryn_deck_model::DiagramNode]>,
 }
 
 /// Shows diagram layouts by category, with a preview of the graphic's outline in each tooltip.
 pub(crate) fn smartart_gallery(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>, pick: LayoutPick<'_>) {
-    use deckcraft_engine::cmd::smartart::{LAYOUTS, category};
+    use oryn_deck_engine::cmd::smartart::{LAYOUTS, category};
     let LayoutPick { cmd, extra, current, style, colors, nodes } = pick;
     let Some((doc, slide)) = app.session.active().map(|active| (active.doc.clone(), active.selection.slide)) else { return };
     let thumbs = super::diagram_thumbs::thumbnails(ui.ctx());
@@ -164,21 +164,21 @@ impl Glyph for FreeformGlyph {
 }
 
 static PRESET_GLYPHS: LazyLock<Vec<PresetGlyph>> =
-    LazyLock::new(|| deckcraft_geom::preset::CATALOG.iter().map(|preset| PresetGlyph { name: preset.name }).collect());
+    LazyLock::new(|| oryn_deck_geom::preset::CATALOG.iter().map(|preset| PresetGlyph { name: preset.name }).collect());
 static FREEFORM_GLYPHS: LazyLock<Vec<FreeformGlyph>> =
-    LazyLock::new(|| deckcraft_engine::tools::FREEFORM_TOOLS.iter().map(|(name, _)| FreeformGlyph { name }).collect());
+    LazyLock::new(|| oryn_deck_engine::tools::FREEFORM_TOOLS.iter().map(|(name, _)| FreeformGlyph { name }).collect());
 
 /// Shows preset categories and freeform tools as glyph tiles, returning the chosen tool.
 pub fn shapes_gallery(ui: &mut Ui, cx: &mut BodyCx<'_>) -> Option<&'static str> {
     let mut tiles = Vec::new();
     let mut groups = Vec::new();
-    for cat in deckcraft_geom::preset::Category::ALL {
+    for cat in oryn_deck_geom::preset::Category::ALL {
         let start = tiles.len();
-        for (preset, glyph) in deckcraft_geom::preset::CATALOG.iter().zip(PRESET_GLYPHS.iter()).filter(|(preset, _)| preset.category == cat) {
+        for (preset, glyph) in oryn_deck_geom::preset::CATALOG.iter().zip(PRESET_GLYPHS.iter()).filter(|(preset, _)| preset.category == cat) {
             tiles.push((preset.name, preset.label, IconSpec::glyph(glyph)));
         }
-        if cat == deckcraft_geom::preset::Category::Lines {
-            for ((name, label), glyph) in deckcraft_engine::tools::FREEFORM_TOOLS.iter().zip(FREEFORM_GLYPHS.iter()) {
+        if cat == oryn_deck_geom::preset::Category::Lines {
+            for ((name, label), glyph) in oryn_deck_engine::tools::FREEFORM_TOOLS.iter().zip(FREEFORM_GLYPHS.iter()) {
                 tiles.push((*name, *label, IconSpec::glyph(glyph)));
             }
         }
@@ -208,13 +208,13 @@ pub fn shapes_gallery(ui: &mut Ui, cx: &mut BodyCx<'_>) -> Option<&'static str> 
 struct FlatPath {
     points: Vec<egui::Pos2>,
     closed: bool,
-    fill: deckcraft_geom::preset::FillMode,
+    fill: oryn_deck_geom::preset::FillMode,
     stroke: bool,
 }
 
 fn flattened_preset(r: Rect, name: &str) -> Vec<FlatPath> {
     let (w, h) = (r.width() as f64, r.height() as f64);
-    let Some(g) = deckcraft_geom::preset::build(name, w, h, &[]) else { return Vec::new() };
+    let Some(g) = oryn_deck_geom::preset::build(name, w, h, &[]) else { return Vec::new() };
     let mut paths = Vec::new();
     for sp in &g.paths {
         let mut pts: Vec<egui::Pos2> = vec![];
@@ -245,7 +245,7 @@ fn flattened_preset(r: Rect, name: &str) -> Vec<FlatPath> {
 /// Paints a preset's paths with their source fill and stroke permissions.
 pub fn paint_preset(p: &egui::Painter, r: Rect, name: &str, fill: Color32, stroke: Color32) {
     for path in flattened_preset(r, name) {
-        if path.closed && fill != Color32::TRANSPARENT && path.fill != deckcraft_geom::preset::FillMode::None {
+        if path.closed && fill != Color32::TRANSPARENT && path.fill != oryn_deck_geom::preset::FillMode::None {
             p.add(egui::Shape::Path(egui::epaint::PathShape { points: path.points.clone(), closed: true, fill, stroke: Stroke::NONE.into() }));
         }
         if path.stroke {
@@ -270,17 +270,17 @@ pub(super) enum Fl {
 }
 
 /// Flattens curves through the geometry crate's shared tolerance.
-pub(super) fn kurbo_flatten(path: &deckcraft_geom::BezPath, mut f: impl FnMut(Fl)) {
-    deckcraft_geom::preset_flatten(path, &mut |el| match el {
-        deckcraft_geom::PathEl::MoveTo(p) => f(Fl::Move(p.x, p.y)),
-        deckcraft_geom::PathEl::LineTo(p) => f(Fl::Line(p.x, p.y)),
-        deckcraft_geom::PathEl::ClosePath => f(Fl::Close),
+pub(super) fn kurbo_flatten(path: &oryn_deck_geom::BezPath, mut f: impl FnMut(Fl)) {
+    oryn_deck_geom::preset_flatten(path, &mut |el| match el {
+        oryn_deck_geom::PathEl::MoveTo(p) => f(Fl::Move(p.x, p.y)),
+        oryn_deck_geom::PathEl::LineTo(p) => f(Fl::Line(p.x, p.y)),
+        oryn_deck_geom::PathEl::ClosePath => f(Fl::Close),
         _ => {}
     });
 }
 
 /// Applies a Shape Fill pick (Home and Shape Format), remembering a colour for the split button.
-pub(super) fn apply_fill(app: &mut SlideApp, pick: Option<deckcraft_model::ColorRef>) {
+pub(super) fn apply_fill(app: &mut SlideApp, pick: Option<oryn_deck_model::ColorRef>) {
     let params = match pick {
         Some(color) => {
             let color = cref_param(&color);
@@ -292,7 +292,7 @@ pub(super) fn apply_fill(app: &mut SlideApp, pick: Option<deckcraft_model::Color
     let _ = app.run("shape.fill", params);
 }
 
-fn apply_line_pick(app: &mut SlideApp, pick: Option<deckcraft_model::ColorRef>) {
+fn apply_line_pick(app: &mut SlideApp, pick: Option<oryn_deck_model::ColorRef>) {
     let params = match pick {
         Some(color) => {
             let color = cref_param(&color);
@@ -426,13 +426,13 @@ pub fn effects_menu(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
 pub(super) fn quick_styles(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>) {
     let sc = app.color_scheme();
     let slots = [
-        deckcraft_color::SchemeSlot::Dk1,
-        deckcraft_color::SchemeSlot::Accent1,
-        deckcraft_color::SchemeSlot::Accent2,
-        deckcraft_color::SchemeSlot::Accent3,
-        deckcraft_color::SchemeSlot::Accent4,
-        deckcraft_color::SchemeSlot::Accent5,
-        deckcraft_color::SchemeSlot::Accent6,
+        oryn_deck_color::SchemeSlot::Dk1,
+        oryn_deck_color::SchemeSlot::Accent1,
+        oryn_deck_color::SchemeSlot::Accent2,
+        oryn_deck_color::SchemeSlot::Accent3,
+        oryn_deck_color::SchemeSlot::Accent4,
+        oryn_deck_color::SchemeSlot::Accent5,
+        oryn_deck_color::SchemeSlot::Accent6,
     ];
     let indices: Vec<usize> = (0..6 * slots.len()).collect();
     let source = craft::behavior::keyed(&indices, |index| *index);

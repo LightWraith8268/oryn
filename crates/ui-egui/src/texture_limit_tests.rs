@@ -8,7 +8,7 @@ use serde_json::json;
 use crate::Services;
 use crate::show::commands::{ShowCommands, ShowWindow, run_command};
 use crate::test_harness::harness_with;
-use deckcraft_engine::Session;
+use oryn_deck_engine::Session;
 
 /// The tallest slide allowed (1 × 56): its thumbnails and presenter-view preview are tens of
 /// thousands of pixels high at their usual widths.

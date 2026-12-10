@@ -181,7 +181,7 @@ pub(crate) fn show_editor(app: &mut SlideApp, ui: &mut Ui) {
     if let Some(id) = &app.ui.pane {
         outer.push(Pane::Task(id.clone()));
     }
-    let inner = if app.ui.notes && app.session.active().is_some_and(|doc| doc.selection.target == deckcraft_engine::Target::Slides) {
+    let inner = if app.ui.notes && app.session.active().is_some_and(|doc| doc.selection.target == oryn_deck_engine::Target::Slides) {
         vec![Pane::Notes]
     } else {
         Vec::new()

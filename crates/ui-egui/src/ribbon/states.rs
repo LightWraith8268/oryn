@@ -1,8 +1,8 @@
 //! App-scope checked states shared by command surfaces.
 
 use craft::ui::runtime::commands::{CommandRef, CommandState, CommandStates};
-use deckcraft_engine::ToolKind;
-use deckcraft_engine::cmd::design::{MasterView, master_view_shown};
+use oryn_deck_engine::ToolKind;
+use oryn_deck_engine::cmd::design::{MasterView, master_view_shown};
 use serde_json::{Value, json};
 
 use crate::state::Brightness;
@@ -106,14 +106,14 @@ pub fn fmt_state(app: &mut SlideApp) -> Value {
 mod tests {
     use std::sync::Arc;
 
-    use deckcraft_engine::{Session, Target};
+    use oryn_deck_engine::{Session, Target};
     use egui::accesskit::{Role, Toggled};
     use egui_kittest::kittest::{NodeT, Queryable};
 
     use crate::{Services, test_harness::harness};
 
     #[test]
-    fn a_toggle_shows_checked_while_the_state_it_changes_holds() -> deckcraft_engine::Result<()> {
+    fn a_toggle_shows_checked_while_the_state_it_changes_holds() -> oryn_deck_engine::Result<()> {
         let mut h = harness(Session::with_new(), Services::default());
         h.ctx.on_end_pass(
             "ribbon checked states across passes",

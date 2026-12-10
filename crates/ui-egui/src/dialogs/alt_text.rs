@@ -54,7 +54,7 @@ pub(crate) fn finish(app: &mut SlideApp, result: &ParamResult, _host: &mut Dialo
 
 #[cfg(test)]
 mod alt_text_tests {
-    use deckcraft_engine::Session;
+    use oryn_deck_engine::Session;
     use egui_kittest::Harness;
     use serde_json::json;
 
@@ -67,7 +67,7 @@ mod alt_text_tests {
         let mut ids = Vec::new();
         for (i, description) in descriptions.iter().enumerate() {
             let inserted = session.execute("shape.insert", &json!({"preset": "rect", "rect": [0, 0, 50, 50]})).unwrap();
-            ids.push(deckcraft_model::ShapeId(u32::try_from(inserted["id"].as_u64().unwrap()).unwrap()));
+            ids.push(oryn_deck_model::ShapeId(u32::try_from(inserted["id"].as_u64().unwrap()).unwrap()));
             session.execute("shape.altText", &json!({"text": description, "decorative": i == 0})).unwrap();
         }
         session.execute("edit.select", &json!({"ids": ids})).unwrap();

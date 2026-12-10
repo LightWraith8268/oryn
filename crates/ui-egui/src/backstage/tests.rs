@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use craft::host::{FileError, PickKind, Picked, ScriptedFiles};
-use deckcraft_engine::Session;
+use oryn_deck_engine::Session;
 use egui::accesskit::Role;
 use egui::{Key, Modifiers};
 use egui_kittest::kittest::{NodeT as _, Queryable};
@@ -31,7 +31,7 @@ fn new_app() -> Harness<'static, SlideApp> {
 }
 
 fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("deckcraft-backstage-{}-{name}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oryn-deck-backstage-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -273,10 +273,10 @@ fn save_as_and_export_run_the_file_commands() {
 }
 
 /// The bug this prevents: Save of an opened .pptm (Open XML bytes, so it keeps its path) wrote
-/// native DeckCraft bytes over it in place.
+/// native Oryn Deck bytes over it in place.
 #[test]
 fn save_of_an_opened_pptm_asks_for_a_new_file_and_leaves_it_alone() {
-    let original = deckcraft_engine::cmd::file::save_bytes(&Session::with_new().doc().unwrap().doc, "pptx").unwrap();
+    let original = oryn_deck_engine::cmd::file::save_bytes(&Session::with_new().doc().unwrap().doc, "pptx").unwrap();
     let pptm = Path::new("deck.pptm");
     let files = Arc::new(ScriptedFiles::new().saving_suggested().with_file(pptm, original.clone()));
     let mut h = harness(Session::new(), files.clone());
@@ -299,7 +299,7 @@ fn save_of_an_opened_pptm_asks_for_a_new_file_and_leaves_it_alone() {
     assert!(!doc.is_dirty());
     let mut reopened = Session::new();
     reopened
-        .execute("file.openBytes", &json!({"name": "copy.pptx", "data": deckcraft_engine::cmd::base64_encode(&files.file(&copy).unwrap())}))
+        .execute("file.openBytes", &json!({"name": "copy.pptx", "data": oryn_deck_engine::cmd::base64_encode(&files.file(&copy).unwrap())}))
         .unwrap();
     assert_eq!(reopened.doc().unwrap().doc.slides.len(), slides, "the copy is a PowerPoint file with the edit");
 }
@@ -311,9 +311,9 @@ fn save_as_to_an_unwritable_extension_is_refused() {
     h.state_mut().run("slide.new", json!({})).unwrap();
     let before = h.state().session.active().unwrap().path.clone();
 
-    h.state_mut().save_as_dialog("deckcraft");
+    h.state_mut().save_as_dialog("oryn-deck");
 
-    assert!(files.file(Path::new("other.pptm")).is_none(), "nothing is written under a type DeckCraft can't write");
+    assert!(files.file(Path::new("other.pptm")).is_none(), "nothing is written under a type Oryn Deck can't write");
     assert!(files.written().is_empty());
     let status = h.state().status.as_ref().map(|(msg, _)| msg.clone()).unwrap_or_default();
     assert!(status.contains("file type"), "the status says why: {status}");
@@ -358,7 +358,7 @@ fn change_file_type_exports_all_slides_as_pictures() {
         // A requested Talk.png expands to Talk1.png, Talk2.png, ... in slide order.
         for number in 1..=count {
             let bytes = files.file(&suggested.with_file_name(format!("{stem}{number}.{extension}"))).expect("every slide has a picture");
-            let image = deckcraft_render::decode_image(&bytes).unwrap();
+            let image = oryn_deck_render::decode_image(&bytes).unwrap();
             let corner_alpha = image.get_pixel(0, 0).0[3];
             if transparent {
                 assert_eq!(corner_alpha, 0, "the slide background was omitted");
@@ -435,7 +435,7 @@ fn host_save_as_under_the_same_name_returns_to_the_slide() {
         let files = Arc::new(ScriptedFiles::held().in_browser().hosted());
         let mut h = harness(Session::new(), files.clone());
         h.state_mut().start_for_host().unwrap();
-        let deck = deckcraft_engine::cmd::file::save_bytes(&Session::with_new().doc().unwrap().doc, "pptx").unwrap();
+        let deck = oryn_deck_engine::cmd::file::save_bytes(&Session::with_new().doc().unwrap().doc, "pptx").unwrap();
         h.state_mut().open_from_host(Some("deck.pptx"), &deck);
         // The page's file arrives between frames: the start screen gives way before File opens again.
         h.run_steps(1);

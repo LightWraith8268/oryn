@@ -1,10 +1,10 @@
 //! Home ▸ Font and Paragraph, Format menu: character, paragraph and text box formatting, and
 //! the Format Painter.
 
-use deckcraft_model::edit as ed;
-use deckcraft_model::resolve;
-use deckcraft_model::text::{Align, Anchor, AutoFit, Bullet, Caps, ParaProps, RunProps, Spacing, Strike, TabStop, TextBody, TextDir};
-use deckcraft_model::{ColorRef, ColorTransform, Effects, Fill, Line, SchemeSlot, Shape, ShapeKind};
+use oryn_deck_model::edit as ed;
+use oryn_deck_model::resolve;
+use oryn_deck_model::text::{Align, Anchor, AutoFit, Bullet, Caps, ParaProps, RunProps, Spacing, Strike, TabStop, TextBody, TextDir};
+use oryn_deck_model::{ColorRef, ColorTransform, Effects, Fill, Line, SchemeSlot, Shape, ShapeKind};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -14,7 +14,7 @@ use super::{
     has_text_or_shapes, ids_param, ok, require_any, str_param,
 };
 use crate::{DocState, Result, Session};
-use deckcraft_model::ShapeId;
+use oryn_deck_model::ShapeId;
 
 mod font;
 mod painter;
@@ -339,8 +339,8 @@ mod ruler_tests;
 
 #[cfg(test)]
 mod tests {
-    use deckcraft_model::text::{Align, Caps, ParaProps, Spacing, Strike};
-    use deckcraft_model::{ColorBase, Fill, SchemeSlot};
+    use oryn_deck_model::text::{Align, Caps, ParaProps, Spacing, Strike};
+    use oryn_deck_model::{ColorBase, Fill, SchemeSlot};
     use serde_json::json;
 
     use super::*;
@@ -464,7 +464,7 @@ mod tests {
 
     #[test]
     fn font_dialog_ok_keeps_the_text_color() {
-        use deckcraft_color::Rgba;
+        use oryn_deck_color::Rgba;
         let preset = ColorRef { base: ColorBase::Preset { name: "red".into() }, mods: vec![] }.with(ColorTransform::LumMod(50_000));
         let system = ColorRef { base: ColorBase::System { name: "windowText".into(), last: Rgba::rgb(0x12, 0x34, 0x56) }, mods: vec![] }
             .with(ColorTransform::Alpha(60_000));
@@ -489,7 +489,7 @@ mod tests {
 
     #[test]
     fn font_dialog_ok_without_color_keeps_colors_a_command_cannot_give() {
-        use deckcraft_color::Rgba;
+        use oryn_deck_color::Rgba;
         let last = Rgba::rgb(0x12, 0x34, 0x56);
         let preset = ColorRef { base: ColorBase::Preset { name: "notAColor".into() }, mods: vec![] }.with(ColorTransform::LumMod(50_000));
         let system = ColorRef { base: ColorBase::System { name: "notAColor".into(), last }, mods: vec![] };
@@ -661,7 +661,7 @@ mod tests {
         assert!(para(&s).indent.is_none());
     }
 
-    fn body(s: &Session) -> deckcraft_model::text::BodyProps {
+    fn body(s: &Session) -> oryn_deck_model::text::BodyProps {
         s.doc().unwrap().selected_shapes().first().and_then(|sh| sh.text.as_ref()).map(|t| t.body.clone()).unwrap_or_default()
     }
 

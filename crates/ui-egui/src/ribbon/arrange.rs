@@ -11,7 +11,7 @@ use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::commands::{self, CommandRef};
 use craft::ui::runtime::env::{LengthUnits, UnitKind};
 use craft::ui::text::{NumberField, StepArrows};
-use deckcraft_model::ShapeId;
+use oryn_deck_model::ShapeId;
 
 const GROUP: [(&str, &str, Icon); 3] =
     [("Group", "arrange.group", Icon::Group), ("Ungroup", "arrange.ungroup", Icon::Ungroup), ("Regroup", "arrange.regroup", Icon::Group)];
@@ -166,12 +166,12 @@ pub(crate) fn size_group(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     let bx = app
         .session
         .active()
-        .and_then(|d| d.selection.shapes.first().and_then(|id| d.shape(*id).map(|s| deckcraft_engine::cmd::xfrm_of(&d.doc, &d.selection, s))));
+        .and_then(|d| d.selection.shapes.first().and_then(|id| d.shape(*id).map(|s| oryn_deck_engine::cmd::xfrm_of(&d.doc, &d.selection, s))));
     let shown = match app.session.prefs.units {
-        deckcraft_geom::Unit::Inches => UnitKind::Inches,
-        deckcraft_geom::Unit::Centimeters => UnitKind::Centimetres,
-        deckcraft_geom::Unit::Points => UnitKind::Points,
-        deckcraft_geom::Unit::Pixels => UnitKind::Pixels,
+        oryn_deck_geom::Unit::Inches => UnitKind::Inches,
+        oryn_deck_geom::Unit::Centimeters => UnitKind::Centimetres,
+        oryn_deck_geom::Unit::Points => UnitKind::Points,
+        oryn_deck_geom::Unit::Pixels => UnitKind::Pixels,
     };
     let lengths = LengthUnits::new(UnitKind::Points, shown, 72.0);
     row.group(RibbonGroup::new("size", tl!("Size"), IconSpec::from(Icon::SlideSize.id())), |ui| {

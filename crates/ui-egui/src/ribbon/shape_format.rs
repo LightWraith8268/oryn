@@ -35,20 +35,20 @@ fn paint_warp_icon(p: &egui::Painter, r: Rect, name: Option<&str>, color: Color3
         p.line_segment([pos2(r.min.x, y1), pos2(r.max.x, y1)], Stroke::new(1.0, color));
         return;
     };
-    let rect = deckcraft_geom::Rect::new((r.min.x + 1.0) as f64, (r.min.y + 1.0) as f64, (r.max.x - 1.0) as f64, (r.max.y - 1.0) as f64);
-    let Some(w) = deckcraft_geom::warp::warp(name, &[], rect) else { return };
+    let rect = oryn_deck_geom::Rect::new((r.min.x + 1.0) as f64, (r.min.y + 1.0) as f64, (r.max.x - 1.0) as f64, (r.max.y - 1.0) as f64);
+    let Some(w) = oryn_deck_geom::warp::warp(name, &[], rect) else { return };
     for band in &w.bands {
         match band {
-            deckcraft_geom::warp::Band::Fill { top, bottom } => {
+            oryn_deck_geom::warp::Band::Fill { top, bottom } => {
                 stroke_guide(p, top, color);
                 stroke_guide(p, bottom, color);
             }
-            deckcraft_geom::warp::Band::Follow { path, .. } => stroke_guide(p, path, color),
+            oryn_deck_geom::warp::Band::Follow { path, .. } => stroke_guide(p, path, color),
         }
     }
 }
 
-fn stroke_guide(p: &egui::Painter, g: &deckcraft_geom::warp::Guide, color: Color32) {
+fn stroke_guide(p: &egui::Painter, g: &oryn_deck_geom::warp::Guide, color: Color32) {
     let len = g.length();
     if !(len.is_finite() && len > 1.0) {
         return;
@@ -123,7 +123,7 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .popup(PopupKind::Menu)
             .show(ui);
         Menu::new(tl!("Merge Shapes")).opened_by(&response.response, Trigger::Click).show(ui, |ui, _| {
-            for (op, label) in deckcraft_engine::cmd::merge::OPS {
+            for (op, label) in oryn_deck_engine::cmd::merge::OPS {
                 MenuItem::command(CommandRef::with_params("shape.merge", json!({"op": op}))).label(label).show(ui);
             }
         });
@@ -213,9 +213,9 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 Divider::horizontal().show(ui);
                 MenuItem::heading(tl!("Transform")).show(ui);
                 let follow: Vec<_> =
-                    deckcraft_geom::warp::CATALOG.iter().filter(|p| deckcraft_geom::warp::is_follow(p.id)).map(|p| (p.id, p.label)).collect();
+                    oryn_deck_geom::warp::CATALOG.iter().filter(|p| oryn_deck_geom::warp::is_follow(p.id)).map(|p| (p.id, p.label)).collect();
                 let warp: Vec<_> = std::iter::once(("none", "No Transform"))
-                    .chain(deckcraft_geom::warp::CATALOG.iter().filter(|p| !deckcraft_geom::warp::is_follow(p.id)).map(|p| (p.id, p.label)))
+                    .chain(oryn_deck_geom::warp::CATALOG.iter().filter(|p| !oryn_deck_geom::warp::is_follow(p.id)).map(|p| (p.id, p.label)))
                     .collect();
                 MenuItem::heading(tl!("Follow Path")).show(ui);
                 warp_grid(app, ui, cx, "Follow Path transforms", &follow, false);
@@ -242,7 +242,7 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
 }
 
-fn apply_text_color(app: &mut SlideApp, command: &str, pick: Option<deckcraft_model::ColorRef>) {
+fn apply_text_color(app: &mut SlideApp, command: &str, pick: Option<oryn_deck_model::ColorRef>) {
     let _ = app.run(command, json!({"color": pick.as_ref().map(cref_param)}));
 }
 
@@ -290,10 +290,10 @@ fn smooth_corners_row(app: &mut SlideApp, ui: &mut Ui) {
         let x = sh.xfrm?;
         let ss = x.w.min(x.h).max(0.0);
         let own = match &sh.geom {
-            deckcraft_model::Geom::Preset { name, adj } if name == "roundRect" => {
+            oryn_deck_model::Geom::Preset { name, adj } if name == "roundRect" => {
                 Some(ss * adj.first().copied().unwrap_or(16667.0).clamp(0.0, 50000.0) / 100000.0)
             }
-            deckcraft_model::Geom::Preset { name, .. } if name == "rect" => Some(ss * 16667.0 / 100000.0),
+            oryn_deck_model::Geom::Preset { name, .. } if name == "rect" => Some(ss * 16667.0 / 100000.0),
             _ => None,
         };
         Some((id, own))

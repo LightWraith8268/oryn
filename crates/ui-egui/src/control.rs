@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use craft::automation::control::{ControlChannel, ControlRequest, Reply};
 use craft::automation::screenshot::{DocumentId, Finished, ScreenshotParams};
 use craft::ui::runtime::windows::{WindowAction, WindowHost};
-use deckcraft_engine::{Mods, PointerEvent};
+use oryn_deck_engine::{Mods, PointerEvent};
 use serde_json::{Value, json};
 
 use crate::SlideApp;
@@ -111,7 +111,7 @@ pub fn handle(app: &mut SlideApp, ctx: &egui::Context, req: &ControlRequest) -> 
             let mut last = Value::Null;
             for e in events {
                 let kind = e.get("kind").and_then(Value::as_str).unwrap_or("");
-                let Some(kind) = deckcraft_mcp_kind(kind) else { return err(format!("unknown pointer kind `{kind}`")) };
+                let Some(kind) = oryn_deck_mcp_kind(kind) else { return err(format!("unknown pointer kind `{kind}`")) };
                 let (Some(x), Some(y)) = (e.get("x").and_then(Value::as_f64), e.get("y").and_then(Value::as_f64)) else {
                     return err("pointer events need x and y");
                 };
@@ -223,7 +223,7 @@ pub fn handle(app: &mut SlideApp, ctx: &egui::Context, req: &ControlRequest) -> 
             if i >= d.doc.slides.len() {
                 return err(format!("no slide {i}"));
             }
-            let (png, w, h) = deckcraft_engine::cmd::file::render_png(
+            let (png, w, h) = oryn_deck_engine::cmd::file::render_png(
                 &d.doc,
                 i,
                 p.get("scale").and_then(Value::as_f64).unwrap_or(1.0),
@@ -234,7 +234,7 @@ pub fn handle(app: &mut SlideApp, ctx: &egui::Context, req: &ControlRequest) -> 
                     Ok(_) => ok(json!({"path": path, "width": w, "height": h})),
                     Err(e) => err(e),
                 },
-                None => ok(json!({"png": deckcraft_engine::cmd::base64_encode(&png), "width": w, "height": h, "slide": i})),
+                None => ok(json!({"png": oryn_deck_engine::cmd::base64_encode(&png), "width": w, "height": h, "slide": i})),
             }
         }
         "ui.resize" => {
@@ -407,7 +407,7 @@ fn window_input(app: &mut SlideApp, ctx: &egui::Context, host: &WindowHost, meth
         // The image is written passes later, with no agent folders in force: its destination is
         // checked now, against the folders this request runs under.
         if let Some(path) = &params.path
-            && let Err(error) = deckcraft_engine::file_access::check_write(path)
+            && let Err(error) = oryn_deck_engine::file_access::check_write(path)
         {
             return Some(err(error));
         }
@@ -450,8 +450,8 @@ fn mods_from(p: &Value) -> Mods {
     Mods { shift: b("shift"), alt: b("alt"), cmd: b("cmd") || b("ctrl") }
 }
 
-fn deckcraft_mcp_kind(k: &str) -> Option<deckcraft_engine::PointerKind> {
-    use deckcraft_engine::PointerKind::*;
+fn oryn_deck_mcp_kind(k: &str) -> Option<oryn_deck_engine::PointerKind> {
+    use oryn_deck_engine::PointerKind::*;
     Some(match k {
         "down" => Down,
         "drag" => Drag,
@@ -465,17 +465,17 @@ fn deckcraft_mcp_kind(k: &str) -> Option<deckcraft_engine::PointerKind> {
 }
 
 /// Resolves protocol tool names to the engine's tool representation.
-pub fn tool_kind(name: &str, preset: Option<&str>) -> Option<deckcraft_engine::ToolKind> {
-    use deckcraft_engine::ToolKind;
+pub fn tool_kind(name: &str, preset: Option<&str>) -> Option<oryn_deck_engine::ToolKind> {
+    use oryn_deck_engine::ToolKind;
     Some(match name {
         "select" | "selection" => ToolKind::Select,
         "textBox" | "text" => ToolKind::TextBox,
         "shape" => ToolKind::Shape { preset: preset.unwrap_or("rect").into() },
-        "pen" => ToolKind::Ink { mode: "pen".into(), color: deckcraft_color::Rgba::BLACK, width: 2.0 },
-        "highlighter" => ToolKind::Ink { mode: "highlighter".into(), color: deckcraft_color::Rgba::rgb(255, 230, 0), width: 10.0 },
-        "eraser" => ToolKind::Ink { mode: "eraser".into(), color: deckcraft_color::Rgba::BLACK, width: 2.0 },
-        other if deckcraft_geom::preset::info(other).is_some() => ToolKind::Shape { preset: other.into() },
-        other if deckcraft_engine::tools::is_freeform_tool(other) => ToolKind::Shape { preset: other.into() },
+        "pen" => ToolKind::Ink { mode: "pen".into(), color: oryn_deck_color::Rgba::BLACK, width: 2.0 },
+        "highlighter" => ToolKind::Ink { mode: "highlighter".into(), color: oryn_deck_color::Rgba::rgb(255, 230, 0), width: 10.0 },
+        "eraser" => ToolKind::Ink { mode: "eraser".into(), color: oryn_deck_color::Rgba::BLACK, width: 2.0 },
+        other if oryn_deck_geom::preset::info(other).is_some() => ToolKind::Shape { preset: other.into() },
+        other if oryn_deck_engine::tools::is_freeform_tool(other) => ToolKind::Shape { preset: other.into() },
         _ => return None,
     })
 }
@@ -562,7 +562,7 @@ fn start_show(app: &mut SlideApp, ctx: &egui::Context, params: &Value) -> Result
         if presenter || preview {
             return Err("`presenter` and `transitionPreview` do not apply to a custom show".into());
         }
-        if app.session.active().and_then(|document| deckcraft_anim::ShowState::play_custom(&document.doc, name)).is_none() {
+        if app.session.active().and_then(|document| oryn_deck_anim::ShowState::play_custom(&document.doc, name)).is_none() {
             return Err(format!("custom show `{name}` has no playable slides"));
         }
         app.start_custom_show(name, reading);
@@ -610,8 +610,8 @@ fn open_request(app: &mut SlideApp, params: &Value) -> Result<Value, String> {
 fn set_prefs(app: &mut SlideApp, params: &Value) -> Result<Value, String> {
     let name = params.get("units").and_then(Value::as_str).ok_or("missing `units`")?;
     let units = match name {
-        "in" => deckcraft_geom::Unit::Inches,
-        "cm" => deckcraft_geom::Unit::Centimeters,
+        "in" => oryn_deck_geom::Unit::Inches,
+        "cm" => oryn_deck_geom::Unit::Centimeters,
         _ => return Err(format!("unknown units `{name}` (use `in` or `cm`)")),
     };
     let mut draft = crate::dialogs::preferences::of(app);
@@ -963,11 +963,11 @@ mod tests {
 
     #[test]
     fn control_methods_reach_their_app_calls() -> Result<(), Box<dyn Error>> {
-        let mut session = deckcraft_engine::Session::with_new();
+        let mut session = oryn_deck_engine::Session::with_new();
         let title = session.active().ok_or("new presentation")?.doc.slides[0].shapes[0].id;
         let encoded = session.execute("file.saveBytes", &json!({}))?;
-        let bytes = deckcraft_engine::cmd::base64_decode(encoded["data"].as_str().ok_or("saved bytes")?).ok_or("invalid saved bytes")?;
-        let path = "/background.deckcraft";
+        let bytes = oryn_deck_engine::cmd::base64_decode(encoded["data"].as_str().ok_or("saved bytes")?).ok_or("invalid saved bytes")?;
+        let path = "/background.oryndeck";
         let files = Arc::new(ScriptedFiles::new().with_file(path, bytes));
         let (sender, receiver) = mpsc::channel();
         let channel = ControlChannel::new(receiver);
@@ -1018,7 +1018,7 @@ mod tests {
             .text();
         assert!(typed.len() > after.len(), "the protocol's ui.text types through the engine as engine.text does");
 
-        let recent = vec!["/quarterly.deckcraft", "/annual.deckcraft"];
+        let recent = vec!["/quarterly.oryndeck", "/annual.oryndeck"];
         let reply = call(&mut harness, &sender, "ui.set", json!({"recent": recent}))?;
         assert_eq!(reply["ok"], true, "{reply}");
         assert_eq!(harness.state().ui.recent, recent);
@@ -1059,7 +1059,7 @@ mod tests {
     fn a_screenshot_keeps_an_idle_window_painting_until_it_is_issued() -> Result<(), Box<dyn Error>> {
         let (sender, receiver) = mpsc::channel();
         let mut harness = harness_with(
-            deckcraft_engine::Session::with_new(),
+            oryn_deck_engine::Session::with_new(),
             crate::Services::default(),
             egui_kittest::Harness::builder().with_size(egui::vec2(1440.0, 900.0)).with_step_dt(1.0 / 60.0),
             |platform| platform.control = Some(ControlChannel::new(receiver)),
@@ -1095,7 +1095,7 @@ mod tests {
     fn a_key_that_changes_the_show_completes_and_the_next_one_applies() -> Result<(), Box<dyn Error>> {
         let (sender, receiver) = mpsc::channel();
         let mut harness = harness_with(
-            deckcraft_engine::Session::with_new(),
+            oryn_deck_engine::Session::with_new(),
             crate::Services::default(),
             egui_kittest::Harness::builder().with_size(egui::vec2(1440.0, 900.0)).with_step_dt(1.0 / 60.0),
             |platform| platform.control = Some(ControlChannel::new(receiver)),
@@ -1134,7 +1134,7 @@ mod tests {
     fn file_view_keys_walk_on_from_the_shown_page() -> Result<(), Box<dyn Error>> {
         let (sender, receiver) = mpsc::channel();
         let mut harness = harness_with(
-            deckcraft_engine::Session::with_new(),
+            oryn_deck_engine::Session::with_new(),
             crate::Services::default(),
             egui_kittest::Harness::builder().with_size(egui::vec2(1440.0, 900.0)).with_step_dt(1.0 / 60.0),
             |platform| platform.control = Some(ControlChannel::new(receiver)),
@@ -1186,8 +1186,8 @@ mod tests {
     #[test]
     fn a_request_arriving_in_a_frame_that_runs_twice_is_answered() -> Result<(), Box<dyn Error>> {
         let (sender, receiver) = mpsc::channel();
-        let mut session = deckcraft_engine::Session::with_new();
-        deckcraft_engine::sample::open_sample(&mut session)?;
+        let mut session = oryn_deck_engine::Session::with_new();
+        oryn_deck_engine::sample::open_sample(&mut session)?;
         let mut harness = harness_with(
             session,
             crate::Services::default(),
@@ -1224,8 +1224,8 @@ mod tests {
     #[test]
     fn requests_run_before_the_frame_takes_its_command_states() -> Result<(), Box<dyn Error>> {
         let (sender, receiver) = mpsc::channel();
-        let mut session = deckcraft_engine::Session::with_new();
-        deckcraft_engine::sample::open_sample(&mut session)?;
+        let mut session = oryn_deck_engine::Session::with_new();
+        oryn_deck_engine::sample::open_sample(&mut session)?;
         let mut harness = harness_with(
             session,
             crate::Services::default(),
@@ -1267,7 +1267,7 @@ mod tests {
     fn a_flat_drag_is_taken_as_from_and_to() -> Result<(), Box<dyn Error>> {
         let (sender, receiver) = mpsc::channel();
         let mut harness = harness_with(
-            deckcraft_engine::Session::with_new(),
+            oryn_deck_engine::Session::with_new(),
             crate::Services::default(),
             egui_kittest::Harness::builder().with_size(egui::vec2(1440.0, 900.0)).with_step_dt(1.0 / 60.0),
             |platform| platform.control = Some(ControlChannel::new(receiver)),
@@ -1302,7 +1302,7 @@ mod tests {
         use craft::automation::{client::ControlClient, server};
 
         let mut harness = harness_with(
-            deckcraft_engine::Session::with_new(),
+            oryn_deck_engine::Session::with_new(),
             crate::Services::default(),
             egui_kittest::Harness::builder().with_size(egui::vec2(1440.0, 900.0)).with_step_dt(1.0 / 60.0),
             |_| {},

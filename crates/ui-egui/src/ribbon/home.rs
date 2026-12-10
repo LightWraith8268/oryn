@@ -163,7 +163,7 @@ fn font(app: &mut SlideApp, ui: &mut Ui, state: &Value) {
                 let _ = app.run("font.rescan", json!({}));
             }
             let presets: Vec<_> =
-                deckcraft_engine::cmd::format::SIZES.iter().map(|size| Entry::new(NumberPick::Number(*size), size.to_string())).collect();
+                oryn_deck_engine::cmd::format::SIZES.iter().map(|size| Entry::new(NumberPick::Number(*size), size.to_string())).collect();
             let size = NumberField::new(Word::plain(tl!("Font size")), Bind::given(state["size"].as_f64()))
                 .presets(&presets)
                 .preset_click(PresetClick::OpensList)
@@ -233,7 +233,7 @@ enum TextColor {
 }
 
 impl TextColor {
-    fn apply(self, app: &mut SlideApp, pick: Option<deckcraft_model::ColorRef>) {
+    fn apply(self, app: &mut SlideApp, pick: Option<oryn_deck_model::ColorRef>) {
         let command = match self {
             Self::Highlight => "format.highlight",
             Self::Font => "format.color",

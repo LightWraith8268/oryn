@@ -7,7 +7,7 @@ use craft::ui::contract::{Bind, Show as _, ShowContainer as _};
 use craft::ui::dialog::BlockingOverlay;
 use craft::ui::display::{Shade, Text};
 #[cfg(not(target_arch = "wasm32"))]
-use deckcraft_engine::cmd::file::LoadedFile;
+use oryn_deck_engine::cmd::file::LoadedFile;
 
 /// A presentation whose read has not yet been adopted.
 pub struct Opening {
@@ -161,10 +161,10 @@ impl OpeningJobs {
         self.next_key = key;
         let path = path.to_owned();
         let host = host.clone();
-        let roots = deckcraft_engine::file_access::current();
+        let roots = oryn_deck_engine::file_access::current();
         self.queue.submit(key, craft::host::queue::Priority::VISIBLE, move |_| {
-            deckcraft_engine::file_access::confine(roots.as_ref(), || {
-                deckcraft_engine::cmd::file::read_presentation_file_with(
+            oryn_deck_engine::file_access::confine(roots.as_ref(), || {
+                oryn_deck_engine::cmd::file::read_presentation_file_with(
                     &path,
                     |path| host.files().read_metadata(std::path::Path::new(path)).map_err(|error| error.to_string()),
                     |path| host.files().read(std::path::Path::new(path)).map_err(|error| error.to_string()),
@@ -184,7 +184,7 @@ mod tests {
     use crate::test_harness::{harness, harness_with};
     use craft::host::ScriptedFiles;
     use craft::host::queue::{JobQueue, QueueOptions};
-    use deckcraft_engine::Session;
+    use oryn_deck_engine::Session;
     use std::sync::Arc;
 
     fn scripted(session: Session, files: Arc<ScriptedFiles>) -> egui_kittest::Harness<'static, SlideApp> {
@@ -214,7 +214,7 @@ mod tests {
     #[test]
     fn opens_in_the_background_and_adds_the_document() {
         let slides = 3;
-        let (path, bytes) = saved_as("ok.deckcraft", slides);
+        let (path, bytes) = saved_as("ok.oryndeck", slides);
         let files = Arc::new(ScriptedFiles::new().with_file(&path, bytes));
         let mut h = scripted(Session::new(), files);
         inline_jobs(&mut h);
@@ -241,7 +241,7 @@ mod tests {
     /// a fresh copy from disk.
     #[test]
     fn opening_an_open_file_shows_it_with_its_edits() {
-        let (path, bytes) = saved_as("reopen.deckcraft", 2);
+        let (path, bytes) = saved_as("reopen.oryndeck", 2);
         let files = Arc::new(ScriptedFiles::new().with_file(&path, bytes));
         let mut h = scripted(Session::new(), files);
         inline_jobs(&mut h);
@@ -269,7 +269,7 @@ mod tests {
     /// nor the active document changed.
     #[test]
     fn reopening_the_active_presentation_closes_the_file_view() {
-        let (path, bytes) = saved_as("reopen-active.deckcraft", 2);
+        let (path, bytes) = saved_as("reopen-active.oryndeck", 2);
         let files = Arc::new(ScriptedFiles::new().with_file(&path, bytes));
         let mut h = scripted(Session::new(), files);
         inline_jobs(&mut h);
@@ -288,7 +288,7 @@ mod tests {
 
     #[test]
     fn cancel_drops_the_result() {
-        let (path, bytes) = saved_as("cancel.deckcraft", 2);
+        let (path, bytes) = saved_as("cancel.oryndeck", 2);
         let files = Arc::new(ScriptedFiles::new().with_file(&path, bytes));
         let mut h = scripted(Session::with_new(), files);
         inline_jobs(&mut h);
@@ -341,9 +341,9 @@ mod tests {
         for _ in 1..slides {
             s.execute("slide.new", &serde_json::json!({})).unwrap();
         }
-        let path = std::env::temp_dir().join(format!("deckcraft-opening-{}", std::process::id())).join(file);
+        let path = std::env::temp_dir().join(format!("oryn-deck-opening-{}", std::process::id())).join(file);
         let format = path.extension().unwrap().to_string_lossy().to_ascii_lowercase();
-        let bytes = deckcraft_engine::cmd::file::save_bytes(&s.active().unwrap().doc, &format).unwrap();
+        let bytes = oryn_deck_engine::cmd::file::save_bytes(&s.active().unwrap().doc, &format).unwrap();
         (path.to_string_lossy().into_owned(), bytes)
     }
 

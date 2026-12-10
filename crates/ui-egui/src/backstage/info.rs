@@ -21,7 +21,7 @@ use craft::ui::text::TextField;
 /// Save As and Change File Type: (id for [`SlideApp::export_as`], label, detail).
 pub const SAVE_TYPES: [(&str, &str, &str); 9] = [
     ("pptx", "PowerPoint Presentation (*.pptx)", "Opens in PowerPoint and other presentation apps"),
-    ("deckcraft", "DeckCraft Presentation (*.deckcraft)", "DeckCraft's own format: everything is kept"),
+    ("oryn-deck", "Oryn Deck Presentation (*.oryndeck)", "Oryn Deck's own format: everything is kept"),
     ("pdf", "PDF (*.pdf)", "A fixed copy that keeps its layout on any device"),
     ("outline", "Outline (*.txt)", "The slide titles and bullet text as plain text"),
     ("rtf", "Outline/RTF (*.rtf)", "The slide titles and bullet text for word processors"),
@@ -193,7 +193,7 @@ pub(super) fn save_as(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs:
     };
     if Button::new(if download { "Download" } else { "Save" }).variant(Variant::PRIMARY).tooltip(hint).show(ui).clicked() {
         let format = bs.file_type;
-        let result = if matches!(format, "pptx" | "deckcraft") {
+        let result = if matches!(format, "pptx" | "oryn-deck") {
             app.backstage_save_as(format, bs.instance.clone())
         } else {
             app.backstage_export_as(format, json!({}), bs.instance.clone())
@@ -215,16 +215,16 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
         Stack::new().wrap_width(WrapWidth::Column).show(ui, |ui, _| {
             Text::new(tl!("Product Information")).role(TypeRole::Heading).show(ui);
             Row::new().show(ui, |ui, _| {
-                Picture::svg(tl!("DeckCraft"), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")).show(ui);
-                Text::styled(vec![Span::new(tl!("DeckCraft")).strong()]).role(TypeRole::Display).show(ui);
+                Picture::svg(tl!("Oryn Deck"), include_bytes!("../../../../assets/app-icon/oryn-deck-mark.svg")).show(ui);
+                Text::styled(vec![Span::new(tl!("Oryn Deck")).strong()]).role(TypeRole::Display).show(ui);
             });
             Text::new(crate::dialogs::version_line()).shade(Shade::Muted).show(ui);
-            Text::new(tl!("Open source under MIT OR Apache-2.0. Not affiliated with Microsoft.")).shade(Shade::Muted).show(ui);
-            if task_row(ui, Icon::Help, "Credits", "Credits", "The people and models who built DeckCraft.", true) {
+            Text::new(tl!("Open source under GPL-3.0-or-later. Not affiliated with Microsoft.")).shade(Shade::Muted).show(ui);
+            if task_row(ui, Icon::Help, "Credits", "Credits", "The people and models who built Oryn Deck.", true) {
                 let _ = app.run("app.about", json!({}));
             }
             for (label, url) in
-                [("Join our community on Discord", deckcraft_engine::links::DISCORD), ("Source on GitHub", deckcraft_engine::links::GITHUB)]
+                [("Join our community on Discord", oryn_deck_engine::links::DISCORD), ("Source on GitHub", oryn_deck_engine::links::GITHUB)]
             {
                 Link::new(tl!(label)).url(url).show(ui);
             }

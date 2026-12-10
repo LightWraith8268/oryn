@@ -19,9 +19,9 @@ use craft::ui::runtime::env::Label;
 use craft::ui::runtime::env::UnitKind;
 use craft::ui::runtime::requests::HostAnswer;
 use craft::ui::text::{NumberField, StepArrows};
-use deckcraft_color::{ColorScheme, ColorTransform, SchemeSlot};
-use deckcraft_model::ColorRef;
-use deckcraft_model::style::{Gradient, GradientFlip, GradientShape, GradientStop, PatternFill};
+use oryn_deck_color::{ColorScheme, ColorTransform, SchemeSlot};
+use oryn_deck_model::ColorRef;
+use oryn_deck_model::style::{Gradient, GradientFlip, GradientShape, GradientStop, PatternFill};
 use egui::{Color32, CornerRadius, Rect, Ui, vec2};
 use serde_json::{Value, json};
 
@@ -428,11 +428,11 @@ pub fn pattern_json(pt: &PatternFill) -> Value {
 fn paint_pattern(p: &egui::Painter, r: Rect, name: &str, fg: Color32, bg: Color32) {
     const CELL: f32 = 2.0;
     p.rect_filled(r, CornerRadius::ZERO, bg);
-    let tile = deckcraft_render::pattern_tile(name);
+    let tile = oryn_deck_render::pattern_tile(name);
     let (nx, ny) = ((r.width() / CELL).floor().max(0.0) as usize, (r.height() / CELL).floor().max(0.0) as usize);
     for y in 0..ny {
         for x in 0..nx {
-            if deckcraft_render::pattern_is_fg(&tile, x, y) {
+            if oryn_deck_render::pattern_is_fg(&tile, x, y) {
                 let min = r.min + vec2(x as f32 * CELL, y as f32 * CELL);
                 p.rect_filled(Rect::from_min_size(min, vec2(CELL, CELL)), CornerRadius::ZERO, fg);
             }
@@ -573,7 +573,7 @@ mod tests {
 
     fn selected_gradient(h: &Harness<'_, crate::SlideApp>) -> Gradient {
         let shapes = h.state().session.active().unwrap().selected_shapes();
-        let Some(deckcraft_model::Fill::Gradient(g)) = shapes[0].fill.clone() else { panic!("the shape keeps a gradient fill") };
+        let Some(oryn_deck_model::Fill::Gradient(g)) = shapes[0].fill.clone() else { panic!("the shape keeps a gradient fill") };
         g
     }
 
@@ -581,7 +581,7 @@ mod tests {
     /// stop.
     #[test]
     fn double_clicking_a_stop_opens_its_color_menu() {
-        let mut session = deckcraft_engine::Session::with_new();
+        let mut session = oryn_deck_engine::Session::with_new();
         session.execute("slide.new", &json!({"layout": "blank"})).unwrap();
         let id = session.execute("shape.insert", &json!({"preset": "rect", "rect": [40.0, 40.0, 120.0, 80.0]})).unwrap()["id"].clone();
         session.execute("edit.select", &json!({"ids": [id]})).unwrap();
@@ -636,14 +636,14 @@ mod tests {
         let g = Gradient {
             stops: vec![
                 GradientStop { pos: 0.0, color: with_alpha(scheme_color.clone(), 0.4) },
-                GradientStop { pos: 1.0, color: with_alpha(ColorRef::rgb(deckcraft_color::Rgba::rgb(10, 40, 80)), 0.7) },
+                GradientStop { pos: 1.0, color: with_alpha(ColorRef::rgb(oryn_deck_color::Rgba::rgb(10, 40, 80)), 0.7) },
             ],
             shape: GradientShape::Path { path: "rect".into(), focus: [0.0, 0.0, 1.0, 1.0] },
             flip: Some(GradientFlip::Xy),
             tile: [0.1, 0.2, 0.3, 0.4],
             rotate_with_shape: false,
         };
-        let mut stops = to_stops(&g, &deckcraft_model::Theme::default().colors);
+        let mut stops = to_stops(&g, &oryn_deck_model::Theme::default().colors);
         assert_eq!(from_stops(&stops, &g), g);
         stops.color.swap(0, 1);
         stops.color[0].location = 0.0;

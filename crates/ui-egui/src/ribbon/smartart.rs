@@ -16,7 +16,7 @@ fn menu_enabled(ui: &egui::Ui, command: &str) -> bool {
 
 /// Opens the diagram's outline, layout, style and arrangement groups.
 pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    let sel = app.session.active().and_then(deckcraft_engine::cmd::smartart::selected);
+    let sel = app.session.active().and_then(oryn_deck_engine::cmd::smartart::selected);
     let selected_row = app.ui.smartart_row;
     let (gid, n, kind, style, colors) = match &sel {
         Some((id, d)) => (Some(id.0), d.nodes.len(), d.kind.clone(), d.style.clone(), d.colors.clone()),
@@ -110,7 +110,7 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .enabled(menu_enabled(ui, "smartArt.colors"))
             .show(ui);
         let mut entries = Vec::new();
-        for (key, label) in deckcraft_engine::cmd::smartart::COLORS {
+        for (key, label) in oryn_deck_engine::cmd::smartart::COLORS {
             if matches!(key, "range23" | "accent1" | "accent1Grad") {
                 entries.push(Entry::separator());
             }
@@ -125,7 +125,7 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .enabled(menu_enabled(ui, "smartArt.style"))
             .show(ui);
         let mut entries = Vec::new();
-        for (key, label) in deckcraft_engine::cmd::smartart::STYLES {
+        for (key, label) in oryn_deck_engine::cmd::smartart::STYLES {
             if key == "polished" {
                 entries.push(Entry::separator());
                 entries.push(Entry::heading(tl!("3-D")));

@@ -156,7 +156,7 @@ fn office_twin(family: &str) -> Option<&'static str> {
 }
 
 /// Office's downloadable (cloud) families: PowerPoint fetches them when a document uses them, so
-/// they draw as themselves there, not as Calibri. Without them DeckCraft keeps their closest open
+/// they draw as themselves there, not as Calibri. Without them Oryn Deck keeps their closest open
 /// substitute ([`substitutes`]; Aptos as Inter).
 fn is_office_cloud_font(family: &str) -> bool {
     let f = family.to_ascii_lowercase();
@@ -1097,7 +1097,7 @@ impl FontDb {
     /// Liberation Sans for Arial…), or the family PowerPoint maps it to (Liberation Sans as Arial,
     /// see `office_twin`); any other missing family is drawn in Calibri (or Carlito).
     /// Monospaced families keep a monospaced substitute instead of falling back to Calibri.
-    /// DeckCraft's own default family keeps [`FontDb::face`]'s fallbacks.
+    /// Oryn Deck's own default family keeps [`FontDb::face`]'s fallbacks.
     pub fn document_face(&self, family: &str, style: &str) -> Arc<FontFace> {
         if family.eq_ignore_ascii_case(FALLBACK_FAMILY) || has_metric_twin(family) || is_office_cloud_font(family) || self.has_family(family) {
             return self.face(family, style);
@@ -1563,13 +1563,13 @@ mod font_dir_tests {
         let catalog = Arc::new(Catalog::new(env.clone()).with_font_service(false));
         catalog.set_confined_dirs(vec![env.root]);
         let db = FontDb::with_catalog(catalog.clone(), CatalogScope::Isolated);
-        assert!(!db.has_family("DeckCraft Legacy"));
-        let missing = db.face("DeckCraft Legacy", "Regular");
+        assert!(!db.has_family("Oryn Deck Legacy"));
+        let missing = db.face("Oryn Deck Legacy", "Regular");
         std::fs::create_dir_all(directory).unwrap();
         let file = directory.join("regular.ttf");
         std::fs::write(&file, include_bytes!("../tests/fixtures/legacy-regular.ttf")).unwrap();
         db.load_system_fonts();
-        let (info, _) = catalog.resolve("DeckCraft Legacy", "Regular").unwrap();
+        let (info, _) = catalog.resolve("Oryn Deck Legacy", "Regular").unwrap();
         assert!(db.families().contains(&info.family));
         let face = db.face(&info.family, &info.style);
         assert_ne!(face.family, missing.family);
@@ -1589,10 +1589,10 @@ mod font_dir_tests {
         let catalog = Arc::new(Catalog::new(FontEnv { os: Os::None, ..FontEnv::default() }).with_font_service(false));
         let db = FontDb::with_catalog(catalog.clone(), CatalogScope::Isolated);
         let bytes = include_bytes!("../tests/fixtures/legacy-semibold.ttf");
-        assert!(catalog.family("DeckCraft Legacy Semibold").is_none());
+        assert!(catalog.family("Oryn Deck Legacy Semibold").is_none());
         assert!(db.add_font(bytes.to_vec()) > 0);
-        let (info, _) = catalog.resolve("DeckCraft Legacy Semibold", "Regular").unwrap();
-        let face = db.face("DeckCraft Legacy Semibold", "Regular");
+        let (info, _) = catalog.resolve("Oryn Deck Legacy Semibold", "Regular").unwrap();
+        let face = db.face("Oryn Deck Legacy Semibold", "Regular");
         assert_eq!(face.family, info.family);
         assert_eq!(face.style, info.style);
         let before = catalog.faces().len();
@@ -1605,7 +1605,7 @@ mod font_dir_tests {
     fn catalogue_added_bytes_resolve_without_a_directory_scan() {
         let catalog = Arc::new(Catalog::new(FontEnv { os: Os::None, ..FontEnv::default() }).with_font_service(false));
         let db = FontDb::with_catalog(catalog.clone(), CatalogScope::Isolated);
-        let family = "DeckCraft Legacy";
+        let family = "Oryn Deck Legacy";
         let missing = db.face(family, "Regular");
         let infos = catalog.add_bytes(include_bytes!("../tests/fixtures/legacy-regular.ttf").to_vec(), Source::User, &Limits::default()).unwrap();
         let resolved = db.face(family, "Regular");
@@ -1685,7 +1685,7 @@ mod font_dir_tests {
     #[test]
     #[cfg(unix)]
     fn xdg_data_dirs_contribute_their_fonts_folders() {
-        let root = std::env::temp_dir().join(format!("deckcraft-fonts-xdg-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oryn-deck-fonts-xdg-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let home = root.join("home/ann");
@@ -1719,7 +1719,7 @@ mod font_dir_tests {
   <dirname>ignored</dirname>
   <dir>/nix/store/abc-fonts/share/fonts</dir>
 </fontconfig>"#;
-        let root = std::env::temp_dir().join(format!("deckcraft-fontconfig-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oryn-deck-fontconfig-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let home = root.join("home/ann");
@@ -1741,11 +1741,11 @@ mod font_dir_tests {
         let catalog = Arc::new(Catalog::new(env).with_font_service(false));
         catalog.set_confined_dirs(vec![root.clone()]);
         let db = FontDb::with_catalog(catalog.clone(), CatalogScope::Isolated);
-        assert!(!db.has_family("DeckCraft Legacy"));
-        let missing = db.face("DeckCraft Legacy", "Regular");
+        assert!(!db.has_family("Oryn Deck Legacy"));
+        let missing = db.face("Oryn Deck Legacy", "Regular");
         std::fs::write(&file, conf).unwrap();
         db.load_system_fonts();
-        let (info, _) = catalog.resolve("DeckCraft Legacy", "Regular").unwrap();
+        let (info, _) = catalog.resolve("Oryn Deck Legacy", "Regular").unwrap();
         let face = db.face(&info.family, &info.style);
         assert_ne!(face.family, missing.family);
         assert_eq!(face.family, info.family);
@@ -1758,7 +1758,7 @@ mod font_dir_tests {
     #[test]
     #[cfg(target_os = "linux")]
     fn linux_dirs_include_flatpak_host_fonts_without_duplicates() {
-        let root = std::env::temp_dir().join(format!("deckcraft-fonts-flatpak-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("oryn-deck-fonts-flatpak-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let file = root.join("fonts.conf");
@@ -1787,7 +1787,7 @@ mod fallback_coverage_tests {
             // The CC0 fixture maps only A. Give it an equal-length name and optionally move
             // that one format-4 segment to B (end, sentinel, pad, start, sentinel, glyph delta).
             let mut bytes = include_bytes!("../tests/fixtures/legacy-regular.ttf").to_vec();
-            let (old, new) = (utf16("DeckCraft Legacy"), utf16(family));
+            let (old, new) = (utf16("Oryn Deck Legacy"), utf16(family));
             while let Some(start) = bytes.windows(old.len()).position(|name| name == old) {
                 bytes[start..start + old.len()].copy_from_slice(&new);
             }

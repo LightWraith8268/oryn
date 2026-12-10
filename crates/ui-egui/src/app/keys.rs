@@ -127,5 +127,5 @@ pub(super) fn color_image_png(image: &egui::ColorImage) -> Result<Vec<u8>, Strin
     }
     let [w, h] = image.size;
     let rgba: Vec<u8> = image.pixels.iter().flat_map(|c| c.to_array()).collect();
-    Ok(deckcraft_render::Image { width: w as u32, height: h as u32, pixels: rgba }.to_png())
+    Ok(oryn_deck_render::Image { width: w as u32, height: h as u32, pixels: rgba }.to_png())
 }

@@ -5,8 +5,8 @@ use craft::menu::{Ribbon, RibbonMenuRequest, RibbonTab};
 use craft::ui::contract::{Bind, BodyCx, Show as _};
 use craft::ui::menu::MenuItem;
 use craft::ui::runtime::commands;
-use deckcraft_engine::Target;
-use deckcraft_model::ShapeKind;
+use oryn_deck_engine::Target;
+use oryn_deck_model::ShapeKind;
 use egui::Ui;
 use serde_json::{Value, json};
 
@@ -83,7 +83,7 @@ fn contextual(app: &SlideApp) -> Vec<&'static str> {
         v.push("Table Design");
         v.push("Layout");
     }
-    if deckcraft_engine::cmd::smartart::selected(st).is_some() {
+    if oryn_deck_engine::cmd::smartart::selected(st).is_some() {
         v.push(DIAGRAM_TAB_ID);
     }
     if shapes.iter().any(|s| matches!(s.kind, ShapeKind::Chart(_))) {
@@ -151,7 +151,7 @@ pub(crate) fn tabs(app: &SlideApp) -> Vec<RibbonTab<TabKey>> {
 
 fn ribbon_id() -> egui::Id {
     // This host belongs to the root window; another window needs its own explicit owner.
-    egui::Id::unique((egui::ViewportId::ROOT, "deckcraft.ribbon"))
+    egui::Id::unique((egui::ViewportId::ROOT, "oryn-deck.ribbon"))
 }
 
 struct QatPick {
@@ -275,7 +275,7 @@ mod popup_tests;
 
 #[cfg(test)]
 mod height_tests {
-    use deckcraft_engine::Session;
+    use oryn_deck_engine::Session;
     use egui_kittest::kittest::{NodeT, Queryable};
     use serde_json::json;
 
@@ -323,7 +323,7 @@ mod height_tests {
 
 #[cfg(test)]
 mod feature_name_tests {
-    use deckcraft_engine::Session;
+    use oryn_deck_engine::Session;
     use egui_kittest::kittest::{NodeT, Queryable};
     use serde_json::json;
 

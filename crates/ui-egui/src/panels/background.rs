@@ -10,8 +10,8 @@ use craft::ui::pickers::Select;
 use craft::ui::runtime::env::UnitKind;
 use craft::ui::sections::Section;
 use craft::ui::text::{NumberField, StepArrows};
-use deckcraft_model::Fill;
-use deckcraft_model::style::{PictureFill, PictureMode};
+use oryn_deck_model::Fill;
+use oryn_deck_model::style::{PictureFill, PictureMode};
 
 use super::color_row::color_row_named;
 use super::{SlideApp, Ui, Value, cref_param, json, run};
@@ -20,7 +20,7 @@ use super::{SlideApp, Ui, Value, cref_param, json, run};
 pub(super) fn background(app: &mut SlideApp, ui: &mut Ui) {
     let bg = app.session.active().and_then(|d| d.current_slide().and_then(|s| s.background.clone()));
     let fill = match &bg {
-        Some(deckcraft_model::Background::Fill { fill }) => Some(fill.clone()),
+        Some(oryn_deck_model::Background::Fill { fill }) => Some(fill.clone()),
         _ => None,
     };
     let kind = match &fill {
@@ -50,7 +50,7 @@ pub(super) fn background(app: &mut SlideApp, ui: &mut Ui) {
             match *picked {
                 "solid" => commands.push(json!({"color": "bg1"})),
                 "gradient" => {
-                    let mut g = crate::fillui::default_gradient(deckcraft_model::ColorRef::scheme(deckcraft_color::SchemeSlot::Bg2), 90.0);
+                    let mut g = crate::fillui::default_gradient(oryn_deck_model::ColorRef::scheme(oryn_deck_color::SchemeSlot::Bg2), 90.0);
                     g.rotate_with_shape = false;
                     commands.push(json!({"gradient": crate::fillui::gradient_json(&g)}));
                 }

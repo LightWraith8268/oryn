@@ -1,6 +1,6 @@
 //! Preferences applies live and restores its opening settings through both Cancel paths.
 
-use deckcraft_engine::Session;
+use oryn_deck_engine::Session;
 use egui_kittest::kittest::Queryable;
 use egui_kittest::{Harness, Node};
 use serde_json::{Value, json};
@@ -64,8 +64,8 @@ fn options_cancel_undoes_every_editing_setting() {
     }
     edited["author"] = json!(format!("{} Z", h.state().session.prefs.author));
     edited["units"] = json!(match h.state().session.prefs.units {
-        deckcraft_geom::Unit::Centimeters => deckcraft_geom::Unit::Inches,
-        _ => deckcraft_geom::Unit::Centimeters,
+        oryn_deck_geom::Unit::Centimeters => oryn_deck_geom::Unit::Inches,
+        _ => oryn_deck_geom::Unit::Centimeters,
     });
     let changes: Vec<_> = edited.as_object().expect("preferences are an object").iter().filter(|(key, value)| before[*key] != **value).collect();
 

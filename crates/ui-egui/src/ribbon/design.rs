@@ -17,7 +17,7 @@ use serde_json::json;
 
 /// Opens the document design controls in the ribbon.
 pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    let themes = deckcraft_model::theme::builtin_themes();
+    let themes = oryn_deck_model::theme::builtin_themes();
     let current = app.session.active().and_then(|d| d.doc.masters.first().map(|m| m.theme.name.clone())).unwrap_or_default();
     let names: Vec<_> = themes.iter().map(|t| t.name.clone()).collect();
     let paints: Vec<Box<dyn Fn(&ContentPainterCx, Rect) + '_>> = themes
@@ -55,8 +55,8 @@ pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         Button::command("app.browseThemeDialog").label(tl!("Browse for Themes…")).icon(Icon::Themes.id()).show(ui);
     });
     if let Some(th) = app.session.active().and_then(|d| d.doc.masters.first().map(|m| m.theme.clone())) {
-        let variants = deckcraft_model::theme::theme_variants(&th);
-        let tiles: Vec<_> = variants.iter().map(|c| deckcraft_model::Theme { colors: c.clone(), ..th.clone() }).collect();
+        let variants = oryn_deck_model::theme::theme_variants(&th);
+        let tiles: Vec<_> = variants.iter().map(|c| oryn_deck_model::Theme { colors: c.clone(), ..th.clone() }).collect();
         let current = variants.iter().position(|c| c.colors == th.colors.colors);
         let paints: Vec<Box<dyn Fn(&ContentPainterCx, Rect) + '_>> = tiles
             .iter()
@@ -84,7 +84,7 @@ pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         ui.horizontal(|ui| {
             let button = Button::new(tl!("Colors")).icon(Icon::Colors.id()).arrangement(Arrangement::Stacked).popup(PopupKind::Menu).show(ui);
             Menu::new(tl!("Colors")).opened_by(&button.response, Trigger::Click).show(ui, |ui, _| {
-                for (i, cs) in deckcraft_model::theme::builtin_color_schemes().into_iter().enumerate() {
+                for (i, cs) in oryn_deck_model::theme::builtin_color_schemes().into_iter().enumerate() {
                     let colors = cs.colors;
                     let sample = FacePaint::new(i as u64, move |cx, r| {
                         cx.with_draw(|draw| {
@@ -105,7 +105,7 @@ pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             });
             let button = Button::new(tl!("Fonts")).icon(Icon::Fonts.id()).arrangement(Arrangement::Stacked).popup(PopupKind::Menu).show(ui);
             Menu::new(tl!("Fonts")).opened_by(&button.response, Trigger::Click).show(ui, |ui, _| {
-                for fs in deckcraft_model::theme::builtin_font_schemes() {
+                for fs in oryn_deck_model::theme::builtin_font_schemes() {
                     if MenuItem::new(fs.name.clone()).detail(format!("{} / {}", fs.major.latin, fs.minor.latin)).show(ui).ran {
                         let _ = app.run("design.fonts", json!({"name": fs.name}));
                     }
@@ -116,7 +116,7 @@ pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             });
             let button = Button::new(tl!("Effects")).icon(Icon::ShapeEffects.id()).arrangement(Arrangement::Stacked).popup(PopupKind::Menu).show(ui);
             Menu::new(tl!("Effects")).opened_by(&button.response, Trigger::Click).show(ui, |ui, _| {
-                for fs in deckcraft_model::theme::builtin_format_schemes() {
+                for fs in oryn_deck_model::theme::builtin_format_schemes() {
                     if MenuItem::new(fs.name.clone()).show(ui).ran {
                         let _ = app.run("design.effects", json!({"name": fs.name}));
                     }
@@ -130,10 +130,10 @@ pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             Menu::new(crate::i18n::t_flat("Background Styles")).opened_by(&button.response, Trigger::Click).show(ui, |ui, cx| {
                 let scheme = app.color_scheme();
                 let slots = [
-                    deckcraft_color::SchemeSlot::Lt1,
-                    deckcraft_color::SchemeSlot::Lt2,
-                    deckcraft_color::SchemeSlot::Dk2,
-                    deckcraft_color::SchemeSlot::Dk1,
+                    oryn_deck_color::SchemeSlot::Lt1,
+                    oryn_deck_color::SchemeSlot::Lt2,
+                    oryn_deck_color::SchemeSlot::Dk2,
+                    oryn_deck_color::SchemeSlot::Dk1,
                 ];
                 let grid = TileGrid::new(crate::i18n::t_flat("Background Styles"))
                     .natural_height(true)
@@ -193,9 +193,9 @@ pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 }
 
 /// Paints the document colours of a theme, with the interface's border role.
-pub fn paint_theme_tile(cx: &ContentPainterCx<'_>, r: Rect, th: &deckcraft_model::Theme) {
-    let bg = DataColor::new(theme::to_color32(th.colors.get(deckcraft_color::SchemeSlot::Lt1)));
-    let fg = DataColor::new(theme::to_color32(th.colors.get(deckcraft_color::SchemeSlot::Dk1)));
+pub fn paint_theme_tile(cx: &ContentPainterCx<'_>, r: Rect, th: &oryn_deck_model::Theme) {
+    let bg = DataColor::new(theme::to_color32(th.colors.get(oryn_deck_color::SchemeSlot::Lt1)));
+    let fg = DataColor::new(theme::to_color32(th.colors.get(oryn_deck_color::SchemeSlot::Dk1)));
     cx.with_draw(|draw| {
         let outline = PaintShape::Rect(r, CornerRadius::same(2));
         draw.data_fill(&outline, bg);

@@ -120,7 +120,7 @@ pub(crate) fn add(app: &mut SlideApp, id: &str, params: &Value, label: Option<(S
     let base = common().into_iter().find(|q| q.id == id);
     let (label, literal) = label
         .or_else(|| base.as_ref().map(|b| (b.label.clone(), false)))
-        .or_else(|| deckcraft_engine::find_command(id).map(|c| (c.label.to_string(), false)))
+        .or_else(|| oryn_deck_engine::find_command(id).map(|c| (c.label.to_string(), false)))
         .unwrap_or_else(|| (id.to_string(), true));
     let icon = icon.or_else(|| base.map(|b| b.icon())).unwrap_or(Icon::More);
     app.ui.qat.push(QatItem { id: id.into(), params: params.clone(), label, icon: icon.name().into(), literal: Some(literal) });
@@ -128,11 +128,11 @@ pub(crate) fn add(app: &mut SlideApp, id: &str, params: &Value, label: Option<(S
 }
 
 fn known(id: &str) -> bool {
-    deckcraft_engine::find_command(id).is_some() || crate::app::catalog::is_ui_command(id)
+    oryn_deck_engine::find_command(id).is_some() || crate::app::catalog::is_ui_command(id)
 }
 
 fn enabled(app: &SlideApp, id: &str) -> bool {
-    deckcraft_engine::find_command(id).map_or_else(|| crate::app::catalog::is_ui_command(id), |command| (command.enabled)(&app.session).is_ok())
+    oryn_deck_engine::find_command(id).map_or_else(|| crate::app::catalog::is_ui_command(id), |command| (command.enabled)(&app.session).is_ok())
 }
 
 /// Whether a Quick Access Toolbar item can be run right now.

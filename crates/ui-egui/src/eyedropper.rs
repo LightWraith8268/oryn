@@ -35,12 +35,12 @@ pub enum Target {
 /// Arms one pick-mode tool over a snapshot of the active slide.
 pub fn arm(app: &mut SlideApp, target: Target) {
     let Some(d) = app.session.active() else { return };
-    if d.selection.target != deckcraft_engine::Target::Slides {
+    if d.selection.target != oryn_deck_engine::Target::Slides {
         app.set_status("The Eyedropper takes colours from a slide");
         return;
     }
     let (doc, slide) = (d.uid, d.selection.slide);
-    let image = Arc::new(deckcraft_render::render_slide(&d.doc, slide, &deckcraft_render::RenderOpts { scale: SCALE, ..Default::default() }));
+    let image = Arc::new(oryn_deck_render::render_slide(&d.doc, slide, &oryn_deck_render::RenderOpts { scale: SCALE, ..Default::default() }));
     let tool = DropperTool::new(move |[x, y]| {
         let (x, y) = (x * SCALE, y * SCALE);
         if !(0.0..f64::from(image.width)).contains(&x) || !(0.0..f64::from(image.height)).contains(&y) {

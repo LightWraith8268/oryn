@@ -5,7 +5,7 @@ use egui::{Event, ImeEvent};
 use serde_json::json;
 
 use crate::{Services, SlideApp};
-use deckcraft_engine::Session;
+use oryn_deck_engine::Session;
 
 fn harness(session: Session) -> egui_kittest::Harness<'static, SlideApp> {
     let builder = egui_kittest::Harness::builder().with_size(egui::vec2(1280.0, 800.0));

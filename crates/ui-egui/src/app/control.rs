@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use craft::automation::screenshot::settle_ms;
 use craft::ui::runtime::{frame, windows::WindowHost};
-use deckcraft_engine::file_access::{self, AutomationRoots};
+use oryn_deck_engine::file_access::{self, AutomationRoots};
 
 use super::SlideApp;
 use crate::control;
@@ -71,7 +71,7 @@ impl SlideApp {
         }
     }
 
-    /// Lets agents into this window while the ArtCraft Launcher's switch names DeckCraft
+    /// Lets agents into this window while the Oryn Launcher's switch names Oryn Deck
     /// ([`crate::agents`]): their requests, the input they queue and the files the window opens and
     /// saves for them stay inside the agent folders.
     #[cfg(not(target_arch = "wasm32"))]

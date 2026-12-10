@@ -2,7 +2,7 @@
 
 use crate::thumb_source::{DeckThumbs, ThumbKey};
 use craft::ui::primitives::{Revision, ThumbRender, ThumbRequest, ThumbSource};
-use deckcraft_engine::Session;
+use oryn_deck_engine::Session;
 use serde_json::json;
 use std::sync::Arc;
 

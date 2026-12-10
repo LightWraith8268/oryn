@@ -8,7 +8,7 @@ use super::{
 /// resolves a table cell in. A cell with no size of its own is materialised at this size (scaled)
 /// when the slide size changes, so it tracks the slide instead of jumping to a scaled 18 pt in a
 /// deck whose other-text style is smaller (or larger).
-pub(super) fn cell_default_sizes(other: &deckcraft_model::text::ListStyle, default: &deckcraft_model::text::ListStyle) -> [f64; 9] {
+pub(super) fn cell_default_sizes(other: &oryn_deck_model::text::ListStyle, default: &oryn_deck_model::text::ListStyle) -> [f64; 9] {
     std::array::from_fn(|i| {
         let level = i as u8;
         other.level(level).and_then(|l| l.run.size).or_else(|| default.level(level).and_then(|l| l.run.size)).unwrap_or(18.0)
@@ -38,13 +38,13 @@ pub(super) fn scale_shapes(shapes: &mut [Shape], scale: ShapeScale) {
             x.h *= sy;
         }
         if let Some(t) = sh.text.as_mut() {
-            deckcraft_model::edit::format_all(t, &|r| {
+            oryn_deck_model::edit::format_all(t, &|r| {
                 if let Some(sz) = r.size.as_mut() {
                     *sz = (*sz * k).max(1.0);
                 }
             });
         }
-        if let deckcraft_model::ShapeKind::Table(table) = &mut sh.kind {
+        if let oryn_deck_model::ShapeKind::Table(table) = &mut sh.kind {
             for col in &mut table.cols {
                 *col *= sx;
             }
@@ -145,7 +145,7 @@ pub(super) fn slide_size(s: &mut Session, p: &Value) -> Result<Value> {
             .iter()
             .map(|sl| match doc.master_for(sl) {
                 Some((master, _)) => cell_default_sizes(&master.other_style, &doc.default_text_style),
-                None => cell_default_sizes(&deckcraft_model::text::ListStyle::default(), &doc.default_text_style),
+                None => cell_default_sizes(&oryn_deck_model::text::ListStyle::default(), &doc.default_text_style),
             })
             .collect();
         for (sl, cell_sizes) in doc.slides.iter_mut().zip(slide_sizes) {
@@ -169,7 +169,7 @@ pub(super) fn header_footer(s: &mut Session, p: &Value) -> Result<Value> {
         if let Some(v) = str_param(p, "dateFormat") {
             // Refused rather than ignored: a format that renders nothing would leave the
             // placeholder showing its saved text for ever.
-            if !deckcraft_text::datetime::DATE_KINDS.contains(&v) {
+            if !oryn_deck_text::datetime::DATE_KINDS.contains(&v) {
                 return Err(bad("design.headerFooter", "dateFormat: one of datetime1…datetime13"));
             }
             hf.date_format = v.into();
@@ -195,7 +195,7 @@ pub(super) fn header_footer(s: &mut Session, p: &Value) -> Result<Value> {
         for i in list {
             let Some(layout) = doc.slides.get(i).map(|x| x.layout) else { continue };
             let lay = doc.layout(layout).map(|(_, l)| l.clone());
-            let is_title = lay.as_ref().is_some_and(|l| l.kind == deckcraft_model::LayoutType::Title);
+            let is_title = lay.as_ref().is_some_and(|l| l.kind == oryn_deck_model::LayoutType::Title);
             let want = |k: PhType| {
                 !(hf.hide_on_title && is_title)
                     && match k {
@@ -222,7 +222,7 @@ pub(super) fn header_footer(s: &mut Session, p: &Value) -> Result<Value> {
                         let Some(lp) = lp else { continue };
                         let body = match k {
                             PhType::SlideNum => TextBody {
-                                paragraphs: vec![deckcraft_model::Paragraph {
+                                paragraphs: vec![oryn_deck_model::Paragraph {
                                     runs: vec![Run {
                                         text: "‹#›".into(),
                                         props: Default::default(),
@@ -233,7 +233,7 @@ pub(super) fn header_footer(s: &mut Session, p: &Value) -> Result<Value> {
                                 ..Default::default()
                             },
                             PhType::Date if hf.date_text.is_empty() => TextBody {
-                                paragraphs: vec![deckcraft_model::Paragraph {
+                                paragraphs: vec![oryn_deck_model::Paragraph {
                                     runs: vec![Run {
                                         text: date_now(&hf.date_format),
                                         props: Default::default(),
@@ -278,13 +278,13 @@ pub(super) fn header_footer(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// The date field type `format` names, `datetime1` when it is empty or unknown.
 fn date_kind(format: &str) -> &str {
-    if deckcraft_text::datetime::DATE_KINDS.contains(&format) { format } else { "datetime1" }
+    if oryn_deck_text::datetime::DATE_KINDS.contains(&format) { format } else { "datetime1" }
 }
 
 /// The saved text of a date field of `format`, as it shows now.
 fn date_now(format: &str) -> String {
     let kind = date_kind(format);
-    deckcraft_text::datetime::DateTime::now_local().and_then(|now| deckcraft_text::datetime::field_text(kind, None, now)).unwrap_or_else(today)
+    oryn_deck_text::datetime::DateTime::now_local().and_then(|now| oryn_deck_text::datetime::field_text(kind, None, now)).unwrap_or_else(today)
 }
 
 /// Point a slide's date placeholder at a fixed date (its own plain text) or, for an empty
@@ -303,7 +303,7 @@ fn date_now(format: &str) -> String {
 fn set_date(sh: &mut Shape, fixed: &str, format: &str, format_given: bool) {
     let runs = || sh.text.iter().flat_map(|t| &t.paragraphs).flat_map(|p| &p.runs);
     let field_now = runs().find_map(|r| match &r.kind {
-        RunKind::Field { field } if deckcraft_text::datetime::is_date_field(field) => Some(field.clone()),
+        RunKind::Field { field } if oryn_deck_text::datetime::is_date_field(field) => Some(field.clone()),
         _ => None,
     });
     let has_field = field_now.is_some();
@@ -318,7 +318,7 @@ fn set_date(sh: &mut Shape, fixed: &str, format: &str, format_given: bool) {
         _ if !has_field && sh.text.as_ref().is_some_and(|t| t.text() == fixed) => return,
         _ => (fixed.to_string(), RunKind::Text),
     };
-    let para = deckcraft_model::Paragraph { runs: vec![Run { text, props, kind }], ..Default::default() };
+    let para = oryn_deck_model::Paragraph { runs: vec![Run { text, props, kind }], ..Default::default() };
     sh.text = Some(TextBody { paragraphs: vec![para], ..sh.text.clone().unwrap_or_default() });
 }
 
@@ -330,7 +330,7 @@ pub fn today() -> String {
 
 /// What date field `kind` shows now (empty if unknown or there is no clock).
 pub fn date_field_text(kind: &str) -> String {
-    use deckcraft_text::datetime::{DateTime, field_text};
+    use oryn_deck_text::datetime::{DateTime, field_text};
     DateTime::now_local().and_then(|now| field_text(kind, None, now)).unwrap_or_default()
 }
 
@@ -353,8 +353,8 @@ pub fn civil(z: i64) -> (i64, u32, u32) {
 
 #[cfg(test)]
 mod header_footer_date_tests {
-    use deckcraft_model::PhType;
-    use deckcraft_model::text::RunKind;
+    use oryn_deck_model::PhType;
+    use oryn_deck_model::text::RunKind;
     use serde_json::json;
 
     use crate::Session;
@@ -380,8 +380,8 @@ mod header_footer_date_tests {
     }
 
     fn sample(kind: &str) -> String {
-        let now = deckcraft_text::datetime::DateTime::now_local().expect("a local date");
-        deckcraft_text::datetime::field_text(kind, None, now).expect("a sample")
+        let now = oryn_deck_text::datetime::DateTime::now_local().expect("a local date");
+        oryn_deck_text::datetime::field_text(kind, None, now).expect("a sample")
     }
 
     /// Runs `design.headerFooter` and checks the slide's date run is an automatic `kind` field.
@@ -491,7 +491,7 @@ mod header_footer_date_tests {
 mod table_scale_tests {
     use std::sync::Arc;
 
-    use deckcraft_model::{Shape, ShapeKind, Table};
+    use oryn_deck_model::{Shape, ShapeKind, Table};
     use serde_json::json;
 
     use crate::Session;
@@ -503,7 +503,7 @@ mod table_scale_tests {
             let mut table = Table::new(2, 2, 768.0, 40.0);
             if let Some(cell) = table.cell_mut(0, 0) {
                 cell.grid_span = 2;
-                cell.text = deckcraft_model::text::TextBody::from_text("Cell");
+                cell.text = oryn_deck_model::text::TextBody::from_text("Cell");
                 if let Some(run) = cell.text.paragraphs.first_mut().and_then(|paragraph| paragraph.runs.first_mut()) {
                     run.props.size = Some(18.0);
                 }
@@ -513,12 +513,12 @@ mod table_scale_tests {
             }
             if let Some(cell) = table.cell_mut(1, 0) {
                 cell.margins = Some([8.0, 6.0, 4.0, 2.0]);
-                cell.text = deckcraft_model::text::TextBody::from_text("Default size");
+                cell.text = oryn_deck_model::text::TextBody::from_text("Default size");
             }
             let slide = doc.slides.get_mut(0).ok_or_else(|| super::bad("test", "no slide"))?;
             Arc::make_mut(slide).shapes.push(Shape {
-                id: deckcraft_model::ShapeId(id),
-                xfrm: Some(deckcraft_model::Xfrm::new(96.0, 180.0, 768.0, 80.0)),
+                id: oryn_deck_model::ShapeId(id),
+                xfrm: Some(oryn_deck_model::Xfrm::new(96.0, 180.0, 768.0, 80.0)),
                 kind: ShapeKind::Table(table),
                 ..Default::default()
             });
@@ -556,8 +556,8 @@ mod table_scale_tests {
         assert_eq!(t.cell(0, 0).and_then(|cell| cell.margins), Some([3.6, 3.6, 1.8, 1.8]));
         assert_eq!(t.cell(1, 0).and_then(|cell| cell.margins), Some([4.0, 3.0, 2.0, 1.0]));
 
-        let saved = deckcraft_format::save(&s.doc().unwrap().doc).unwrap();
-        let reopened = deckcraft_format::load(&saved).unwrap();
+        let saved = oryn_deck_format::save(&s.doc().unwrap().doc).unwrap();
+        let reopened = oryn_deck_format::load(&saved).unwrap();
         let restored = reopened.slides[0]
             .shapes
             .iter()
@@ -584,7 +584,7 @@ mod table_scale_tests {
         let id = s.execute("insert.table", &json!({"rows": 2, "cols": 2, "rect": [80.0, 90.0, 400.0, 80.0]})).unwrap()["id"].as_u64().unwrap();
         s.execute("design.slideSize", &json!({"w": 480, "h": 270, "scale": "ensureFit"})).unwrap();
         let d = s.doc().unwrap();
-        let sh = d.shape(deckcraft_model::ShapeId(id as u32)).unwrap();
+        let sh = d.shape(oryn_deck_model::ShapeId(id as u32)).unwrap();
         let ShapeKind::Table(t) = &sh.kind else { panic!("not a table") };
         let stored: Vec<f64> = t.rows.iter().map(|row| row.height).collect();
         let drawn = crate::cmd::table_drawn_heights(&d.doc, &d.selection, t);
@@ -598,8 +598,8 @@ mod table_scale_tests {
         let mut s = session_with_table();
         s.edit(|doc, _| {
             let table = doc.slides[0].shapes.iter().find(|shape| matches!(shape.kind, ShapeKind::Table(_))).cloned();
-            let mut text = deckcraft_model::text::TextBody::from_text("Confidential");
-            deckcraft_model::edit::format_all(&mut text, &|run| run.size = Some(18.0));
+            let mut text = oryn_deck_model::text::TextBody::from_text("Confidential");
+            oryn_deck_model::edit::format_all(&mut text, &|run| run.size = Some(18.0));
             let master = Arc::make_mut(doc.masters.get_mut(0).ok_or_else(|| super::bad("test", "no master"))?);
             master.shapes = table.into_iter().chain([Shape { text: Some(text), ..Default::default() }]).collect();
             Ok(())
@@ -626,15 +626,15 @@ mod table_scale_tests {
     fn ensure_fit_scales_unsized_cell_text_by_the_other_style_size_at_its_level() {
         let mut s = session_with_table();
         s.edit(|doc, _| {
-            let sized = |pt: f64| deckcraft_model::text::LevelStyle {
-                run: deckcraft_model::text::RunProps { size: Some(pt), ..Default::default() },
+            let sized = |pt: f64| oryn_deck_model::text::LevelStyle {
+                run: oryn_deck_model::text::RunProps { size: Some(pt), ..Default::default() },
                 ..Default::default()
             };
             doc.default_text_style.set(2, sized(30.0));
             let master = Arc::make_mut(doc.masters.get_mut(0).ok_or_else(|| super::bad("test", "no master"))?);
             master.other_style.set(0, sized(12.0));
             master.other_style.set(1, sized(8.0));
-            master.other_style.set(2, deckcraft_model::text::LevelStyle::default());
+            master.other_style.set(2, oryn_deck_model::text::LevelStyle::default());
             let slide = doc.slides.get_mut(0).ok_or_else(|| super::bad("test", "no slide"))?;
             let shape = Arc::make_mut(slide)
                 .shapes
@@ -644,10 +644,10 @@ mod table_scale_tests {
             let ShapeKind::Table(table) = &mut shape.kind else { return Err(super::bad("test", "no table")) };
             let cell = table.cell_mut(1, 0).ok_or_else(|| super::bad("test", "no cell"))?;
             for (level, text) in [(1u8, "Deep"), (2, "Deeper")] {
-                cell.text.paragraphs.push(deckcraft_model::Paragraph { level, runs: vec![deckcraft_model::Run::new(text)], ..Default::default() });
+                cell.text.paragraphs.push(oryn_deck_model::Paragraph { level, runs: vec![oryn_deck_model::Run::new(text)], ..Default::default() });
             }
             let styled = table.cell_mut(1, 1).ok_or_else(|| super::bad("test", "no cell"))?;
-            styled.text = deckcraft_model::text::TextBody::from_text("Styled");
+            styled.text = oryn_deck_model::text::TextBody::from_text("Styled");
             styled.text.list_style.set(0, sized(48.0));
             Ok(())
         })

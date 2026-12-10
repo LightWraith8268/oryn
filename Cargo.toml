@@ -1,14 +1,14 @@
 [workspace]
 resolver = "3"
 members = ["crates/*", "apps/*", "xtask"]
-default-members = ["crates/*", "apps/deckcraft", "apps/deckcraft-cli"]
+default-members = ["crates/*", "apps/oryn-deck", "apps/oryn-deck-cli"]
 
 [workspace.package]
 version = "0.20.0"
 edition = "2024"
-license = "MIT OR Apache-2.0"
+license = "GPL-3.0-or-later"
 rust-version = "1.95"
-repository = "https://github.com/storytold/deckcraft"
+repository = "https://github.com/oryn-apps/oryn"
 
 [workspace.dependencies]
 # OPC part-name primitives and package reader/writer.
@@ -21,28 +21,28 @@ craft-xml = { git = "https://github.com/storytold/craft-libs", rev = "82ae596934
 craft-drawingml = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
 # PresentationML PPTX/POTX/PPSX reader and writer (craft-libs#778).
 craft-pptx = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
-# The craft facade: UI framework, platform, settings, window and the suite crates DeckCraft's UI uses.
+# The craft facade: UI framework, platform, settings, window and the suite crates Oryn Deck's UI uses.
 craft = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
 # Shared MCP stdio framing and protocol constants (craft-libs#778).
 craft-mcp-server = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "0.1.0" }
 # Nightly profile isolation, launch protocol, and security fence.
 craft-nightly = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 # internal
-deckcraft-geom = { path = "crates/geom" }
-deckcraft-color = { path = "crates/color" }
-deckcraft-model = { path = "crates/model" }
-deckcraft-fonts = { path = "crates/fonts" }
-deckcraft-text = { path = "crates/text" }
-deckcraft-render = { path = "crates/render" }
-deckcraft-pdf = { path = "crates/pdf" }
-deckcraft-pptx = { path = "crates/pptx" }
-deckcraft-ppt = { path = "crates/ppt" }
-deckcraft-format = { path = "crates/format" }
-deckcraft-anim = { path = "crates/anim" }
-deckcraft-engine = { path = "crates/engine" }
-deckcraft-mcp = { path = "crates/mcp" }
-deckcraft-ui-egui = { path = "crates/ui-egui" }
-deckcraft-media = { path = "crates/media" }
+oryn-deck-geom = { path = "crates/geom" }
+oryn-deck-color = { path = "crates/color" }
+oryn-deck-model = { path = "crates/model" }
+oryn-deck-fonts = { path = "crates/fonts" }
+oryn-deck-text = { path = "crates/text" }
+oryn-deck-render = { path = "crates/render" }
+oryn-deck-pdf = { path = "crates/pdf" }
+oryn-deck-pptx = { path = "crates/pptx" }
+oryn-deck-ppt = { path = "crates/ppt" }
+oryn-deck-format = { path = "crates/format" }
+oryn-deck-anim = { path = "crates/anim" }
+oryn-deck-engine = { path = "crates/engine" }
+oryn-deck-mcp = { path = "crates/mcp" }
+oryn-deck-ui-egui = { path = "crates/ui-egui" }
+oryn-deck-media = { path = "crates/media" }
 
 # foundation
 kurbo = { version = "0.13", features = ["serde"] }
@@ -69,7 +69,7 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 # Base64 for command payloads (engine); base64_compat keeps the legacy lenient decoder. Same rev as craft-deckcraft-format.
 craft-mime = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 # craft-media, craft-audio and craft-video share types and stay on one rev.
-# The .deckcraft package layer (identity, manifest, member names, bounded reads); crates/format maps the presentation onto it.
+# The .oryndeck package layer (identity, manifest, member names, bounded reads); crates/format maps the presentation onto it.
 craft-deckcraft-format = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 craft-rtf = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 craft-media = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0", default-features = false }
@@ -83,7 +83,7 @@ craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "82ae596934
 craft-update = { git = "https://github.com/storytold/craft-libs", version = "=0.1.0", rev = "82ae5969349f2f70175011e01983eea32e4ae905", features = ["ui"] }
 craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 # Interface translations: lookup, fallback, plurals and system-locale matching over the craft-i18n
-# catalogs that `crates/ui-egui/build.rs` embeds from `CRAFT_I18N_DIR` (storytold/craft-i18n,
+# catalogs that `crates/ui-egui/build.rs` embeds from `CRAFT_I18N_DIR` (oryn-apps/craft-i18n,
 # pinned in `craft-i18n.rev`). Same craft-libs rev as craft-ui.
 craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "82ae5969349f2f70175011e01983eea32e4ae905", version = "=0.1.0" }
 # The system's preferred interface languages (#15). Native: OS APIs; wasm: the browser's (`js`).
@@ -152,8 +152,8 @@ winit = { git = "https://github.com/storytold/winit.git", rev = "0dfcec0eb62fda5
 # END port-kit framework overrides
 
 [workspace.metadata.cl]
-selection = ["deckcraft", "deckcraft-anim", "deckcraft-cli", "deckcraft-color", "deckcraft-engine", "deckcraft-format", "deckcraft-geom", "deckcraft-mcp", "deckcraft-model", "deckcraft-pdf", "deckcraft-ppt", "deckcraft-pptx", "deckcraft-render", "deckcraft-text", "deckcraft-ui-egui", "deckcraft-web"]
+selection = ["oryn-deck", "oryn-deck-anim", "oryn-deck-cli", "oryn-deck-color", "oryn-deck-engine", "oryn-deck-format", "oryn-deck-geom", "oryn-deck-mcp", "oryn-deck-model", "oryn-deck-pdf", "oryn-deck-ppt", "oryn-deck-pptx", "oryn-deck-render", "oryn-deck-text", "oryn-deck-ui-egui", "oryn-deck-web"]
 tracked = ["egui", "eframe", "craft-ui", "craft-pptx", "craft-drawingml"]
-unset_env = ["DECKCRAFT_BUILD_CHANNEL", "DECKCRAFT_VERSION", "DECKCRAFT_REQUIRE_WINRES", "CRAFT_FONTS_REQUIRED"]
+unset_env = ["ORYN_DECK_BUILD_CHANNEL", "ORYN_DECK_VERSION", "ORYN_DECK_REQUIRE_WINRES", "CRAFT_FONTS_REQUIRED"]
 
 # BEGIN port-kit framework patch

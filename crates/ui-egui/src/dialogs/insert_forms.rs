@@ -194,7 +194,7 @@ pub(crate) mod equation {
             return Ok(());
         }
         let pretty = crate::dialogs::equation::pretty_equation(text);
-        let size = app.session.active().map(|s| s.doc.slide_size).unwrap_or(deckcraft_model::defaults::WIDE);
+        let size = app.session.active().map(|s| s.doc.slide_size).unwrap_or(oryn_deck_model::defaults::WIDE);
         app.run("insert.textBox", json!({"rect": [size.width / 2.0 - 150.0, size.height / 2.0 - 25.0, 300, 50], "text": pretty}))?;
         app.run("text.exit", json!({}))?;
         app.run("format.font", json!({"family": "Liberation Serif"}))?;

@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use deckcraft_model::{Master, Presentation, Slide};
-use deckcraft_render::Image;
+use oryn_deck_model::{Master, Presentation, Slide};
+use oryn_deck_render::Image;
 use egui::{ColorImage, TextureFilter, TextureHandle, TextureOptions, TextureWrapMode};
 
 /// Snap `rect` onto the physical pixel grid.

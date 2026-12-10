@@ -1,4 +1,4 @@
-//! The DeckCraft renderer: draws slides, layouts and masters with `vello_cpu`.
+//! The Oryn Deck renderer: draws slides, layouts and masters with `vello_cpu`.
 //!
 //! One code path serves the editor canvas, thumbnails, image/PDF-raster export and the slide show:
 //! [`render_slide`] draws the background, the master and layout graphics, then the slide's shapes
@@ -35,20 +35,20 @@ mod warp;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use deckcraft_color::Rgba;
-use deckcraft_fonts::FontDb;
-use deckcraft_geom::preset::{self, FillMode, Geometry, SubPath};
-use deckcraft_model::resolve::{self, Ctx};
-use deckcraft_model::style::{Effects, Fill, Line};
-use deckcraft_model::text::TextBody;
-use deckcraft_model::{Geom, PhType, Presentation, Shape, ShapeId, ShapeKind, Slide};
-use deckcraft_text::datetime::{self, DateTime};
-use deckcraft_text::{Fields, Opts};
+use oryn_deck_color::Rgba;
+use oryn_deck_fonts::FontDb;
+use oryn_deck_geom::preset::{self, FillMode, Geometry, SubPath};
+use oryn_deck_model::resolve::{self, Ctx};
+use oryn_deck_model::style::{Effects, Fill, Line};
+use oryn_deck_model::text::TextBody;
+use oryn_deck_model::{Geom, PhType, Presentation, Shape, ShapeId, ShapeKind, Slide};
+use oryn_deck_text::datetime::{self, DateTime};
+use oryn_deck_text::{Fields, Opts};
 use kurbo::{Affine, BezPath, PathEl, Point, Rect, Shape as _, Vec2};
 use vello_common::filter_effects::{EdgeMode, Filter, FilterPrimitive};
 use vello_cpu::{RenderContext, Resources, peniko};
 
-pub use deckcraft_anim::{transition_frame, transition_layers, uses_slide_parts};
+pub use oryn_deck_anim::{transition_frame, transition_layers, uses_slide_parts};
 pub use extent::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
 pub use images::{decode as decode_image, gif_frame};
 pub use morph_path::PathMorph;
@@ -107,15 +107,15 @@ mod mt_tests {
     /// Regression: multithreaded rendering of a slide with shadows panicked inside vello_cpu.
     #[test]
     fn effects_render_with_threads_requested() {
-        let mut s = deckcraft_model::Presentation::default();
+        let mut s = oryn_deck_model::Presentation::default();
         let sl = std::sync::Arc::make_mut(&mut s.slides[0]);
-        let mut sh = deckcraft_model::Shape {
+        let mut sh = oryn_deck_model::Shape {
             id: ShapeId(900),
-            xfrm: Some(deckcraft_geom::Xfrm::new(10.0, 10.0, 100.0, 100.0)),
-            style: Some(deckcraft_model::ShapeStyle::accent(deckcraft_color::SchemeSlot::Accent1)),
+            xfrm: Some(oryn_deck_geom::Xfrm::new(10.0, 10.0, 100.0, 100.0)),
+            style: Some(oryn_deck_model::ShapeStyle::accent(oryn_deck_color::SchemeSlot::Accent1)),
             ..Default::default()
         };
-        sh.effects = Some(deckcraft_model::Effects { soft_edge: Some(5.0), ..Default::default() });
+        sh.effects = Some(oryn_deck_model::Effects { soft_edge: Some(5.0), ..Default::default() });
         sl.shapes.push(sh);
         assert!(needs_filters(&s, &s.slides[0]));
         let img = RENDERER.with(|r| r.borrow_mut().slide(&s, &s.slides[0], 0, &RenderOpts { scale: 0.5, threads: 4, ..Default::default() }));

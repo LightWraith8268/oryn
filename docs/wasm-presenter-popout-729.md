@@ -13,7 +13,7 @@ popup a `#craft-link=` role token. The browser entry point detects that role wit
 and constructs `PopupApp` with its platform `InstallSpec`.
 
 `PopupApp` installs its runtime and fonts through `embed::install` and calls `embed::before_input`
-and `embed::logic` through its eframe hooks. Its document title is “Presenter View — DeckCraft”.
+and `embed::logic` through its eframe hooks. Its document title is “Presenter View — Oryn Deck”.
 `PopupPeer::connect` attaches to the audience and sends the ready handshake. Failure to connect
 returns “The audience window is unavailable” to the entry point.
 
@@ -42,7 +42,7 @@ identifiers inside `Run`. The audience resolves identifiers through `ShowCommand
 and applies the resulting command to its own show. The popup uses the shared body's command
 routing and focus handling, including keyboard activation of All slides tiles.
 
-The framework transports app JSON text inside its `{type: "deckcraft:link", token, kind, payload}`
+The framework transports app JSON text inside its `{type: "oryn-deck:link", token, kind, payload}`
 envelope. It verifies the exact counterpart source, page origin and opening token, bounds the
 queue to 64 messages, accepts commands up to 8192 bytes and snapshots up to 16 MiB.
 `Command::from_payload` refuses malformed JSON, unknown or legacy variants and nonfinite zoom

@@ -8,9 +8,9 @@ use craft::ui::runtime::env::Env;
 
 craft::ui::words! {
     struct RevisionHeadings {
-        inserted: template "deckcraft.slideInserted" = "Slide inserted after {slide}";
-        deleted: template "deckcraft.slideDeleted" = "Slide {slide} deleted";
-        changed: template "deckcraft.slideChanged" = "Slide {slide} changed";
+        inserted: template "oryn-deck.slideInserted" = "Slide inserted after {slide}";
+        deleted: template "oryn-deck.slideDeleted" = "Slide {slide} deleted";
+        changed: template "oryn-deck.slideChanged" = "Slide {slide} changed";
     }
 }
 

@@ -1,7 +1,7 @@
 //! The Paragraph dialog: Home › Paragraph › Paragraph… opens it, OK applies one undo step,
 //! and Tabs… edits stops then returns to Paragraph.
 
-use deckcraft_engine::Session;
+use oryn_deck_engine::Session;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
@@ -58,7 +58,7 @@ fn paragraph_button_aligns_text_in_one_undo() {
     );
     dialog(&mut h, "ui.dialog.confirm", json!({"dialog": "top"}));
     assert!(super::open_keys(&h.ctx).is_empty(), "status {:?}", h.state().status);
-    assert_eq!(align_of(&h).as_deref(), Some(deckcraft_model::text::Align::Right.xml()));
+    assert_eq!(align_of(&h).as_deref(), Some(oryn_deck_model::text::Align::Right.xml()));
     let st = h.state().session.active().unwrap();
     let paragraph = &st.selected_shapes()[0].text.as_ref().unwrap().paragraphs[0];
     assert_eq!(paragraph.props.margin_left, Some(indent));
@@ -77,7 +77,7 @@ fn opening_fields_as_the_earlier_dialog_took_them_apply() {
     dialog(&mut h, "ui.dialog.open", json!({"id": "paragraph", "fields": {"before": "0.5", "align": "right"}}));
     dialog(&mut h, "ui.dialog.confirm", json!({"dialog": "top"}));
     assert!(super::open_keys(&h.ctx).is_empty(), "status {:?}", h.state().status);
-    assert_eq!(align_of(&h).as_deref(), Some(deckcraft_model::text::Align::Right.xml()));
+    assert_eq!(align_of(&h).as_deref(), Some(oryn_deck_model::text::Align::Right.xml()));
     let st = h.state().session.active().unwrap();
     assert_eq!(st.selected_shapes()[0].text.as_ref().unwrap().paragraphs[0].props.margin_left, Some(0.5 * 72.0));
 }
@@ -119,7 +119,7 @@ fn tabs_from_paragraph_applies_a_stop_and_returns() {
 /// The Tabs dialog shows its lengths in the document's unit, as the ruler that opens it does.
 #[test]
 fn tabs_shows_lengths_in_the_document_unit() {
-    use deckcraft_geom::Unit;
+    use oryn_deck_geom::Unit;
     for unit in [Unit::Inches, Unit::Centimeters] {
         let mut h = harness();
         h.state_mut().session.prefs.units = unit;

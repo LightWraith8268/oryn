@@ -3,8 +3,8 @@ use craft::ui::patterns::form_dialogs::{DialogFields, HostedParamDialog, Param, 
 use craft::ui::runtime::env::{LengthUnits, UnitKind, Word};
 use serde_json::{Value, json};
 
-// PLAN: assumed deckcraft_engine::cmd::format::{COLUMN_COUNT_RANGE, PARAGRAPH_PT_RANGE} re-exports (ribbon-w3)
-use deckcraft_engine::cmd::format::{COLUMN_COUNT_RANGE, PARAGRAPH_PT_RANGE};
+// PLAN: assumed oryn_deck_engine::cmd::format::{COLUMN_COUNT_RANGE, PARAGRAPH_PT_RANGE} re-exports (ribbon-w3)
+use oryn_deck_engine::cmd::format::{COLUMN_COUNT_RANGE, PARAGRAPH_PT_RANGE};
 
 /// Opens Columns with hidden opening values so untouched fields preserve mixed selections.
 pub(crate) fn open(_app: &crate::SlideApp, ctx: &egui::Context, params: &Value) -> HostedParamDialog {

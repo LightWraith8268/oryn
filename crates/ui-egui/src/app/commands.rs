@@ -27,7 +27,7 @@ impl SlideApp {
     /// status bar and are returned.
     pub fn run(&mut self, id: &str, params: Value) -> Result<Value, String> {
         // The current slide by place and by id: a delete or an undo can put another slide at the same place.
-        let current = |d: &deckcraft_engine::DocState| (d.uid, d.selection.slide, d.current_slide().map(|slide| slide.id));
+        let current = |d: &oryn_deck_engine::DocState| (d.uid, d.selection.slide, d.current_slide().map(|slide| slide.id));
         let before = self.session.active().map(current);
         let r = if is_ui_command(id) {
             self.run_ui(id, &params)
@@ -85,9 +85,9 @@ impl SlideApp {
     fn run_ui(&mut self, id: &str, p: &Value) -> Result<Value, String> {
         match id {
             "tool.set" => {
-                let requested: deckcraft_engine::ToolKind = serde_json::from_value(p.clone()).map_err(|e| format!("invalid tool: {e}"))?;
+                let requested: oryn_deck_engine::ToolKind = serde_json::from_value(p.clone()).map_err(|e| format!("invalid tool: {e}"))?;
                 let kind = if p.get("toggle").and_then(Value::as_bool).unwrap_or(false) && self.session.tool.kind == requested {
-                    deckcraft_engine::ToolKind::Select
+                    oryn_deck_engine::ToolKind::Select
                 } else {
                     requested
                 };
@@ -282,7 +282,7 @@ impl SlideApp {
             }
             "app.about" => self.open_dialog("about", p.clone()),
             "app.checkUpdates" => {
-                // Nightly is updated by ArtCraft Launcher; its stable updater must stay idle.
+                // Nightly is updated by Oryn Launcher; its stable updater must stay idle.
                 #[cfg(not(target_arch = "wasm32"))]
                 updates_ui::request_check(self)?;
                 #[cfg(target_arch = "wasm32")]
@@ -333,7 +333,7 @@ impl SlideApp {
                 }
             }
             "app.insertVideoDialog" => self.pick_and_insert("video", "insert.video"),
-            "app.saveAsDialog" => self.save_as_dialog("deckcraft"),
+            "app.saveAsDialog" => self.save_as_dialog("oryn-deck"),
             "app.exportDialog" => self.open_dialog("export", p.clone()),
             "app.pasteSpecial" => self.open_dialog("pasteSpecial", p.clone()),
             "app.browseThemeDialog" => {
@@ -368,7 +368,7 @@ impl SlideApp {
                 self.open_dialog(d, p.clone());
             }
             "app.links" => {
-                use deckcraft_engine::links::{APP_PAGE, APPS, DISCORD, GITHUB, WEBSITE};
+                use oryn_deck_engine::links::{APP_PAGE, APPS, DISCORD, GITHUB, WEBSITE};
                 return Ok(json!({"discord": DISCORD, "website": WEBSITE, "apps": APPS, "appPage": APP_PAGE, "github": GITHUB}));
             }
             _ => return Err(format!("unknown UI command `{id}`")),

@@ -68,7 +68,7 @@ impl GridModel for ChartGrid {
 pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) -> HostedParamDialog {
     let selected = app.session.active().and_then(|doc| {
         doc.selected_shapes().into_iter().find_map(|shape| match &shape.kind {
-            deckcraft_model::ShapeKind::Chart(chart) => Some((chart.as_ref(), shape.id)),
+            oryn_deck_model::ShapeKind::Chart(chart) => Some((chart.as_ref(), shape.id)),
             _ => None,
         })
     });

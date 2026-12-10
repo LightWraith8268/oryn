@@ -4,7 +4,7 @@ use super::SlideApp;
 /// the caret, else the first run of the first selected shape; US English when none says.
 pub fn selected_language(app: &SlideApp) -> (String, bool) {
     let Some(st) = app.session.active() else { return ("en-US".into(), false) };
-    let run = |sh: &deckcraft_model::Shape, at: Option<(usize, usize)>| -> Option<deckcraft_model::RunProps> {
+    let run = |sh: &oryn_deck_model::Shape, at: Option<(usize, usize)>| -> Option<oryn_deck_model::RunProps> {
         let t = sh.text.as_ref()?;
         if let Some((p, c)) = at {
             let para = t.paragraphs.get(p)?;
@@ -39,14 +39,14 @@ use serde_json::{Value, json};
 /// Opens proofing language and scope settings for the current selection.
 pub(crate) fn open(app: &SlideApp, ctx: &Context, _params: &Value) -> HostedParamDialog {
     let (language, no_proof) = selected_language(app);
-    let has_selection = deckcraft_engine::cmd::has_text_or_shapes(&app.session).is_ok();
+    let has_selection = oryn_deck_engine::cmd::has_text_or_shapes(&app.session).is_ok();
     let own = (!crate::squiggles::LANGS.iter().any(|(_, tag)| tag.eq_ignore_ascii_case(&language))).then(|| language.clone());
     let rows: Vec<_> = own
         .into_iter()
         .chain(crate::squiggles::LANGS.iter().map(|(_, tag)| (*tag).to_owned()))
         .map(|tag| {
             let name = crate::squiggles::display_lang_name(ctx, &tag);
-            let dictionary = deckcraft_engine::spell::dictionary(&tag).is_some();
+            let dictionary = oryn_deck_engine::spell::dictionary(&tag).is_some();
             (name, tag, dictionary)
         })
         .collect();

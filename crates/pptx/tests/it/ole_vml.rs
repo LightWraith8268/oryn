@@ -3,8 +3,8 @@
 
 use std::io::{Cursor, Read, Write};
 
-use deckcraft_model::ShapeKind;
-use deckcraft_model::defaults;
+use oryn_deck_model::ShapeKind;
+use oryn_deck_model::defaults;
 
 const FRAME: &str = r#"<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="90" name="Object 3"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/presentationml/2006/ole"><p:oleObj spid="_x0000_s2050" name="Slide" r:id="rIdOle" progId="Thing.1"><p:embed/></p:oleObj></a:graphicData></a:graphic></p:graphicFrame>"#;
 
@@ -52,7 +52,7 @@ fn deck_with_vml(frames: &str, vml: &str) -> Vec<u8> {
 /// [`deck`] with `vml` as the drawing, its preview picture at `ppt/media/{preview}`, and
 /// `extra_types` appended inside `[Content_Types].xml`.
 fn deck_with_vml_preview(frames: &str, vml: &str, preview: &str, preview_bytes: Vec<u8>, extra_types: &str) -> Vec<u8> {
-    let bytes = deckcraft_pptx::export(&defaults::new_presentation(None)).expect("export");
+    let bytes = oryn_deck_pptx::export(&defaults::new_presentation(None)).expect("export");
     let mut z = zip::ZipArchive::new(Cursor::new(bytes)).expect("zip");
     let mut out = zip::ZipWriter::new(Cursor::new(Vec::new()));
     let o = zip::write::SimpleFileOptions::default();
@@ -98,7 +98,7 @@ fn deck_with_vml_preview(frames: &str, vml: &str, preview: &str, preview_bytes: 
 
 #[test]
 fn an_ole_object_without_a_picture_shows_its_vml_preview() {
-    let p = deckcraft_pptx::import(&deck()).expect("import");
+    let p = oryn_deck_pptx::import(&deck()).expect("import");
     let s = p.slides[0].shapes.iter().find(|s| s.name == "Object 3").expect("frame");
     let ShapeKind::Opaque { preview: Some(m), label, .. } = &s.kind else { panic!("{:?}", s.kind) };
     assert_eq!(label, "Thing.1");
@@ -109,7 +109,7 @@ fn an_ole_object_without_a_picture_shows_its_vml_preview() {
 
 #[test]
 fn a_vml_preview_inside_a_conditional_comment_is_found_by_its_o_spid() {
-    let p = deckcraft_pptx::import(&deck_with_vml(FRAME, &conditional_vml())).expect("import");
+    let p = oryn_deck_pptx::import(&deck_with_vml(FRAME, &conditional_vml())).expect("import");
     let s = p.slides[0].shapes.iter().find(|s| s.name == "Object 3").expect("frame");
     let ShapeKind::Opaque { preview: Some(m), .. } = &s.kind else { panic!("{:?}", s.kind) };
     assert_eq!(p.media.iter().find(|x| x.id == *m).map(|x| x.name.as_str()), Some("preview.png"));
@@ -117,7 +117,7 @@ fn a_vml_preview_inside_a_conditional_comment_is_found_by_its_o_spid() {
 
 #[test]
 fn a_vml_preview_uses_the_packages_declared_content_type() {
-    let p = deckcraft_pptx::import(&deck_with_vml_preview(
+    let p = oryn_deck_pptx::import(&deck_with_vml_preview(
         FRAME,
         &conditional_vml(),
         "preview.dat",
@@ -134,7 +134,7 @@ fn a_vml_preview_uses_the_packages_declared_content_type() {
 
 #[test]
 fn a_declared_type_wins_over_its_extension() {
-    let p = deckcraft_pptx::import(&deck_with_vml_preview(
+    let p = oryn_deck_pptx::import(&deck_with_vml_preview(
         FRAME,
         &conditional_vml(),
         "preview.bmp",
@@ -151,7 +151,7 @@ fn a_declared_type_wins_over_its_extension() {
 
 #[test]
 fn a_declared_octet_stream_wins_over_its_extension() {
-    let p = deckcraft_pptx::import(&deck_with_vml_preview(
+    let p = oryn_deck_pptx::import(&deck_with_vml_preview(
         FRAME,
         &conditional_vml(),
         "preview2.png",
@@ -168,7 +168,7 @@ fn a_declared_octet_stream_wins_over_its_extension() {
 
 #[test]
 fn an_empty_declaration_falls_back_to_the_extension() {
-    let p = deckcraft_pptx::import(&deck_with_vml_preview(
+    let p = oryn_deck_pptx::import(&deck_with_vml_preview(
         FRAME,
         &conditional_vml(),
         "preview2.png",
@@ -185,7 +185,7 @@ fn an_empty_declaration_falls_back_to_the_extension() {
 
 #[test]
 fn a_vml_preview_without_a_declaration_falls_back_to_its_extension() {
-    let p = deckcraft_pptx::import(&deck_with_vml_preview(FRAME, &conditional_vml(), "preview.jpe", image_bytes(201, image::ImageFormat::Jpeg), ""))
+    let p = oryn_deck_pptx::import(&deck_with_vml_preview(FRAME, &conditional_vml(), "preview.jpe", image_bytes(201, image::ImageFormat::Jpeg), ""))
         .expect("import");
     let s = p.slides[0].shapes.iter().find(|s| s.name == "Object 3").expect("frame");
     let ShapeKind::Opaque { preview: Some(m), .. } = &s.kind else { panic!("{:?}", s.kind) };
@@ -206,7 +206,7 @@ fn a_vml_preview_without_a_declaration_falls_back_for_the_added_image_extensions
     .enumerate()
     {
         let preview = format!("preview.{ext}");
-        let p = deckcraft_pptx::import(&deck_with_vml_preview(FRAME, &conditional_vml(), &preview, image_bytes(210 + i as u8, format), ""))
+        let p = oryn_deck_pptx::import(&deck_with_vml_preview(FRAME, &conditional_vml(), &preview, image_bytes(210 + i as u8, format), ""))
             .expect("import");
         let s = p.slides[0].shapes.iter().find(|s| s.name == "Object 3").expect("frame");
         let ShapeKind::Opaque { preview: Some(m), .. } = &s.kind else { panic!("{ext}: {:?}", s.kind) };
@@ -218,7 +218,7 @@ fn a_vml_preview_without_a_declaration_falls_back_for_the_added_image_extensions
 
 #[test]
 fn a_vml_preview_without_a_known_type_keeps_octet_stream() {
-    let p = deckcraft_pptx::import(&deck_with_vml_preview(FRAME, &conditional_vml(), "preview.unknown", png(220), "")).expect("import");
+    let p = oryn_deck_pptx::import(&deck_with_vml_preview(FRAME, &conditional_vml(), "preview.unknown", png(220), "")).expect("import");
     let s = p.slides[0].shapes.iter().find(|s| s.name == "Object 3").expect("frame");
     let ShapeKind::Opaque { preview: Some(m), .. } = &s.kind else { panic!("{:?}", s.kind) };
     let media = p.media.iter().find(|x| x.id == *m).expect("media");
@@ -228,7 +228,7 @@ fn a_vml_preview_without_a_known_type_keeps_octet_stream() {
 
 #[test]
 fn activex_controls_show_their_pictures() {
-    let p = deckcraft_pptx::import(&deck()).expect("import");
+    let p = oryn_deck_pptx::import(&deck()).expect("import");
     let s = p.slides[0].shapes.iter().find(|s| s.name == "CheckBox1").expect("control picture");
     let ShapeKind::Picture { fill } = &s.kind else { panic!("{:?}", s.kind) };
     assert_eq!(p.media.iter().find(|m| m.id == fill.media).map(|m| m.name.as_str()), Some("preview.png"));
@@ -252,7 +252,7 @@ fn many_objects_sharing_one_vml_drawing_each_get_their_preview() {
             FRAME.replace("id=\"90\" name=\"Object 3\"", &format!("id=\"{}\" name=\"Obj {i}\"", 1000 + i)).replace("_x0000_s2050", spid)
         })
         .collect();
-    let p = deckcraft_pptx::import(&deck_with(&frames)).expect("import");
+    let p = oryn_deck_pptx::import(&deck_with(&frames)).expect("import");
     for i in 0..200 {
         let s = p.slides[0].shapes.iter().find(|s| s.name == format!("Obj {i}")).expect("frame");
         let ShapeKind::Opaque { preview, .. } = &s.kind else { panic!("{:?}", s.kind) };

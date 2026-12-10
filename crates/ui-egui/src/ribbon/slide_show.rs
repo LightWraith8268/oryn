@@ -95,7 +95,7 @@ pub(crate) fn record(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
     row.group(RibbonGroup::new("record.help", "Learn More", Icon::Help.id().into()), |ui| {
         if Button::new(crate::i18n::t_flat("Learn More")).icon(Icon::Help.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
-            app.open_url(deckcraft_engine::links::APP_PAGE);
+            app.open_url(oryn_deck_engine::links::APP_PAGE);
         }
     });
 }

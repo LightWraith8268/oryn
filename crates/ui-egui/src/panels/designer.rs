@@ -9,8 +9,8 @@ use craft::ui::primitives::{
 };
 use craft::ui::runtime::env::Label;
 use craft::ui::tile_grid::{CaptionPlace, ColumnRule, Tile, TileGrid, TilePartEvent};
-use deckcraft_engine::Selection;
-use deckcraft_model::Presentation;
+use oryn_deck_engine::Selection;
+use oryn_deck_model::Presentation;
 use egui::Rect;
 use std::sync::Arc;
 
@@ -35,11 +35,11 @@ impl ThumbSource<String> for IdeaThumbs {
             }
             let mut doc = (*doc).clone();
             if let Some(id) = key.strip_prefix("layout:") {
-                if deckcraft_engine::cmd::ideas::apply_idea(&mut doc, &selection, slide, id).is_err() {
+                if oryn_deck_engine::cmd::ideas::apply_idea(&mut doc, &selection, slide, id).is_err() {
                     return Ok(LoadedPicture::Blank);
                 }
             } else if let Some(name) = key.strip_prefix("theme:") {
-                let Some(theme) = deckcraft_model::theme::builtin_themes().into_iter().find(|theme| theme.name == name) else {
+                let Some(theme) = oryn_deck_model::theme::builtin_themes().into_iter().find(|theme| theme.name == name) else {
                     return Ok(LoadedPicture::Blank);
                 };
                 if let Some(master) = doc.masters.first_mut() {
@@ -54,7 +54,7 @@ impl ThumbSource<String> for IdeaThumbs {
             let (width, height) = (doc.slide_size.width.max(1.0), doc.slide_size.height.max(1.0));
             let scale = f64::from(side) / width.max(height);
             let size = ((width * scale).round().max(1.0) as u32, (height * scale).round().max(1.0) as u32);
-            let image = deckcraft_render::render_slide(&doc, slide, &deckcraft_render::RenderOpts { scale, size: Some(size), ..Default::default() });
+            let image = oryn_deck_render::render_slide(&doc, slide, &oryn_deck_render::RenderOpts { scale, size: Some(size), ..Default::default() });
             Ok(LoadedPicture::Image(crate::textures::to_color_image(&image, false)))
         }))
     }
@@ -96,13 +96,13 @@ pub(super) fn designer(app: &mut SlideApp, ui: &mut Ui) {
     Text::new(Word::plain(tl!("Pick a design for this slide. Ideas are generated on your device."))).shade(Shade::Muted).show(ui);
     let Some(st) = app.session.active() else { return };
     let source = IdeaThumbs { doc: st.doc.clone(), selection: st.selection.clone(), slide: st.selection.slide, uid: st.uid, revision: st.revision };
-    let ideas: Vec<_> = deckcraft_engine::cmd::ideas::ideas_for(&source.doc, source.slide)
+    let ideas: Vec<_> = oryn_deck_engine::cmd::ideas::ideas_for(&source.doc, source.slide)
         .into_iter()
         .map(|(id, tip)| (format!("layout:{id}"), Label::from(Word::plain(tip))))
         .collect();
     let themes: Vec<_> =
-        deckcraft_model::theme::builtin_themes().into_iter().map(|theme| (format!("theme:{}", theme.name), Label::from(theme.name))).collect();
-    let thumbs = Thumbnails::in_context(ui.ctx(), "deckcraft.ideas", ThumbnailOptions::new());
+        oryn_deck_model::theme::builtin_themes().into_iter().map(|theme| (format!("theme:{}", theme.name), Label::from(theme.name))).collect();
+    let thumbs = Thumbnails::in_context(ui.ctx(), "oryn-deck.ideas", ThumbnailOptions::new());
     if ideas.is_empty() {
         Text::new(Word::plain(tl!("Add a title with a picture or some text to get layout ideas."))).shade(Shade::Muted).show(ui);
     }

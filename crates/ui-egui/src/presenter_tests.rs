@@ -7,7 +7,7 @@ use crate::Services;
 use crate::test_harness::{harness, harness_with};
 use craft::behavior::{Monitor, MonitorKey};
 use craft::window::system::FakeSystem;
-use deckcraft_engine::Session;
+use oryn_deck_engine::Session;
 use std::sync::Arc;
 
 #[test]

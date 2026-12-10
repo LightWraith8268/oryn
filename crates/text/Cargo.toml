@@ -1,19 +1,19 @@
 [package]
-name = "deckcraft-text"
+name = "oryn-deck-text"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "DeckCraft text layout: runs to shaped glyph lines with bullets, indents, spacing, alignment, anchoring, autofit and caret hit testing"
+description = "Oryn Deck text layout: runs to shaped glyph lines with bullets, indents, spacing, alignment, anchoring, autofit and caret hit testing"
 
 [lints]
 workspace = true
 
 [dependencies]
 craft = { workspace = true, features = ["text"] }
-deckcraft-model = { workspace = true }
-deckcraft-geom = { workspace = true }
-deckcraft-color = { workspace = true }
-deckcraft-fonts = { workspace = true }
+oryn-deck-model = { workspace = true }
+oryn-deck-geom = { workspace = true }
+oryn-deck-color = { workspace = true }
+oryn-deck-fonts = { workspace = true }
 unicode-linebreak = { workspace = true }
 unicode-segmentation = { workspace = true }
 unicode-bidi = { workspace = true }

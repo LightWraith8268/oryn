@@ -8,10 +8,10 @@ use craft::ui::canvas::{CanvasTool, ToolAction, ToolClaims, ToolContext, ToolKey
 use craft::ui::primitives::Draw;
 use craft::ui::runtime::env::Env;
 use craft::ui::style::StyleCx;
-use deckcraft_engine::tools::Hit;
-use deckcraft_engine::{Mods, PointerEvent, PointerKind, Session, Target, ToolKind};
-use deckcraft_geom::Point;
-use deckcraft_model::ShapeId;
+use oryn_deck_engine::tools::Hit;
+use oryn_deck_engine::{Mods, PointerEvent, PointerKind, Session, Target, ToolKind};
+use oryn_deck_geom::Point;
+use oryn_deck_model::ShapeId;
 use egui::Context;
 use serde_json::{Value, json};
 
@@ -76,7 +76,7 @@ impl<'a> EngineTool<'a> {
         crate::dialogs::modal_open(self.ctx) || crate::dialogs::top_dialog(self.ctx).is_some()
     }
 
-    fn report(&mut self, result: deckcraft_engine::Result<Value>) {
+    fn report(&mut self, result: oryn_deck_engine::Result<Value>) {
         if let Err(error) = result {
             self.app.set_status(error.to_string());
         }
@@ -384,7 +384,7 @@ pub(crate) fn resize_cursor(session: &Session, id: ShapeId, handle: u8) -> Curso
     let Some(st) = session.active() else { return CursorIcon::Default };
     let Some(shape) = st.shape(id) else { return CursorIcon::Default };
     // Placeholder handles use their inherited frame, so the cursor must use that same transform.
-    let x = deckcraft_engine::cmd::xfrm_of(&st.doc, &st.selection, shape);
+    let x = oryn_deck_engine::cmd::xfrm_of(&st.doc, &st.selection, shape);
     let (dx, dy): (f64, f64) = match handle {
         0 => (-1.0, -1.0),
         1 => (0.0, -1.0),

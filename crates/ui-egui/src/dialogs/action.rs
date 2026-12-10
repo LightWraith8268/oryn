@@ -5,7 +5,7 @@ use craft::ui::list::{List, ListRow};
 use craft::ui::patterns::form_dialogs::{
     DialogFields, FieldValue, HostedParamDialog, Param, ParamDialog, ParamKind, ParamLayout, ParamResult, ParamTab,
 };
-use deckcraft_model::text::{Action, Hyperlink};
+use oryn_deck_model::text::{Action, Hyperlink};
 use egui::Context;
 use serde_json::{Value, json};
 
@@ -42,7 +42,7 @@ pub(crate) fn open(app: &SlideApp, ctx: &Context, params: &Value) -> HostedParam
     .tab(tab)
 }
 
-fn seed(fields: &mut DialogFields, on: &str, link: Option<&Hyperlink>, slides: &[(deckcraft_model::SlideId, String)], shows: &[String]) {
+fn seed(fields: &mut DialogFields, on: &str, link: Option<&Hyperlink>, slides: &[(oryn_deck_model::SlideId, String)], shows: &[String]) {
     let mut kind = "link";
     let mut target = "next";
     let mut slide = 0;
@@ -86,7 +86,7 @@ fn options<const N: usize>(values: [(&'static str, &'static str); N]) -> Vec<(St
     values.into_iter().map(|(key, label)| (key.into(), crate::i18n::t(label).into())).collect()
 }
 
-fn rows(on: &str, caption: &str, slides: &[(deckcraft_model::SlideId, String)], shows: &[String]) -> Vec<Param> {
+fn rows(on: &str, caption: &str, slides: &[(oryn_deck_model::SlideId, String)], shows: &[String]) -> Vec<Param> {
     let key = |name| format!("{on}.{name}");
     let linked = |row: Param, target: &str| row.visible_when(key("kind"), "link").visible_when(key("target"), target);
     vec![

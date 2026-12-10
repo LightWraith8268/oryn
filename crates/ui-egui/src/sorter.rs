@@ -20,7 +20,7 @@ use craft::ui::runtime::env::{Env, Label};
 use craft::ui::style::{DataColor, FieldLook, Ink, SurfaceKind, TypeRole};
 use craft::ui::text::TextField;
 use craft::ui::tile_grid::{CaptionPlace, GridEvent, GridZoom, GroupHeads, PictureEdge, Tile, TileGrid, TileGroup, TileZoom};
-use deckcraft_model::{Presentation, SlideId};
+use oryn_deck_model::{Presentation, SlideId};
 use egui::{Color32, CornerRadius, Rect, Ui, vec2};
 use serde_json::json;
 
@@ -39,8 +39,8 @@ craft::ui::words! {
         remove_slides: plain = "Remove Section && Slides";
         move_up: plain = "Move Section Up";
         move_down: plain = "Move Section Down";
-        slide: template "deckcraft.sorterSlide" = "Slide {number}";
-        transition: template "deckcraft.sorterTransition" = "★ {kind}";
+        slide: template "oryn-deck.sorterSlide" = "Slide {number}";
+        transition: template "oryn-deck.sorterTransition" = "★ {kind}";
         slide_title: plain = "Slide title";
         slide_text: plain = "Slide text";
         no_title: plain = "This slide has no title placeholder.";
@@ -299,10 +299,10 @@ pub fn notes_page(app: &mut SlideApp, ui: &mut Ui) {
     let page = Rect::from_center_size(avail.center(), vec2(height * 8.5 / 11.0, height));
     let k = page.width() / 612.0;
     let paper = (612.0, 792.0);
-    let to_screen = |rect: deckcraft_geom::Rect| {
+    let to_screen = |rect: oryn_deck_geom::Rect| {
         Rect::from_min_max(page.min + vec2(rect.x0 as f32 * k, rect.y0 as f32 * k), page.min + vec2(rect.x1 as f32 * k, rect.y1 as f32 * k))
     };
-    let (slide_box, notes_box) = deckcraft_engine::pdf::notes_frames(&doc, paper);
+    let (slide_box, notes_box) = oryn_deck_engine::pdf::notes_frames(&doc, paper);
     let painter = ContentPainterCx::new(ui.painter_at(avail), &env, Ink::OnPanel);
     painter.with_draw(|draw| {
         draw.fill(&PaintShape::Rect(avail, CornerRadius::ZERO), draw.role(|color| color.surface.canvas));
@@ -310,7 +310,7 @@ pub fn notes_page(app: &mut SlideApp, ui: &mut Ui) {
         draw.fill(&PaintShape::Rect(page.translate(vec2(x, y)), CornerRadius::ZERO), draw.role(|color| color.surface.shadow));
         draw.data_fill(&PaintShape::Rect(page, CornerRadius::ZERO), DataColor::new(Color32::WHITE));
         if let Some(master) = doc.notes_master.as_deref() {
-            for piece in deckcraft_engine::pdf::master_text_pieces(&doc, master, paper, index + 1) {
+            for piece in oryn_deck_engine::pdf::master_text_pieces(&doc, master, paper, index + 1) {
                 let size = piece.size as f32 * k;
                 let at = page.min + vec2(piece.at.0 as f32 * k, piece.at.1 as f32 * k - size * 0.8);
                 let color = DataColor::new(Color32::from_rgba_unmultiplied(piece.color.r, piece.color.g, piece.color.b, piece.color.a));

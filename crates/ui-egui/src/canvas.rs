@@ -11,7 +11,7 @@ use craft::ui::contract::{Bind, Props, Show, ShowContainer, response_of};
 use craft::ui::display::{Shade, Text};
 use craft::ui::runtime::env::{Env, Word};
 use craft::ui::style::TypeRole;
-use deckcraft_engine::Target;
+use oryn_deck_engine::Target;
 use egui::{Rect, Ui};
 
 use crate::SlideApp;
@@ -40,7 +40,7 @@ fn navigation() -> NavigationOptions {
 /// Shows the slide picture, its controls and the engine's canvas tool in paint order.
 pub(crate) fn show(app: &mut SlideApp, ui: &mut Ui) {
     let Some(st) = app.session.active() else { return };
-    let page = deckcraft_engine::page_size(st);
+    let page = oryn_deck_engine::page_size(st);
     let size = Size::new(page.width, page.height);
     let document = DocRect::from_origin_size((0.0, 0.0), size);
     let empty = st.selection.target == Target::Slides && st.doc.slides.is_empty();

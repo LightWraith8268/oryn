@@ -10,7 +10,7 @@ use craft::ui::runtime::commands::{CommandRef, CommandSet as _};
 use craft::ui::runtime::env::Env;
 use craft::ui::shell::{ViewportWindow, ViewportWindowKind};
 use craft::web_host::link::{LinkError, LinkState, WindowLink};
-use deckcraft_render::RenderOpts;
+use oryn_deck_render::RenderOpts;
 use std::sync::Arc;
 
 pub(super) const NOTES_DEFAULT: f32 = 18.0;
@@ -104,7 +104,7 @@ pub(super) fn presenter_pass(ui: &mut Ui, app: &mut crate::SlideApp, show: &mut 
         keep
     } else {
         show.frames.request_preview(ui.ctx(), Arc::clone(doc), show.state.peek_next(doc));
-        let empty_notes = deckcraft_model::text::TextBody::default();
+        let empty_notes = oryn_deck_model::text::TextBody::default();
         let source = crate::thumb_source::DeckThumbs::new(Arc::clone(doc), false);
         let thumbs = crate::thumb_source::thumbnails(ui.ctx());
         let mut out = Vec::new();
@@ -135,7 +135,7 @@ pub(super) fn presenter_pass(ui: &mut Ui, app: &mut crate::SlideApp, show: &mut 
                 },
                 slides: super::GridSource::Deck { doc, thumbs: &thumbs, source: &source },
             };
-            ViewportWindow::new(Word::plain("Presenter View — DeckCraft"))
+            ViewportWindow::new(Word::plain("Presenter View — Oryn Deck"))
                 .kind(ViewportWindowKind::App)
                 // The view lays itself out over the window's room: the pictures, notes and slide grid fit it, and the
                 // notes and the grid scroll themselves.
@@ -280,7 +280,7 @@ fn update_remote_grid(show: &mut Show, doc: &Presentation) {
         let (width, height) = (doc.slide_size.width.max(1.0), doc.slide_size.height.max(1.0));
         let scale = REMOTE_THUMB / width.max(height);
         let size = (((width * scale).round() as u32).max(1), ((height * scale).round() as u32).max(1));
-        let image = deckcraft_render::render_slide(doc, slide, &RenderOpts { scale, size: Some(size), ..Default::default() });
+        let image = oryn_deck_render::render_slide(doc, slide, &RenderOpts { scale, size: Some(size), ..Default::default() });
         if let Some(preview) = Preview::from_image(&crate::textures::to_color_image(&image, false)) {
             show.remote_grid.push(preview);
         } else {

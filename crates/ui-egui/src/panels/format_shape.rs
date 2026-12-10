@@ -17,7 +17,7 @@ use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::env::{UnitKind, Word};
 use craft::ui::sections::Section;
 use craft::ui::text::{NumberField, StepArrows};
-use deckcraft_model::{Fill, Shape, ShapeKind};
+use oryn_deck_model::{Fill, Shape, ShapeKind};
 use egui::Ui;
 use serde_json::json;
 
@@ -77,12 +77,12 @@ fn format_tabs(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
 
 /// A group keeps no slide background fill of its own. It shows Slide background fill when every
 /// shape or text box in it has one, including when the group keeps a fill that a picture in it uses.
-fn members_have_background_fill(sh: &deckcraft_model::Shape) -> bool {
+fn members_have_background_fill(sh: &oryn_deck_model::Shape) -> bool {
     if !matches!(sh.kind, ShapeKind::Group { .. }) {
         return false;
     }
     let (mut any, mut all) = (false, true);
-    deckcraft_model::walk(sh.children(), &mut |m, _| {
+    oryn_deck_model::walk(sh.children(), &mut |m, _| {
         if matches!(m.kind, ShapeKind::Shape) {
             any = true;
             all &= m.fill == Some(Fill::Background);
@@ -96,7 +96,7 @@ fn selection_takes_background_fill(app: &SlideApp) -> bool {
     let mut ok = false;
     if let Some(st) = app.session.active() {
         for s in st.selected_shapes() {
-            deckcraft_model::walk(std::slice::from_ref(s), &mut |m, _| ok |= matches!(m.kind, ShapeKind::Shape));
+            oryn_deck_model::walk(std::slice::from_ref(s), &mut |m, _| ok |= matches!(m.kind, ShapeKind::Shape));
         }
     }
     ok
@@ -336,7 +336,7 @@ fn fill_options(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
                 run(app, "shape.fill", json!({"gradient": crate::fillui::gradient_json(&changed)}));
             }
             if let Some(rotate) = checkbox(ui, tl!("Rotate with shape"), gradient.rotate_with_shape) {
-                let changed = deckcraft_model::style::Gradient { rotate_with_shape: rotate, ..gradient.clone() };
+                let changed = oryn_deck_model::style::Gradient { rotate_with_shape: rotate, ..gradient.clone() };
                 run(app, "shape.fill", json!({"gradient": crate::fillui::gradient_json(&changed)}));
             }
         }
@@ -375,8 +375,8 @@ fn line_options(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
         run(app, "shape.line", json!({"width": value.max(0.0)}));
     }
     let dash = match sh.line.as_ref().and_then(|line| line.dash.as_ref()) {
-        Some(deckcraft_model::style::Dash::Preset { name }) => name.as_str(),
-        Some(deckcraft_model::style::Dash::Custom { .. }) => "custom",
+        Some(oryn_deck_model::style::Dash::Preset { name }) => name.as_str(),
+        Some(oryn_deck_model::style::Dash::Custom { .. }) => "custom",
         None => "solid",
     };
     if let Some(value) = dash_samples(ui, dash) {
@@ -392,7 +392,7 @@ fn line_choice(app: &mut SlideApp, ui: &mut Ui, label: &'static str, key: &str, 
 }
 
 fn line_details(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
-    use deckcraft_model::style::{Compound, LineCap, LineJoin};
+    use oryn_deck_model::style::{Compound, LineCap, LineJoin};
     let line = sh.line.clone().unwrap_or_default();
     let compound = match line.compound.unwrap_or_default() {
         Compound::Single => "single",
@@ -438,8 +438,8 @@ fn pick_fill_picture(app: &mut SlideApp) {
     app.pick_and_run("picture", "shape.fill", json!({}));
 }
 
-fn picture_fill_options(app: &mut SlideApp, ui: &mut Ui, picture: &deckcraft_model::style::PictureFill) {
-    use deckcraft_model::style::PictureMode;
+fn picture_fill_options(app: &mut SlideApp, ui: &mut Ui, picture: &oryn_deck_model::style::PictureFill) {
+    use oryn_deck_model::style::PictureMode;
     let mut source = Field::new(Word::plain(tl!("Picture source")))
         .layout(FieldLayout::Beside)
         .show(ui, |ui, _| Button::new(Word::plain(tl!("Insert…"))).show(ui));
@@ -496,7 +496,7 @@ fn picture_fill_options(app: &mut SlideApp, ui: &mut Ui, picture: &deckcraft_mod
 }
 
 fn text_tab(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
-    use deckcraft_model::text::{Anchor, AutoFit};
+    use oryn_deck_model::text::{Anchor, AutoFit};
     Section::fixed(Word::plain(tl!("Text Fill"))).id_salt("text-fill").show(ui, |ui, _| {
         color_row(app, ui, &format!("shape:{}:text-fill", sh.id.0), "Color", None, |app, pick| {
             if let Some(color) = pick {
@@ -608,7 +608,7 @@ fn picture_adjustment(shape: &Shape, key: &str) -> Option<f64> {
 }
 
 /// The transparency (0–1) of a shape's first text run as stored on it.
-pub(crate) fn text_transparency_of(sh: &deckcraft_model::Shape) -> f64 {
+pub(crate) fn text_transparency_of(sh: &oryn_deck_model::Shape) -> f64 {
     let run = sh.text.as_ref().and_then(|t| t.paragraphs.iter().flat_map(|p| p.runs.iter()).next());
     match run.and_then(|r| r.props.fill.as_ref()) {
         Some(Fill::Solid { color }) => 1.0 - color.alpha(),
@@ -618,7 +618,7 @@ pub(crate) fn text_transparency_of(sh: &deckcraft_model::Shape) -> f64 {
 }
 
 /// Edits the selected text's transparency without a draft shared across shapes.
-pub(crate) fn text_transparency_slider(app: &mut SlideApp, ui: &mut Ui, sh: &deckcraft_model::Shape) {
+pub(crate) fn text_transparency_slider(app: &mut SlideApp, ui: &mut Ui, sh: &oryn_deck_model::Shape) {
     if let Some(value) = slider(ui, "Transparency", text_transparency_of(sh) * 100.0, 0.0..=100.0, UnitKind::Percent, TRANSPARENCY_DECIMALS) {
         run(app, "format.textTransparency", json!({"value": value / 100.0}));
     }

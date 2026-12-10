@@ -11,8 +11,8 @@ use crate::SlideApp;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// What Help > Check for Updates… answers in Nightly, which ArtCraft Launcher updates.
-pub(crate) const NIGHTLY_UPDATES: &str = "DeckCraft Nightly is updated by ArtCraft Launcher";
+/// What Help > Check for Updates… answers in Nightly, which Oryn Launcher updates.
+pub(crate) const NIGHTLY_UPDATES: &str = "Oryn Deck Nightly is updated by Oryn Launcher";
 
 pub(crate) struct Runtime {
     updater: Updater,
@@ -144,7 +144,7 @@ mod tests {
     /// Nightly's launcher owns updates, so stable services stay idle through every entry point.
     #[test]
     fn a_nightly_launch_never_starts_the_stable_updater() {
-        let mut h = crate::test_harness::harness(deckcraft_engine::Session::new(), crate::Services::default());
+        let mut h = crate::test_harness::harness(oryn_deck_engine::Session::new(), crate::Services::default());
         let ctx = h.ctx.clone();
         let app = h.state_mut();
         assert!(app.updates_rt.stable_services, "the test binary is a stable launch");

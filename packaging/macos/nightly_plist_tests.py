@@ -41,10 +41,10 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.deckcraft.nightly")
-        self.assertEqual(rendered["CFBundleExecutable"], "DeckCraft")
-        self.assertEqual(rendered["DeckCraftVersion"], VERSION)
-        self.assertEqual(rendered["DeckCraftBuildCommit"], COMMIT)
+        self.assertEqual(rendered["CFBundleIdentifier"], "com.orynapps.oryn-deck.nightly")
+        self.assertEqual(rendered["CFBundleExecutable"], "Oryn Deck")
+        self.assertEqual(rendered["Oryn DeckVersion"], VERSION)
+        self.assertEqual(rendered["Oryn DeckBuildCommit"], COMMIT)
         self.assertTrue(VERSION.startswith(rendered["CFBundleVersion"] + "-nightly."))
         for key in ("LSMinimumSystemVersion", "LSApplicationCategoryType", "NSHighResolutionCapable", "NSHumanReadableCopyright", "CFBundlePackageType"):
             self.assertEqual(rendered[key], stable[key])
@@ -69,8 +69,8 @@ class NightlyMetadata(unittest.TestCase):
         with mock.patch.object(sys, "argv", argv):
             runpy.run_path(str(helper), run_name="__main__")
         result = plistlib.loads(self.output.read_bytes())
-        self.assertEqual(result["DeckCraftVersion"], VERSION)
-        self.assertEqual(result["DeckCraftBuildCommit"], COMMIT)
+        self.assertEqual(result["Oryn DeckVersion"], VERSION)
+        self.assertEqual(result["Oryn DeckBuildCommit"], COMMIT)
         self.assertEqual(self.template.read_bytes(), self.original)
 
     def test_template_alias_or_nonfile_refuses_before_output(self):
@@ -195,7 +195,7 @@ class NightlyMetadata(unittest.TestCase):
             with mock.patch.object(POLICY.OwnedBuildRoot, "_parent", swap_after_parent_open):
                 POLICY.write_plist(self.template, destination, VERSION, COMMIT)
             self.assertFalse((Path(external) / "Info.plist").exists())
-            self.assertEqual(plistlib.loads((retained / "Info.plist").read_bytes())["DeckCraftVersion"], VERSION)
+            self.assertEqual(plistlib.loads((retained / "Info.plist").read_bytes())["Oryn DeckVersion"], VERSION)
 
 
 if __name__ == "__main__":

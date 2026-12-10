@@ -11,7 +11,7 @@ pub struct Platform {
     /// The operating system file intake.
     pub intake: Option<craft::platform::open::FileIntake>,
     /// The platform audio output.
-    pub audio_out: Option<Box<dyn deckcraft_media::AudioOut>>,
+    pub audio_out: Option<Box<dyn oryn_deck_media::AudioOut>>,
     /// The automation control channel.
     pub control: Option<craft::automation::control::ControlChannel>,
     /// The platform window frame policy.

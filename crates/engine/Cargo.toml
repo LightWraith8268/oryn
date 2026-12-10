@@ -1,9 +1,9 @@
 [package]
-name = "deckcraft-engine"
+name = "oryn-deck-engine"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "DeckCraft engine: sessions, undo history, selection, the command registry every frontend dispatches through, and pointer tools"
+description = "Oryn Deck engine: sessions, undo history, selection, the command registry every frontend dispatches through, and pointer tools"
 
 [lints]
 workspace = true
@@ -12,17 +12,17 @@ workspace = true
 craft-mime = { workspace = true }
 # Tells EMF from WMF when a picture is inserted (#2392).
 craft-metafile = { workspace = true }
-deckcraft-geom = { workspace = true }
-deckcraft-color = { workspace = true }
-deckcraft-model = { workspace = true }
-deckcraft-fonts = { workspace = true }
-deckcraft-text = { workspace = true }
-deckcraft-render = { workspace = true }
-deckcraft-pdf = { workspace = true }
-deckcraft-format = { workspace = true }
-deckcraft-pptx = { workspace = true }
-deckcraft-ppt = { workspace = true }
-deckcraft-media = { workspace = true }
+oryn-deck-geom = { workspace = true }
+oryn-deck-color = { workspace = true }
+oryn-deck-model = { workspace = true }
+oryn-deck-fonts = { workspace = true }
+oryn-deck-text = { workspace = true }
+oryn-deck-render = { workspace = true }
+oryn-deck-pdf = { workspace = true }
+oryn-deck-format = { workspace = true }
+oryn-deck-pptx = { workspace = true }
+oryn-deck-ppt = { workspace = true }
+oryn-deck-media = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 i_overlay = { workspace = true }
@@ -33,7 +33,7 @@ chrono = { workspace = true }
 unicode-properties = { workspace = true }
 
 [dev-dependencies]
-deckcraft-anim = { workspace = true }
+oryn-deck-anim = { workspace = true }
 memory-stats = "1.2.0"
 zip = { workspace = true }
 craft-metafile = { workspace = true, features = ["write"] }

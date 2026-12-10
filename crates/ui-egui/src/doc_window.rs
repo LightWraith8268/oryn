@@ -14,7 +14,7 @@ use craft::ui::list::ThumbAspect;
 use craft::ui::primitives::Revision;
 use craft::ui::shell::{ViewportWindow, ViewportWindowKind};
 use craft::ui::style::{SurfaceKind, TypeRole};
-use deckcraft_render::RenderOpts;
+use oryn_deck_render::RenderOpts;
 use serde_json::{Value, json};
 
 use crate::SlideApp;
@@ -96,7 +96,7 @@ pub fn show(app: &mut SlideApp, ui: &mut egui::Ui) {
     let shown = ViewportWindow::new(title.clone())
         .kind(ViewportWindowKind::App)
         .overlay(|overlay| overlay.size(egui::vec2(960.0, 640.0)).min_size(egui::vec2(480.0, 360.0)))
-        .remember(SaveKey::new("deckcraft_ui_egui.doc_window"))
+        .remember(SaveKey::new("oryn_deck_ui_egui.doc_window"))
         .show(ui, |ui, _| {
             if let Some(w) = app.doc_window.as_mut() {
                 w.viewport = Some(ui.ctx().viewport_id());
@@ -140,7 +140,7 @@ pub fn show(app: &mut SlideApp, ui: &mut egui::Ui) {
     }
 }
 
-fn pixel_size(doc: &deckcraft_model::Presentation, width_pts: f32) -> (u32, u32) {
+fn pixel_size(doc: &oryn_deck_model::Presentation, width_pts: f32) -> (u32, u32) {
     let w = (width_pts.round() as u32).clamp(64, 1400);
     let aspect = doc.slide_size.height / doc.slide_size.width.max(1.0);
     let h = ((w as f64) * aspect).round().clamp(1.0, 1400.0) as u32;
@@ -150,9 +150,9 @@ fn pixel_size(doc: &deckcraft_model::Presentation, width_pts: f32) -> (u32, u32)
 /// The image inputs used to invalidate the framework's stored picture.
 type TexKey = (u64, u64, usize, u32, u32, bool);
 
-fn slide_image(doc: &deckcraft_model::Presentation, key: TexKey) -> egui::ColorImage {
+fn slide_image(doc: &oryn_deck_model::Presentation, key: TexKey) -> egui::ColorImage {
     let (_, _, slide, w, h, grayscale) = key;
-    let img = deckcraft_render::render_slide(
+    let img = oryn_deck_render::render_slide(
         doc,
         slide,
         &RenderOpts { scale: w as f64 / doc.slide_size.width.max(1.0), size: Some((w, h)), edit: true, threads: 0, ..Default::default() },

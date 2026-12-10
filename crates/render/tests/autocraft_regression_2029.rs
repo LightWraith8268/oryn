@@ -1,7 +1,7 @@
-use deckcraft_model::chart::ChartType;
-use deckcraft_model::style::Line;
-use deckcraft_model::{Chart, ColorRef, Presentation, Rgba, Shape, ShapeId, ShapeKind, Xfrm};
-use deckcraft_render::{RenderOpts, render_slide};
+use oryn_deck_model::chart::ChartType;
+use oryn_deck_model::style::Line;
+use oryn_deck_model::{Chart, ColorRef, Presentation, Rgba, Shape, ShapeId, ShapeKind, Xfrm};
+use oryn_deck_render::{RenderOpts, render_slide};
 
 /// Rows and columns of the pixels matching `want` in the legend's key column, right of the plot.
 fn key_extent(kind: ChartType, want: &dyn Fn([u8; 4]) -> bool) -> (usize, usize) {

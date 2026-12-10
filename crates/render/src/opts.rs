@@ -35,8 +35,8 @@ impl Default for ShapeState {
     }
 }
 
-impl From<deckcraft_anim::AnimState> for ShapeState {
-    fn from(state: deckcraft_anim::AnimState) -> Self {
+impl From<oryn_deck_anim::AnimState> for ShapeState {
+    fn from(state: oryn_deck_anim::AnimState) -> Self {
         ShapeState {
             visible: state.visible,
             opacity: state.opacity,
@@ -67,8 +67,8 @@ impl Default for ParaState {
     }
 }
 
-impl From<deckcraft_anim::AnimState> for ParaState {
-    fn from(state: deckcraft_anim::AnimState) -> Self {
+impl From<oryn_deck_anim::AnimState> for ParaState {
+    fn from(state: oryn_deck_anim::AnimState) -> Self {
         ParaState {
             visible: state.visible,
             opacity: state.opacity,

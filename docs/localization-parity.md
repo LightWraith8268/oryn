@@ -2,7 +2,7 @@
 
 > **Last reviewed:** 2026-10-14 · **Last updated:** 2026-11-15 · **Change:** minor (accessible names, field labels and the catalog check follow up #1488, #2142; previous: major, interface catalogs from craft-i18n, language setting, German; previous: minor, Review › Language offers Serbian in Cyrillic and Latin, each with its own dictionary; previous: minor, opt-in native LXGW WenKai Lite fallback and interface CJK tests; local implementation only, managed validation pending; previous: minor, IME composition underlined in table cells; previous: minor, IME composition and CJK interface text, #101; previous: major, created) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
 
-DeckCraft's interface is shown in English or German. Strings stay English literals in the code and
+Oryn Deck's interface is shown in English or German. Strings stay English literals in the code and
 are looked up in the shared [craft-i18n](https://github.com/storytold/craft-i18n) catalogs when the
 UI is drawn (`tl!`, `crates/ui-egui/src/i18n.rs`); `build.rs` embeds them from `CRAFT_I18N_DIR` at
 the commit in `craft-i18n.rev`, and a build without it is English only. The interface follows the
@@ -10,7 +10,7 @@ system language (#15), or Preferences › Interface language and `app.language` 
 `de`). Command ids, engine labels returned to scripts, the control channel, the CLI and MCP stay
 English. Still English: slide placeholder prompts (drawn by the renderer), status messages from the
 engine, the native macOS menu bar and some dialog choice lists. Other requests: #30 and PR #34
-(Ukrainian) and the language PRs listed in storytold/craft-i18n#48, which can now land as
+(Ukrainian) and the language PRs listed in oryn-apps/craft-i18n#48, which can now land as
 catalog-only PRs there. Dimension score: **~15% ready** (estimated: English complete, German
 mostly, slide-text script
 support partly there), **45–80 h** to parity plus native-speaker review.
@@ -41,7 +41,7 @@ support partly there), **45–80 h** to parity plus native-speaker review.
 | Portuguese | pt | 0 (0%) | no | full (Latin) | no | none | yes (pt-BR, pt-PT) | 3–5 |
 | Indonesian | id | 0 (0%) | no | full (Latin) | no | none | yes | 3–5 |
 | Japanese | ja | 0 (0%) | no | renders with system or craft-fonts Japanese faces; IME composition (#101); vertical text is rotated, not laid out vertically | no | none | yes | 4–7 |
-| German | de | ~840 rows (654 DeckCraft, 185 shared): ribbon, menus, palette, status bar, File tab, dialogs, panes | partly / yes / no help | full (Latin) | no | **partial** | yes | 1–3 |
+| German | de | ~840 rows (654 Oryn Deck, 185 shared): ribbon, menus, palette, status bar, File tab, dialogs, panes | partly / yes / no help | full (Latin) | no | **partial** | yes | 1–3 |
 | Korean | ko | 0 (0%) | no | system Hangul fonts, in the interface too; IME composition (#101) | no | none | yes | 4–7 |
 | Vietnamese | vi | 0 (0%) | no | stacked diacritics through HarfRust | no | none | **no** (Windows only) | 3–5 |
 
@@ -51,7 +51,7 @@ Polish, Russian, Slovak, Swedish, Thai, Turkish and Traditional Chinese.
 
 Per-language hours assume the infrastructure exists, which it now does: the craft-i18n runtime
 (lookup, fallback, plurals, locale matching), a language setting that follows the system (#15) and a
-test that the embedded catalogs parse cleanly. Adding a language is a `locales/<code>/deckcraft.tsv`
+test that the embedded catalogs parse cleanly. Adding a language is a `locales/<code>/oryn-deck.tsv`
 in craft-i18n plus its code in `LANGUAGES`. Still to do once: an app-side report of source texts
 without a translation (craft-i18n `docs/integration.md`). IME composition landed with #101 (slide text, table cells, notes and text fields;
 one undo step per composition, underlined in place); the hours that included it are kept until
@@ -60,7 +60,7 @@ the next re-measure.
 ## Proofing languages
 
 PowerPoint checks spelling in dozens of languages and lets each run carry a proofing language.
-DeckCraft keeps `a:rPr/@lang` on round trip and checks each run in its own language against the
+Oryn Deck keeps `a:rPr/@lang` on round trip and checks each run in its own language against the
 Hunspell dictionaries installed on the system (`crates/engine/src/spell.rs`), falling back to a
 built-in list of common English misspellings when there is none (`review.spelling`); see
 [gaps.md](gaps.md#proofing-spelling-thesaurus-autocorrect).

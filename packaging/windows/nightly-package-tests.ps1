@@ -2,9 +2,9 @@ param([Parameter(Mandatory=$true)][string] $FixtureRoot)
 . (Join-Path $PSScriptRoot 'nightly.ps1') -FunctionsOnly
 function Assert([bool] $Value, [string] $Message) { if (-not $Value) { throw $Message } }
 $spec = Get-NightlyArchiveSpec '0.23.1-nightly.20261120.17.1.gabcdef012345' 'x64'
-Assert ($spec.Archive -eq 'deckcraft-0.23.1-nightly.20261120.17.1.gabcdef012345-windows-x86_64-nightly.zip') 'wrong nightly artifact name'
-Assert ($spec.Executables.Count -eq 1 -and $spec.Executables[0] -eq 'deckcraft.exe') 'nightly must not ship the unqualified CLI'
-Assert ($spec.AppId -eq 'ai.storyteller.deckcraft.nightly-v1') 'nightly identity is not distinct'
+Assert ($spec.Archive -eq 'oryn-deck-0.23.1-nightly.20261120.17.1.gabcdef012345-windows-x86_64-nightly.zip') 'wrong nightly artifact name'
+Assert ($spec.Executables.Count -eq 1 -and $spec.Executables[0] -eq 'oryn-deck.exe') 'nightly must not ship the unqualified CLI'
+Assert ($spec.AppId -eq 'com.orynapps.oryn-deck.nightly-v1') 'nightly identity is not distinct'
 foreach ($arch in @('x86', 'arm64')) {
   $refused = $false
   try { Get-NightlyArchiveSpec '0.23.1' $arch | Out-Null } catch { $refused = $true }
@@ -15,8 +15,8 @@ foreach ($bad in @('', '0.23.1', '../other', '0.23.1/elsewhere')) {
   try { Get-NightlyArchiveSpec $bad 'x64' | Out-Null } catch { $refused = $true }
   Assert $refused 'unsafe artifact version was accepted'
 }
-Assert-NightlyFlavor 'DeckCraft Nightly' 'DeckCraft 0.23.1-nightly.20261120.17.1.gabcdef012345 (nightly-v1)' '0.23.1-nightly.20261120.17.1.gabcdef012345'
-foreach ($pair in @(@('DeckCraft', 'DeckCraft 0.23.1 (nightly-v1)'), @('DeckCraft Nightly', 'DeckCraft 0.23.1'))) {
+Assert-NightlyFlavor 'Oryn Deck Nightly' 'Oryn Deck 0.23.1-nightly.20261120.17.1.gabcdef012345 (nightly-v1)' '0.23.1-nightly.20261120.17.1.gabcdef012345'
+foreach ($pair in @(@('Oryn Deck', 'Oryn Deck 0.23.1 (nightly-v1)'), @('Oryn Deck Nightly', 'Oryn Deck 0.23.1'))) {
   $refused = $false
   try { Assert-NightlyFlavor $pair[0] $pair[1] '0.23.1-nightly.20261120.17.1.gabcdef012345' } catch { $refused = $true }
   Assert $refused 'stable or mismatched build flavor was accepted'
@@ -32,7 +32,7 @@ $cases = @(
   @('missing date', $good, $sha, '', $sha, ''),
   @('date differs from version', $good, $sha, '2026-11-21', $sha, ''),
   @('other commit checked out', $good, $sha, '2026-11-20', ('0' * 40), ''),
-  @('dirty tree', $good, $sha, '2026-11-20', $sha, ' M apps/deckcraft/src/main.rs')
+  @('dirty tree', $good, $sha, '2026-11-20', $sha, ' M apps/oryn-deck/src/main.rs')
 )
 foreach ($case in $cases) {
   $refused = $false
@@ -63,7 +63,7 @@ try {
   try {
     $names = @($archive.Entries | ForEach-Object { $_.FullName })
     foreach ($name in @($rootNames) + @('OFL-ExampleFamily.txt')) { Assert ($name -in $names) "missing archived notice $name" }
-    foreach ($forbidden in @('portable.txt', 'deckcraft-cli.exe')) { Assert ($forbidden -notin $names) "unexpected payload $forbidden" }
+    foreach ($forbidden in @('portable.txt', 'oryn-deck-cli.exe')) { Assert ($forbidden -notin $names) "unexpected payload $forbidden" }
     $entry = $archive.GetEntry('OFL-ExampleFamily.txt')
     $reader = [IO.StreamReader]::new($entry.Open())
     try { Assert ($reader.ReadToEnd().Contains('font-notice-example')) 'wrong font license bytes in ZIP' } finally { $reader.Dispose() }

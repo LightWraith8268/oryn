@@ -1,13 +1,13 @@
-//! Slide Show: full-screen playback with transitions and animations (`deckcraft-anim`),
+//! Slide Show: full-screen playback with transitions and animations (`oryn-deck-anim`),
 //! keyboard/mouse navigation, pen, black/white screens, See All Slides, zoom, presenter view
 //! and rehearsed timings.
 
 use craft::behavior::canvas::zoom as view_zoom;
 use craft::behavior::kurbo::{Point, Size};
-use deckcraft_anim::{Click, HitShape, Layer, LinkJump, ShowAction, ShowState, Source, StepStamp, Timeline, TriggerPlay};
-use deckcraft_model::text::Hyperlink;
-use deckcraft_model::{Presentation, ShapeId};
-use deckcraft_render::{ParaState, PlacedLink, PlacedShape, RenderOpts, ShapeState};
+use oryn_deck_anim::{Click, HitShape, Layer, LinkJump, ShowAction, ShowState, Source, StepStamp, Timeline, TriggerPlay};
+use oryn_deck_model::text::Hyperlink;
+use oryn_deck_model::{Presentation, ShapeId};
+use oryn_deck_render::{ParaState, PlacedLink, PlacedShape, RenderOpts, ShapeState};
 use egui::{Color32, Mesh, Rect, Ui, pos2, vec2};
 use serde_json::json;
 

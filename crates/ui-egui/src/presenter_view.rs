@@ -15,7 +15,7 @@ use craft::ui::primitives::{CachedTexture, PaintShape, StrokeWidth, TextRun};
 use craft::ui::runtime::commands::{CommandScope, CommandSet as _, CommandState, Commands as _};
 use craft::ui::runtime::keys::{Intent, with_window_intents};
 use craft::ui::style::{DataColor, SurfaceKind, TypeRole};
-use deckcraft_model::text::TextBody;
+use oryn_deck_model::text::TextBody;
 
 /// The command scope installed by each presenter window, including a browser popup.
 pub const SHOW_SCOPE: CommandScope = ShowCommands::SCOPE;

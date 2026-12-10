@@ -2,7 +2,7 @@
 
 use craft::behavior::PartKey;
 use craft::ui::runtime::inspect;
-use deckcraft_engine::Session;
+use oryn_deck_engine::Session;
 use egui::{Pos2, accesskit::Role};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
