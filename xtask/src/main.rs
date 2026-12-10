@@ -9,6 +9,7 @@ mod ico;
 mod layers;
 mod parity;
 mod pdf_deps;
+mod scripts;
 mod stats;
 mod version;
 
@@ -22,9 +23,11 @@ commands:
   assets          check that every icon/image/font/asset is attributed in ATTRIBUTION.md
   pdf-deps        verify pinned writer sources and the production feature boundary
   layers          enforce the crate dependency layering (plan/architecture.md §3)
+  scripts         check that every shell and Python script parses
   wasm            cargo check --target wasm32-unknown-unknown for the wasm-safe crates (one call)
   test            workspace tests (cargo nextest when installed, else cargo test), then doctests
-  ci              fmt --check, pdf-deps, clippy -D warnings, test, doctest, assets, layers, wasm
+  ci              fmt --check, pdf-deps, clippy -D warnings, test, doctest, assets, scripts,
+                  layers, wasm
                   (stops at first failure)
   stats [--exact] count tests and lines per crate (--exact: ask the test harness via `-- --list`)
   bench [--save] [DECK...]
@@ -40,6 +43,7 @@ fn main() -> ExitCode {
     let rest: Vec<&str> = args.iter().skip(1).map(String::as_str).collect();
     let result = match args.first().map(String::as_str) {
         Some("assets") => assets::run(&root()),
+        Some("scripts") => scripts::run(&root()),
         Some("layers") => cmd_layers(),
         Some("pdf-deps") => pdf_deps::run(&root()),
         Some("wasm") => cmd_wasm(),
@@ -209,6 +213,7 @@ fn cmd_ci() -> Result<(), String> {
         ("test", Box::new(cmd_test)),
         ("doctest", Box::new(cmd_doctest)),
         ("assets", Box::new(|| assets::run(&root()))),
+        ("scripts", Box::new(|| scripts::run(&root()))),
         ("layers", Box::new(cmd_layers)),
         ("wasm", Box::new(cmd_wasm)),
     ];

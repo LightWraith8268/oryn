@@ -654,6 +654,28 @@ mod tests {
         assert_eq!(mac, linux, "macOS and Linux offer different file types");
     }
 
+    /// The desktop entry's window class has to be the id the window itself sets, or the launcher
+    /// and the running window are two different things to the shell: the taskbar grows a second,
+    /// generic entry and a pinned icon never lights up when the application is running.
+    ///
+    /// Nothing connected these two before. The nightly Flatpak's own id was wrong from the import
+    /// until tonight for want of a check of this shape, and the two ids here are deliberately
+    /// different words — the bundle is `.nightly`, the window is `.nightly-v1`, because a window
+    /// class cannot change without breaking the taskbar entries people have pinned.
+    #[test]
+    fn the_desktop_entry_names_the_window_class_the_window_sets() {
+        use oryn_deck_ui_egui::os_window::{LaunchIdentity, id_for};
+
+        let desktop = include_str!("../../../packaging/linux/com.orynapps.oryn-deck.desktop");
+        let declared = desktop.lines().find_map(|l| l.strip_prefix("StartupWMClass=")).expect("the desktop entry sets StartupWMClass");
+        assert_eq!(declared, id_for(LaunchIdentity::Stable), "the launcher names a window that never appears");
+
+        // The nightly bundle rewrites that line as it stages the entry.
+        let flatpak = include_str!("../../../packaging/linux/flatpak-bundle.sh");
+        let nightly = id_for(LaunchIdentity::NightlyV1);
+        assert!(flatpak.contains(&format!("StartupWMClass={nightly}")), "the nightly launcher does not name the nightly window class {nightly}");
+    }
+
     /// #1114: a shortcut that names an MSI `<Icon>` shows a blank icon once an update deletes the
     /// cached copy of it, and a taskbar pin (a copy of the shortcut) is never repaired. Shortcuts
     /// take the icon embedded in `oryn-deck.exe`; only `ARPPRODUCTICON` uses the MSI `<Icon>`.

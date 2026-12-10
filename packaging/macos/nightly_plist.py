@@ -40,8 +40,8 @@ def render(template: bytes, version: str, commit: str) -> bytes:
         CFBundleIconFile="oryn-deck-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        Oryn DeckVersion=version,
-        Oryn DeckBuildCommit=commit,
+        OrynDeckVersion=version,
+        OrynDeckBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

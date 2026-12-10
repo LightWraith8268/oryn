@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | Three release pipelines were broken by the import and nothing noticed: the rebrand put a product name with a space in it inside a Python keyword argument, a shell `for` list and a .NET type name, so the macOS nightly and Windows packaging scripts did not parse. Fixed, and `cargo xtask ci` now parses every shell, Python and PowerShell file. |
 | 2026-12-10 | Oryn Deck owns its file format. The container crate is forked from craft-libs, so what the application saves carries its own media type instead of the one naming the product it was forked from; documents written by DeckCraft and SlideCraft still open. |
 | 2026-12-10 | The interface speaks its languages again. The rename moved the catalog file this build looks for, so every translation in every language had been silently failing to load since the import; the catalogs now ship in the repository with the product names rewritten. |
 | 2026-12-10 | `cargo xtask ci` green for the first time since the import: formatting, dependency layering, clippy, the whole test suite, doctests, asset attribution and the WebAssembly check, on Windows with craft-fonts supplied. |

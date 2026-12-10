@@ -24,9 +24,9 @@
   <string>@SHORT_VERSION@</string>
   <key>CFBundleVersion</key>
   <string>@SHORT_VERSION@</string>
-  <key>Oryn DeckVersion</key>
+  <key>OrynDeckVersion</key>
   <string>@VERSION@</string>
-  <key>Oryn DeckBuildCommit</key>
+  <key>OrynDeckBuildCommit</key>
   <string>@BUILD_SHA@</string>
   <key>CFBundleIconFile</key>
   <string>Oryn Deck</string>

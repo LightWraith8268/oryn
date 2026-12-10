@@ -103,8 +103,8 @@ if ((Get-Item -LiteralPath (Join-Path $Bin 'oryn-deck.exe')).VersionInfo.Product
 # oryn-deck.exe (#1114). -SkipBuild takes whatever binary is already there, which may come from a
 # build without ORYN_DECK_REQUIRE_WINRES=1 whose resource compilation failed: refuse an exe with no
 # icon instead of shipping shortcuts with a generic one. ExtractIconEx with index -1 counts them.
-Add-Type -Namespace Oryn Deck -Name Shell -MemberDefinition '[DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern uint ExtractIconEx(string file, int index, IntPtr[] large, IntPtr[] small, uint icons);'
-$Icons = [Oryn Deck.Shell]::ExtractIconEx((Join-Path $Bin 'oryn-deck.exe'), -1, $null, $null, 0)
+Add-Type -Namespace OrynDeck -Name Shell -MemberDefinition '[DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern uint ExtractIconEx(string file, int index, IntPtr[] large, IntPtr[] small, uint icons);'
+$Icons = [OrynDeck.Shell]::ExtractIconEx((Join-Path $Bin 'oryn-deck.exe'), -1, $null, $null, 0)
 if ($Icons -eq 0) { throw 'oryn-deck.exe has no embedded icon: rebuild it with ORYN_DECK_REQUIRE_WINRES=1 (omit -SkipBuild)' }
 Write-Output "ok oryn-deck.exe: $Icons embedded icon group(s)"
 $Stage = Join-Path $TargetDir "windows-package\$Arch"

@@ -23,6 +23,33 @@ Nothing else about the container changed: the golden package has the same
 seven entries, in the same order, with the same bytes apart from those two
 fields.
 
+## Fixed: three release pipelines had scripts that did not parse
+
+The rebrand replaced a product name with one that has a space in it. Inside a
+Python keyword argument that is a syntax error, so `nightly_plist.py` could not
+be imported at all; inside a shell `for` list it split one plist key into two
+that do not exist, and inside two `[[ ]]` comparisons it was a syntax error, so
+`nightly-lib.sh` could not be sourced. The whole macOS nightly pipeline would
+have failed at the first step.
+
+The Windows packaging script was broken the same way: `Add-Type -Namespace
+Oryn Deck` and `[Oryn Deck.Shell]::ExtractIconEx` put a space inside a .NET
+namespace, so `package.ps1` did not parse either. It is `OrynDeck` now.
+
+Neither file is compiled, and nothing in the gate read them, so this survived
+the import, a full green run and a release-readiness pass. `cargo xtask
+scripts` now parses every shell, Python and PowerShell file in the tree, and is
+part of `cargo xtask ci`. Each of the three was checked by putting its own
+defect back and watching the step fail on it.
+
+PowerShell is checked where `pwsh` is installed and reported as unchecked
+where it is not; bash and Python are required, because a build needs them
+anyway. The XML, plist, wxs and YAML files were checked by hand at the same
+time and all parse.
+
+The custom plist keys are `OrynDeckVersion` and `OrynDeckBuildCommit` now,
+with no space, and the comparisons against the executable name are quoted.
+
 ## Fixed: the nightly Flatpak claimed to be the stable application
 
 `flatpak-bundle.sh` builds the nightly bundle by rewriting the stable

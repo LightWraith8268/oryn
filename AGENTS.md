@@ -98,7 +98,11 @@ FreeBSD/web (WASM).
 - Checks for crates you changed: `cargo fmt --all --check`,
   `cargo clippy -p <crate> --all-targets -- -D warnings`,
   `cargo test -p <crate>`, `cargo xtask wasm`, `cargo xtask assets` when assets
-  change. `cargo xtask ci` = all of it plus layering, whole workspace.
+  change. `cargo xtask ci` = all of it plus layering, script parsing, whole workspace.
+- `cargo xtask scripts`: every `.sh`, `.py` and `.ps1` must parse. None is compiled, so a
+  broken one is found by whoever runs it, in a release. The import broke three — macOS
+  nightly (×2) and Windows packaging — by substituting a product name with a space in it
+  into an identifier, and nothing noticed.
 - `unsafe`: forbidden workspace-wide (`unsafe_code = "forbid"`).
 - Run: `cargo run --release -p oryn-deck -- --sample --control 7990`.
   Headless: `oryn-deck-cli render --sample --all --scale 1 out/`.
