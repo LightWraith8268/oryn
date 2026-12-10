@@ -12,7 +12,16 @@ Pinned upstream libraries (consumed, not forked into this tree):
 | Crate source | Revision |
 |---|---|
 | `storytold/craft-libs` | `82ae5969349f2f70175011e01983eea32e4ae905` |
-| `storytold/craft-i18n` | `bfed1eb8df6f6fa9afe6e1c6b4683e110fd9560d` |
+
+The translation catalogs are no longer consumed: they were copied into
+`i18n/locales` at the revision below, with the application's catalog renamed
+and the product names rewritten, because upstream spells its own product name
+in the rows and names the catalog file after its own application. The revision
+is kept so a later import can see what has changed since.
+
+| Copied in | Revision |
+|---|---|
+| `storytold/craft-i18n` → `i18n/locales` | `bfed1eb8df6f6fa9afe6e1c6b4683e110fd9560d` |
 
 ## Why `crates/<name>` paths never move
 

@@ -5,11 +5,15 @@
 //! English, so coverage can grow one entry at a time, and a missing translation never fails a
 //! build, a test or a release.
 //!
-//! The catalogs live in [oryn-apps/craft-i18n](https://github.com/storytold/craft-i18n)
-//! (`locales/<locale>/common.tsv` and `oryn-deck.tsv`), not in this repository. `build.rs` embeds
-//! them from `CRAFT_I18N_DIR` (CI and releases check out the SHA in `craft-i18n.rev`); without it
-//! the build is English only. Lookup, fallback (`de-at` → `de` → English, app rows over shared
-//! ones), plurals, language names and locale matching are the `craft-i18n` crate's (craft-libs).
+//! The catalogs live in this repository, at `i18n/locales/<locale>/common.tsv` and
+//! `oryn-deck.tsv`; `build.rs` embeds them, so a plain checkout is translated. They began as
+//! craft-i18n's, under its MIT OR Apache-2.0 licence, with the product names rewritten in both
+//! the English keys and the translations: upstream names its catalog file after its own
+//! application and spells its own name inside the rows, so reading them unchanged would put
+//! another company's product name into this interface in every language it has. `CRAFT_I18N_DIR`
+//! still overrides, for testing against a checkout of upstream's. Lookup, fallback (`de-at` →
+//! `de` → English, app rows over shared ones), plurals, language names and locale matching are
+//! the `craft-i18n` crate's (craft-libs).
 //!
 //! The `language` setting is `auto` by default: the UI follows the operating system's language
 //! (Windows display language, macOS preferred languages, `LANG`/`LC_*` elsewhere, the browser on
@@ -17,12 +21,11 @@
 //! `app.language` command pick one by hand.
 //!
 //! # Adding or changing a translation
-//! In craft-i18n: add rows to `locales/<locale>/oryn-deck.tsv` (its `docs/integration.md`); they
-//! show here once `craft-i18n.rev` moves to a commit that has them. A feature PR here adds the
-//! English only.
+//! Add or edit rows in `i18n/locales/<locale>/oryn-deck.tsv`. A row's key is the English string
+//! as the code spells it, so a key naming this application must say `Oryn Deck`.
 //!
 //! # Adding a language
-//! 1. craft-i18n gets `locales/<code>/oryn-deck.tsv` (its `common.tsv` already names the language).
+//! 1. Add `i18n/locales/<code>/oryn-deck.tsv` (its `common.tsv` already names the language).
 //! 2. Add its code to [`LANGUAGES`].
 //!
 //! The Preferences dropdown, `app.language` and the system-language match pick it up from there.

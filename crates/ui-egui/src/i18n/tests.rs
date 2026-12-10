@@ -207,6 +207,24 @@ fn embedded_catalogs_parse_cleanly() {
     }
 }
 
+/// The catalogs ship with the build, so the interface is translated out of a
+/// plain checkout. They were English only for a while after the fork without
+/// anything noticing: upstream names its catalog file after its own
+/// application, the rename moved the name this build looks for, and every
+/// other test here installs a fixture catalog rather than reading the shipped
+/// ones.
+///
+/// That the catalogs name no upstream product is the brand gate's job, not a
+/// test's: `oryn-rebrand scan` reads `i18n/locales` with the whole forbidden
+/// list, where a test could only repeat the few marks someone thought to type
+/// — and would trip the gate on its own literals for doing so.
+#[test]
+fn the_shipped_build_carries_its_translations() {
+    assert!(!CRAFT_I18N.is_empty(), "no catalog was embedded; the interface would be English only");
+    let german = Lang::from_code("de").expect("German is offered");
+    assert_ne!(tr(german, "Insert"), "Insert", "a word with a German translation came back in English");
+}
+
 /// Buttons that set their own accessible name (Insert › Date & Time, Design › Colors) keep the
 /// translated one, so a screen reader hears the interface language (#2142).
 #[test]

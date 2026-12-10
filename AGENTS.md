@@ -111,6 +111,10 @@ FreeBSD/web (WASM).
   panics on `✓`. Not bugs — a missing build input. Get it with
   `git clone --depth 1 https://github.com/storytold/craft-fonts.git ../craft-fonts`
   (MIT OR Apache-2.0, ~130 MB). CI clones it and sets both variables.
+- Translations: `i18n/locales/<locale>/{common,oryn-deck}.tsv`, in this repo, embedded
+  by `crates/ui-egui/build.rs`. Plain checkout = translated. From craft-i18n, product
+  names rewritten in keys and translations. `CRAFT_I18N_DIR` overrides for testing
+  against upstream's. A key is the English string as the code spells it.
 - Attribution: `ATTRIBUTION.md`, a row per asset file; `cargo xtask assets`
   checks it. Every asset our own work or licence-cleared, provenance recorded
   in the same change.

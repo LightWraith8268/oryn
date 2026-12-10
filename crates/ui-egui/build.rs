@@ -8,11 +8,12 @@
 //!
 //! A missing or malformed file gives empty tables (or no names) and a warning.
 //!
-//! - `CRAFT_I18N_DIR`, a craft-i18n checkout (oryn-apps/craft-i18n, at the SHA in
-//!   `craft-i18n.rev`): `craft_i18n.rs` holds `CRAFT_I18N`, one (locale, shared catalog, Oryn Deck
-//!   catalog) entry per locale that has a `oryn-deck.tsv`. Unset, or not a checkout (a warning),
-//!   it is empty and the interface is English only; with `CRAFT_I18N_REQUIRED=1` (releases) that
-//!   is an error instead. Recipe: craft-i18n's `docs/integration.md`.
+//! - The catalogs in `i18n/locales`: `craft_i18n.rs` holds `CRAFT_I18N`, one (locale, shared
+//!   catalog, Oryn Deck catalog) entry per locale that has an `oryn-deck.tsv`. They ship with the
+//!   repository, so a plain checkout is translated. `CRAFT_I18N_DIR` overrides the directory, for
+//!   testing against a checkout of upstream's craft-i18n (the SHA ours came from is in
+//!   `craft-i18n.rev`); if that directory is not a checkout the tables are empty with a warning,
+//!   and the interface is English only, which `CRAFT_I18N_REQUIRED=1` (releases) makes an error.
 
 use std::fmt::Write as _;
 
@@ -74,23 +75,32 @@ fn craft_i18n() -> String {
     println!("cargo::rerun-if-env-changed=CRAFT_I18N_DIR");
     println!("cargo::rerun-if-env-changed=CRAFT_I18N_REQUIRED");
     let required = std::env::var("CRAFT_I18N_REQUIRED").is_ok_and(|v| v.trim() == "1");
-    let entries = match std::env::var_os("CRAFT_I18N_DIR").filter(|d| !d.is_empty()) {
-        // Not canonicalized: on Windows that gives `\\?\C:\…`, which `include_str!` can't read.
-        Some(dir) => match locales(&std::path::PathBuf::from(dir).join("locales")) {
-            Ok(entries) => entries,
-            Err(e) => {
-                let level = if required { "error" } else { "warning" };
-                println!("cargo::{level}=CRAFT_I18N_DIR: {e}; the interface is English only");
+    // The catalogs live in this repository, under `i18n/locales`. They started
+    // as craft-i18n's, under its MIT OR Apache-2.0 licence, with the product
+    // names rewritten: upstream names its catalog after its own application and
+    // spells its own name inside the rows, so reading them unchanged would put
+    // another company's product name into this interface in every language it
+    // has been translated into. `CRAFT_I18N_DIR` still overrides, for anyone
+    // testing against a checkout of upstream's.
+    let vendored = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../i18n");
+    let entries =
+        match std::env::var_os("CRAFT_I18N_DIR").filter(|d| !d.is_empty()).or_else(|| vendored.is_dir().then(|| vendored.clone().into_os_string())) {
+            // Not canonicalized: on Windows that gives `\\?\C:\…`, which `include_str!` can't read.
+            Some(dir) => match locales(&std::path::PathBuf::from(dir).join("locales")) {
+                Ok(entries) => entries,
+                Err(e) => {
+                    let level = if required { "error" } else { "warning" };
+                    println!("cargo::{level}=CRAFT_I18N_DIR: {e}; the interface is English only");
+                    Vec::new()
+                }
+            },
+            None => {
+                if required {
+                    println!("cargo::error=CRAFT_I18N_REQUIRED=1 but CRAFT_I18N_DIR is unset: a release must embed the translations");
+                }
                 Vec::new()
             }
-        },
-        None => {
-            if required {
-                println!("cargo::error=CRAFT_I18N_REQUIRED=1 but CRAFT_I18N_DIR is unset: a release must embed the translations");
-            }
-            Vec::new()
-        }
-    };
+        };
     let mut o = String::from("/// (locale, shared catalog, Oryn Deck's catalog), one entry per locale; `\"\"` for a missing file.\n");
     o.push_str("pub static CRAFT_I18N: &craft_i18n::Embedded = &[\n");
     for (code, shared, app) in entries {

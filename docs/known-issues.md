@@ -88,6 +88,14 @@ for upstream's names turns up twenty, none of them from this repository:
   AI agents" — guidance shown to our users, naming a product we do not ship
   and that they will not have installed.
 
+**A consequence of the fix next door.** The translation catalogs now live in
+`i18n/locales`, with the product names rewritten. A catalog row's key is the
+English string as the code spells it, so the rows whose English comes from
+craft-libs — the agent panel's among them — no longer match, and those strings
+fall back to English. They were not translated before the fork either, since
+nothing read the catalogs at all under the renamed file; forking craft-libs is
+what makes them translatable, and the same work removes the names above.
+
 **Deliberately left alone:** the XML namespaces `urn:deckcraft:theme:...`,
 `deckcraft-comment:` and `deckcraft-table-style:`, which appear in the
 extension parts of PPTX files. Those are interoperability identifiers, like

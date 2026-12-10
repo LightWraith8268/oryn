@@ -26,6 +26,10 @@ original files. The changes include, and are not limited to:
   - all ArtCraft brand assets removed;
   - crate names carrying an upstream product name renamed;
   - project tooling, packaging and continuous integration replaced;
+  - the interface translation catalogs vendored into i18n/locales from
+    craft-i18n, the application's catalog renamed from deckcraft.tsv to
+    oryn-deck.tsv, and the product names rewritten in both the English
+    keys and the translations, in 54 languages;
   - the combined work relicensed under the GNU licenses named above.
 
 See docs/upstream.md for the upstream remotes and the exact pinned revisions
