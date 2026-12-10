@@ -626,3 +626,34 @@ selectable and searchable rather than a picture of text.
 Not re-scored. Whether the row is Done now turns on whether printing through
 the system PDF viewer is parity with a print dialogue, which is the same
 judgement flagged above, and it is the owner's.
+
+## Macro decks open; saving silently dropped their macros
+
+`docs/gaps.md` says macro-enabled decks "can't be opened even to view". That is
+wrong, and the evidence beside it does not support it: it points at
+`export_as`, which is about saving. Opening is decided by sniffing the package,
+not by its extension, so a `.pptm` has always opened.
+
+What actually happened was worse and quieter. A macro deck opened with no
+remark, and saving wrote a package with no VBA part. Edit a macro deck, save
+over it, and the macros were gone with nothing said at any point.
+
+Now `oryn_deck_pptx::has_macros` answers the question — a VBA part, or a
+macro-enabled content type in `[Content_Types].xml` — and opening such a file
+says: *This presentation contains macros. Oryn Deck doesn't run them, and they
+are left out of anything it saves.*
+
+Saying it needed a channel that did not exist. Everything the opener had to
+report was damage, and reporting damage renames the document "(Repaired)".
+A macro deck is not damaged, so `Damage` gained `notes`, which say something
+about a file that opened whole and never rename it. `lost_something` is the
+distinction, and a test holds the line: opening a macro deck leaves a notice
+and does not make it a repaired copy.
+
+Still open, and bigger than this change: that notice is English, in the engine,
+like every other message on this path, and the house rule is that user-facing
+text goes through the translation system with English as the key. The engine
+crate has no access to it, and the interface shows what the engine hands it
+verbatim (`files.rs:560`). Fixing it means deciding where such messages are
+built, which is a design question rather than a cleanup, and it affects every
+message the opener produces, not only this one.

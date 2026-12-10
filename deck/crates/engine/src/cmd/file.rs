@@ -141,11 +141,19 @@ pub struct Damage {
     pub slides: Vec<String>,
     /// Content a `.pptx` had that was cut to fit a limit; the file still opened.
     pub warnings: Vec<String>,
+    /// Something worth saying about a file that opened whole. Unlike the fields above, a note is
+    /// not damage: it does not make the document a repaired copy.
+    pub notes: Vec<String>,
 }
 
 impl Damage {
     pub fn is_empty(&self) -> bool {
-        self.media.is_empty() && self.slides.is_empty() && self.warnings.is_empty()
+        self.media.is_empty() && self.slides.is_empty() && self.warnings.is_empty() && self.notes.is_empty()
+    }
+
+    /// Did the file lose something by being opened? A note on its own did not.
+    fn lost_something(&self) -> bool {
+        !self.media.is_empty() || !self.slides.is_empty() || !self.warnings.is_empty()
     }
 }
 
@@ -155,16 +163,22 @@ pub fn open_checked(name: &str, bytes: &[u8]) -> Result<(Presentation, Damage)> 
         let (p, media) = oryn_deck_format::load_checked(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
         return Ok((p, Damage { media, ..Default::default() }));
     }
-    open_other(name, bytes).map(|(p, slides, warnings)| (p, Damage { slides, warnings, ..Default::default() }))
+    open_other(name, bytes)
 }
 
-fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Vec<String>, Vec<String>)> {
+fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Damage)> {
     if oryn_deck_pptx::sniff(bytes) {
         let (mut p, lost_slides, warnings) = oryn_deck_pptx::import_report(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
         oryn_deck_format::repair(&mut p);
         probe_clips(&mut p);
-        return Ok((p, lost_slides, warnings));
+        let notes = if oryn_deck_pptx::has_macros(bytes) {
+            vec!["This presentation contains macros. Oryn Deck doesn't run them, and they are left out of anything it saves.".to_string()]
+        } else {
+            Vec::new()
+        };
+        return Ok((p, Damage { slides: lost_slides, warnings, notes, ..Default::default() }));
     }
+
     if oryn_deck_pptx::is_encrypted(bytes) {
         return Err(EngineError::Other(format!("{name} is password-protected. Oryn Deck can't open password-protected presentations yet.")));
     }
@@ -176,7 +190,7 @@ fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Vec<String>, Ve
             other => EngineError::Other(format!("{name}: {other}")),
         })?;
         oryn_deck_format::repair(&mut p);
-        return Ok((p, lost, vec![]));
+        return Ok((p, Damage { slides: lost, ..Default::default() }));
     }
     let lower = name.to_ascii_lowercase();
     let rtf = oryn_deck_format::rtf::sniff_rtf(bytes);
@@ -193,7 +207,7 @@ fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Vec<String>, Ve
         if p.slides.is_empty() {
             p = defaults::new_presentation(None);
         }
-        return Ok((p, vec![], vec![]));
+        return Ok((p, Damage::default()));
     }
     Err(EngineError::Other(format!("{name}: not a presentation Oryn Deck can read")))
 }
@@ -361,6 +375,12 @@ fn report_damage(s: &mut Session, damaged: &Damage) -> Result<()> {
     if damaged.is_empty() {
         return Ok(());
     }
+    if !damaged.lost_something() {
+        // Nothing was lost, so the document is not a repaired copy and must not be renamed one.
+        let text = damaged.notes.join(" ");
+        s.ui_requests.push(crate::UiRequest::Message { text });
+        return Ok(());
+    }
     let st = s.doc_mut()?;
     st.title = format!("{} (Repaired)", st.title);
     let mut text = String::new();
@@ -384,6 +404,10 @@ fn report_damage(s: &mut Session, damaged: &Damage) -> Result<()> {
     for w in &damaged.warnings {
         text.push_str(w);
         text.push_str(". ");
+    }
+    for note in &damaged.notes {
+        text.push_str(note);
+        text.push(' ');
     }
     text.push_str("It was opened as a repaired copy; save it under a new name to keep the original file.");
     s.ui_requests.push(crate::UiRequest::Message { text });
@@ -1004,4 +1028,53 @@ pub fn mark_saved_snapshot(s: &mut Session, uid: u64, snapshot: std::sync::Arc<o
         crate::recovery::discard(dir, uid);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod macro_notice_tests {
+    use super::*;
+
+    /// A macro-enabled package: the content type PowerPoint writes for a `.pptm`, and a VBA part.
+    fn macro_enabled_deck() -> Vec<u8> {
+        use std::io::{Read, Write};
+        let plain = oryn_deck_pptx::export(&defaults::new_presentation(None)).expect("export");
+        let mut source = zip::ZipArchive::new(std::io::Cursor::new(plain)).expect("read");
+        let mut out = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        for i in 0..source.len() {
+            let mut entry = source.by_index(i).expect("entry");
+            let name = entry.name().to_string();
+            let mut data = Vec::new();
+            entry.read_to_end(&mut data).expect("read");
+            if name == "[Content_Types].xml" {
+                data = String::from_utf8_lossy(&data)
+                    .replace(
+                        "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                        "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml",
+                    )
+                    .into_bytes();
+            }
+            out.start_file(name, options).expect("start");
+            out.write_all(&data).expect("write");
+        }
+        out.start_file("ppt/vbaProject.bin", options).expect("vba");
+        out.write_all(b"\xd0\xcf\x11\xe0").expect("write vba");
+        out.finish().expect("finish").into_inner()
+    }
+
+    #[test]
+    fn opening_a_macro_deck_says_the_macros_will_not_be_kept() {
+        let (_, damage) = open_other("Budget.pptm", &macro_enabled_deck()).expect("a macro deck opens");
+        assert!(!damage.is_empty(), "there is something to say about it");
+        assert!(!damage.lost_something(), "but nothing was lost, so it is not a repaired copy");
+        let said = damage.notes.join(" ");
+        assert!(said.contains("macros"), "the notice names what it is about: {said}");
+    }
+
+    #[test]
+    fn an_ordinary_deck_is_opened_without_a_word() {
+        let plain = oryn_deck_pptx::export(&defaults::new_presentation(None)).expect("export");
+        let (_, damage) = open_other("Budget.pptx", &plain).expect("opens");
+        assert!(damage.is_empty(), "nothing to report about an ordinary file: {damage:?}");
+    }
 }

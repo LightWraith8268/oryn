@@ -72,6 +72,26 @@ pub fn sniff(bytes: &[u8]) -> bool {
     craft_pptx::sniff(bytes)
 }
 
+/// Does this package carry VBA macros?
+///
+/// True for a `.pptm`, `.potm` or `.ppsm`: either the package holds a VBA project part, or its
+/// main part is declared with one of PowerPoint's macro-enabled content types. Such a file opens
+/// and edits like any other here — the macros simply never run, and nothing writes them back —
+/// so the point of asking is to be able to say so before someone saves over the only copy.
+pub fn has_macros(bytes: &[u8]) -> bool {
+    let Ok(mut package) = craft_opc::LazyPackage::open(bytes, &craft_pptx::LIMITS) else {
+        return false;
+    };
+    if package.names().iter().any(|name| name.to_ascii_lowercase().contains("vbaproject")) {
+        return true;
+    }
+    package
+        .read_limited("[Content_Types].xml", craft_pptx::MAX_XML_PART as u64)
+        .ok()
+        .flatten()
+        .is_some_and(|bytes| String::from_utf8_lossy(&bytes).contains("macroEnabled"))
+}
+
 /// Is this a password-protected presentation (an encrypted package inside a compound file)?
 pub fn is_encrypted(bytes: &[u8]) -> bool {
     cfb::is_encrypted(bytes)
@@ -1266,5 +1286,66 @@ mod group_fill_roundtrip_tests {
                 children.iter().map(|c| &c.fill).collect::<Vec<_>>()
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod macro_enabled_tests {
+    use oryn_deck_model::Presentation;
+
+    /// Rewrite a package's main-part content type to the macro-enabled one PowerPoint uses for
+    /// `.pptm`, and add a VBA part, which is what makes a deck macro-enabled on disk.
+    fn as_macro_enabled(bytes: &[u8]) -> Vec<u8> {
+        use std::io::{Read, Write};
+        let mut source = zip::ZipArchive::new(std::io::Cursor::new(bytes.to_vec())).expect("read package");
+        let mut out = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        for i in 0..source.len() {
+            let mut entry = source.by_index(i).expect("entry");
+            let name = entry.name().to_string();
+            let mut data = Vec::new();
+            entry.read_to_end(&mut data).expect("read entry");
+            if name == "[Content_Types].xml" {
+                let text = String::from_utf8_lossy(&data).replace(
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+                    "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml",
+                );
+                data = text.into_bytes();
+            }
+            out.start_file(name, options).expect("start");
+            out.write_all(&data).expect("write");
+        }
+        out.start_file("ppt/vbaProject.bin", options).expect("start vba");
+        out.write_all(b"\xd0\xcf\x11\xe0not a real project").expect("write vba");
+        out.finish().expect("finish").into_inner()
+    }
+
+    #[test]
+    fn a_macro_enabled_deck_opens() {
+        let mut presentation = Presentation::default();
+        std::sync::Arc::make_mut(&mut presentation.slides[0]);
+        let plain = super::export(&presentation).expect("export");
+        let macro_enabled = as_macro_enabled(&plain);
+
+        assert!(super::sniff(&macro_enabled), "a .pptm is a presentation package and should be recognised as one");
+        let opened = super::import(&macro_enabled).expect("a macro-enabled deck opens, even though its macros never run");
+        assert_eq!(opened.slides.len(), presentation.slides.len(), "its slides come through");
+
+        assert!(super::has_macros(&macro_enabled), "the VBA part and the macro-enabled content type both say so");
+        assert!(!super::has_macros(&plain), "an ordinary .pptx has no macros");
+    }
+
+    #[test]
+    fn saving_a_macro_deck_leaves_its_macros_behind() {
+        // Not a bug to fix here but a fact to tell the truth about: nothing in this program reads
+        // or writes a VBA project, so a save drops it. `has_macros` exists so the person is told
+        // before they overwrite the only copy.
+        let presentation = Presentation::default();
+        let macro_enabled = as_macro_enabled(&super::export(&presentation).expect("export"));
+        let reopened = super::import(&macro_enabled).expect("open");
+        let saved = super::export(&reopened).expect("save");
+
+        assert!(super::has_macros(&macro_enabled));
+        assert!(!super::has_macros(&saved), "the saved copy carries no macros, which is why opening one says so");
     }
 }

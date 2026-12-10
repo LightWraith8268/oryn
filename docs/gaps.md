@@ -126,6 +126,10 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Estimate:** 4–8 h (an SVG renderer through `resvg`-style crates).
 
 ### Macro-enabled variants aren't recognized
+> **Wrong, checked 2026-12-10.** Opening is decided by sniffing the package, not by its
+> extension, so a `.pptm` has always opened. The real problem was the other half: saving
+> dropped the VBA part without a word. Opening such a file now says so. See
+> `docs/known-issues.md`.
 - **Evidence:** `.pptx`, `.potx` and `.ppsx` open and save with their own main content types
   (`deck/crates/pptx/src/lib.rs` `export_as`); `.pptm`/`.potm`/`.ppsm` aren't recognized.
 - **Impact:** macro decks can't be opened even to view.
