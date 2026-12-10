@@ -1,5 +1,9 @@
 # Oryn Deck vs Microsoft PowerPoint: parity assessment
 
+> **Inherited document.** It came with the code and describes it accurately, but its
+> `#NNN` references point at the original project's tracker, and its dates, estimates and
+> scores are theirs, not taken here. See [inherited-documents.md](inherited-documents.md).
+
 > **Last reviewed:** 2026-10-14 · **Last updated:** 2026-11-15 · **Change:** trivial (Oryn Deck v0.19.0 version preparation; the SmartArt and WordArt display names become Diagram and Decorative Text in Oryn Deck's own feature labels — commands, contextual tab labels and messages — with the neutral labels guarded by tests (the PowerPoint-matching empty-diagram placeholder prompt still reads "Click icon to add SmartArt graphic", and saved control-channel identifiers such as the tab id "SmartArt Design" keep their keys); the wasm32 build no longer refers to the native-only opening generation; the control-protocol method reference is corrected; previous: reused slide contents fit the destination size; thumbnails remain; parity estimates unchanged) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
 
 The authoritative answer to "how close is Oryn Deck to PowerPoint, and how much work is left?".

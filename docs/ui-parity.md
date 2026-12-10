@@ -1,5 +1,9 @@
 # UI parity with PowerPoint
 
+> **Inherited document.** It came with the code and describes it accurately, but its
+> `#NNN` references point at the original project's tracker, and its dates, estimates and
+> scores are theirs, not taken here. See [inherited-documents.md](inherited-documents.md).
+
 > **Last reviewed:** 2026-11-02 · **Last updated:** 2026-11-30 · **Change:** trivial (nonblocking picker capabilities, cancellation and cross-document Reuse Slides restoration, #2120 / #2040; scores unchanged) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
 > **Last reviewed:** 2026-11-02 · **Last updated:** 2026-11-10 · **Change:** trivial (File › Export › Change File Type and Save As export every slide as PNG or JPEG, #2019; scores unchanged) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
 > **Last reviewed:** 2026-10-14 · **Last updated:** 2026-11-01 · **Change:** trivial (locked No Fill and no-outline click-through regression coverage added; No Fill hit-testing follows resolved fill instead of the presence of a style (#1621); scores unchanged) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)

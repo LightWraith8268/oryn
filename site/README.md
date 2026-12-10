@@ -48,3 +48,7 @@ npx wrangler pages deploy site/dist --project-name oryn
 
 The domain is registered on Cloudflare, so Pages is the shortest path. Nothing
 on the site needs a server: it is HTML, one stylesheet and one SVG.
+
+The command says `wrangler` on purpose. Cloudflare's `cf` CLI became generally
+available on 2026-12-09 and replaces wrangler for most things, but it has no
+Pages equivalent, so this deploy still goes through wrangler.

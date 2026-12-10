@@ -1,5 +1,9 @@
 # Oryn Deck roadmap: milestones and what's next
 
+> **Inherited document.** It came with the code and describes it accurately, but its
+> `#NNN` references point at the original project's tracker, and its dates, estimates and
+> scores are theirs, not taken here. See [inherited-documents.md](inherited-documents.md).
+
 > **Last reviewed:** 2026-10-14 · **Last updated:** 2026-10-22 · **Change:** trivial (beta item 9 drops Play From, now in; previous: minor, native chart payloads stored in bounded ZIP members; previous: major, community PR wave 2026-10-14: PPTX corpus, presenter and show controls, review navigation, starter decks, Grid Options and New Window, WordArt gallery and handles, pen pressure; beta items 9 and 10 narrowed; duplicated rows and headers folded; previous: minor, core-workflow alpha gate added) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
 
 Forward-looking: where Oryn Deck is going and in what order. The one-page summary is

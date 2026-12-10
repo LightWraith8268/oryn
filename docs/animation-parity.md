@@ -1,5 +1,9 @@
 # Transitions and animations: parity with PowerPoint
 
+> **Inherited document.** It came with the code and describes it accurately, but its
+> `#NNN` references point at the original project's tracker, and its dates, estimates and
+> scores are theirs, not taken here. See [inherited-documents.md](inherited-documents.md).
+
 > **Last reviewed:** 2026-10-14 · **Last updated:** 2026-10-30 · **Change:** trivial (animation Effect Options translate stored codes into readable labels; previous: minor, going back in the show reverses the left slide's transition, #1531; previous: minor, Animation Pane ▸ Play From plays from the selected effect; previous: community PR wave 2026-10-14: interactive-deck triggers, canvas preview, the Animation Pane timeline, repeat and bounce end round-trip; duplicated rows and headers folded; previous: major, transitions measured frame by frame against PowerPoint for Windows' video export) · **Target:** Microsoft PowerPoint for Mac 16.113 (Microsoft 365)
 
 Transitions and animations are what make a deck a presentation, and the part of PowerPoint people

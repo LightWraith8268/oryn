@@ -1,5 +1,9 @@
 # Where things moved in #1433
 
+> **Inherited document.** It came with the code and describes it accurately, but its
+> `#NNN` references point at the original project's tracker, and its dates, estimates and
+> scores are theirs, not taken here. See [inherited-documents.md](inherited-documents.md).
+
 [#1433](https://github.com/oryn-apps/oryn/pull/1433) (merge `ee875abf`) split the largest
 source files into modules. Nothing changed in behaviour, but a branch that edits an old file now
 conflicts with it. This note says which new modules received each old file's code, so you can place

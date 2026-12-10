@@ -11,6 +11,12 @@
 //! This checks that a script parses, not that it is correct. `bash -n`, `py_compile` and
 //! PowerShell's own parser read the file and build it; they run nothing in it.
 //!
+//! It also checks where the scripts point. A shell script that reaches into the repository
+//! writes `$ROOT/<path>`, and nothing compiles that string either: when the applications moved
+//! below `deck/`, `$ROOT/apps/oryn-deck-web` kept parsing perfectly and named a directory that
+//! no longer existed. Every such path must exist, except the build outputs under `dist/` and
+//! `target/`, which are made by the very scripts that name them.
+//!
 //! PowerShell is checked only where `pwsh` is installed. It is the one interpreter here that is
 //! not already required to build or test, and the Windows packaging scripts it covers are run on
 //! Windows, where it is present. A missing `bash` or Python is an error, because both are needed
@@ -59,11 +65,52 @@ pub fn run(root: &Path) -> Result<(), String> {
     // py_compile leaves its build beside the source.
     let _ = remove_pycache(root);
 
-    if broken.is_empty() {
-        println!("scripts: {} shell, {} Python and {powershell_checked} PowerShell files parse", shell.len(), python.len());
-        return Ok(());
+    if !broken.is_empty() {
+        return Err(format!("{} script(s) do not parse:\n{}", broken.len(), broken.join("\n")));
     }
-    Err(format!("{} script(s) do not parse:\n{}", broken.len(), broken.join("\n")))
+
+    let dangling = dangling_root_paths(root, &shell)?;
+    if !dangling.is_empty() {
+        return Err(format!("{} path(s) named by a script do not exist:\n{}", dangling.len(), dangling.join("\n")));
+    }
+
+    println!("scripts: {} shell, {} Python and {powershell_checked} PowerShell files parse", shell.len(), python.len());
+    Ok(())
+}
+
+/// Build outputs: a script names them in order to create them, so their absence is normal.
+const BUILD_OUTPUTS: &[&str] = &["dist", "target"];
+
+/// Every `$ROOT/<path>` a shell script names, that does not exist and is not a build output.
+fn dangling_root_paths(root: &Path, shell: &[PathBuf]) -> Result<Vec<String>, String> {
+    let mut dangling = Vec::new();
+    for script in shell {
+        let text = std::fs::read_to_string(script).map_err(|e| format!("could not read {}: {e}", script.display()))?;
+        for (number, line) in text.lines().enumerate() {
+            for named in root_paths_in(line) {
+                if BUILD_OUTPUTS.iter().any(|o| named == *o || named.starts_with(&format!("{o}/"))) {
+                    continue;
+                }
+                if !root.join(&named).exists() {
+                    dangling.push(format!("  {}:{}: $ROOT/{named}", script.display(), number + 1));
+                }
+            }
+        }
+    }
+    Ok(dangling)
+}
+
+/// The paths a line reaches for, written `$ROOT/<path>`. A trailing slash and a shell variable
+/// after the path both end the literal part, which is all that can be checked.
+fn root_paths_in(line: &str) -> Vec<String> {
+    line.match_indices("$ROOT/")
+        .map(|(at, marker)| {
+            let rest = &line[at + marker.len()..];
+            let end = rest.find(|c: char| !(c.is_ascii_alphanumeric() || "._-/".contains(c))).unwrap_or(rest.len());
+            rest[..end].trim_end_matches('/').to_owned()
+        })
+        .filter(|p| !p.is_empty())
+        .collect()
 }
 
 /// `None` when `path` parses; the interpreter's complaint when it does not. `Err` when the

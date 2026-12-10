@@ -472,6 +472,14 @@ function parity() {
   continuous integration recomputes the score on each change. The percentage on the ledger comes
   from that file. It can go down, and when a measurement stops being true the build is what
   notices.</p>
+  <p>One thing about that number is worth saying plainly, because this page is about claims you
+  can check. Oryn Deck's checklist came with the code. It was written and scored by the team
+  that published the original, against PowerPoint for Mac 16.113, and last scored in October
+  2026. Oryn recomputes the summary from the rows and fails the build when the two disagree,
+  but it has not re-scored a row of its own. The code is the same code, so the figure should
+  still hold &mdash; and &ldquo;should&rdquo; is doing real work in that sentence. Rows get
+  re-scored as the features behind them are touched, and the month of real use below is the
+  test that does not inherit.</p>
 </section>
 
 <section class="app-sec">

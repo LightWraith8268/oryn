@@ -1,5 +1,9 @@
 # MCP server
 
+> **Inherited document.** It came with the code and describes it accurately, but its
+> `#NNN` references point at the original project's tracker, and its dates, estimates and
+> scores are theirs, not taken here. See [inherited-documents.md](inherited-documents.md).
+
 `oryn-deck-cli mcp` runs a Model Context Protocol server on stdio. Every tool call goes to the open
 Oryn Deck window while AI agents may use it, and otherwise to the server's own headless engine (no
 window). `--headless` always uses the headless engine; `--sample` opens the sample deck in it. Stdio

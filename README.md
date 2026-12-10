@@ -28,7 +28,7 @@ pipeline first.
 | `deck/apps/` | Oryn Deck: desktop, CLI and web builds of the presentation application |
 | `deck/crates/` | The engine, split into layers — geometry, colour, model, text, render, formats, PDF, engine, UI |
 | `tools/oryn-rebrand/` | The pipeline that imports an upstream application and rebrands it, with the gates that keep the result honest |
-| `manifests/` | One rebrand manifest per imported application |
+| `manifests/` | One rebrand manifest per application: the one that was imported, and the one prepared next |
 | `site/` | The orynapps.com static site, generated from the same ledger the repository uses |
 | `docs/upstream.md` | Where the code came from, which upstream repositories are usable, and why |
 

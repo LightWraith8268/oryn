@@ -64,6 +64,27 @@ script's own check covered three lines of the manifest, none of them the id.
 The pattern is built from the id variable now, so a rename cannot break it
 again, and the check covers the id.
 
+## The published parity figure is inherited, not measured here
+
+`docs/parity-checklist.md` first appears in the import commit. It was written
+and scored by the team that published the original, against PowerPoint for Mac
+16.113, and its header dates the last scoring to 2026-10-14 and credits a
+"community PR wave" that is theirs. No Oryn commit has re-scored a row: the
+four later commits that touch the file are rebrand repairs and the summary
+guard.
+
+What Oryn does guarantee is narrower than it looks: `cargo xtask parity`
+recomputes the summary from the rows, two tests assert the published figure is
+the one the checklist computes, and CI fails when they drift. That makes the
+number *consistent*, not *verified*. The code is the same code, so 84% should
+still hold, but nobody here has checked a row against PowerPoint.
+
+This matters because the site's parity page is an argument about checkable
+claims, and it read as though the checklist were ours. It now says whose
+measurement it is and when it was taken. Rows get re-scored as the features
+behind them are touched; the owner's month of real use is the gate that cannot
+be inherited.
+
 ## The gate cannot see where a build lands
 
 `cargo xtask wasm` type-checks the browser target; it never runs trunk, so it
@@ -78,10 +99,20 @@ anchored at the root, so the 163 MB build would have been committed. And
 `$ROOT/dist/web`, so the release zip would have been built from whatever was
 left there — stale output, or nothing.
 
-Both are fixed. The lesson generalises: a path that leaves the crate is not
-checked by anything that only compiles. The ten source paths of that kind were
-found by grep before the move; this one was found by running the build
-afterwards, which is the only thing that would have found it.
+Both are fixed, and both now have a check that fails without the fix.
+`oryn-deck-web` has two tests: one resolves `Trunk.toml`'s `dist` against the
+crate and asserts it is the repository's own `dist/web` — lexically, so it
+holds before anything is built — and one asserts the packaging script still
+builds from this crate's path and zips that directory. `cargo xtask scripts`
+no longer only parses: every `$ROOT/<path>` a shell script names must exist,
+except under `dist/` and `target/`, which the scripts create. Put the old
+values back and each fails, naming the file and line.
+
+The lesson generalises: a path that leaves the crate is checked by nothing
+that compiles. The ten source paths of that kind were found by grep before the
+move; this one was found by running the build afterwards, which was the only
+thing that would have found it — and the two checks above are what will find
+the next one, including when packaging and assets become per-application.
 
 ## Upstream's identity reaches users through the dependency
 
@@ -314,6 +345,20 @@ matter — that one risks reading as continuity — and it stays on the list.
 list and those six comments get reworded. Recorded here so the choice is made
 rather than inherited: today the rule and the gate agree, but only because the
 rule is narrower than it first reads.
+
+**And the strict posture is not available for the whole suite.** Preparing the
+second import settled that. Oryn Stencil edits vector paths through
+VectorCraft's engine, so `vectorcraft-engine`, `-geom`, `-pathops` and `-text`
+are not mentions to be reworded: they are the names of packages cargo has to
+resolve. They are protected in `manifests/oryn-stencil.toml`, which means a
+sibling product's name will survive in an Oryn application's manifests and lock
+file by necessity, not by oversight.
+
+That changes the shape of the question. It is no longer "do we forbid the
+sibling names" but "which appearances are a dependency and which are a
+decision": a package name cargo resolves, against a product named in prose. A
+`forbidden` list cannot tell those apart, which is why this stays an owner's
+judgement with the facts written down rather than a rule a gate enforces.
 
 ## CI's gate job takes over an hour
 

@@ -198,6 +198,43 @@ mod ledger_tests {
     /// computes, because the site's whole claim is that the number is measured and never rounded
     /// up. Nothing connected the two: the figure was copied across by hand, and a later
     /// `cargo xtask parity` that moved it would have left the published number behind.
+    /// How many applications the ledger lists. Hub is a server, named as one everywhere on the
+    /// site, so it is not counted among them.
+    fn application_count(ledger: &str) -> usize {
+        ledger_entries(ledger).into_iter().filter(|(slug, _)| slug != "hub").count()
+    }
+
+    /// The site says "Twenty-five applications" in three places, in words, while the ledger that
+    /// builds every page is a list. Add the twenty-sixth application and the prose is wrong on
+    /// the home page, the description search engines read, and the Hub page, with nothing to
+    /// notice. The number is small enough to spell out and small enough to check.
+    #[test]
+    fn the_site_says_how_many_applications_there_actually_are() {
+        const WORDS: [&str; 10] = [
+            "Twenty",
+            "Twenty-one",
+            "Twenty-two",
+            "Twenty-three",
+            "Twenty-four",
+            "Twenty-five",
+            "Twenty-six",
+            "Twenty-seven",
+            "Twenty-eight",
+            "Twenty-nine",
+        ];
+        let ledger = include_str!("../../site/data/apps.js");
+        let site = include_str!("../../site/build.mjs");
+        let count = application_count(ledger);
+        let spelled = WORDS.get(count - 20).copied().unwrap_or_else(|| panic!("{count} applications is outside the range this test spells"));
+        let written =
+            WORDS.iter().filter(|w| site.contains(&format!("{w} applications")) || site.contains(&format!("{w} open-source applications"))).count();
+        assert_eq!(written, 1, "the site spells more than one application count, or none");
+        assert!(
+            site.contains(&format!("{spelled} applications")) || site.contains(&format!("{spelled} open-source applications")),
+            "the ledger lists {count} applications and the site says something else"
+        );
+    }
+
     #[test]
     fn the_published_parity_is_the_one_the_checklist_computes() {
         let checklist = include_str!("../../docs/parity-checklist.md");
