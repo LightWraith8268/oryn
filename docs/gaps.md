@@ -52,6 +52,9 @@ revision history.
 ## Stability
 
 ### Close discards an edited presentation without asking (#60)
+> **Fixed before this fork, checked 2026-12-10.** File › Close and Ctrl+W ask Save, Don't
+> Save or Cancel when the presentation has unsaved changes (`app/files.rs`
+> `close_presentation`). Nothing held it to that, so two tests now do.
 - **Evidence:** issue #60 is open; quitting prompts, `file.close` doesn't. PR #75 was closed without merging.
 - **Impact:** silent data loss on a common path. The worst kind of bug for a presentation app.
 - **Estimate:** 0.5–1 h (a new prompt and its tests, since #75 was not merged). **Beta blocker.**

@@ -259,7 +259,7 @@ mod tests {
     use crate::test_harness::harness;
 
     /// Answers the open prompt through the host's programmatic answer, `None` being Cancel.
-    fn answer(h: &egui_kittest::Harness<'static, SlideApp>, answer: Option<CloseAnswer>) {
+    pub(super) fn answer(h: &egui_kittest::Harness<'static, SlideApp>, answer: Option<CloseAnswer>) {
         let dialogs = craft::ui::shell::WindowDialogs::of(&h.ctx, &craft::ui::runtime::env::WindowKey::main());
         dialogs.with(|host| match answer {
             Some(answer) => {
@@ -425,5 +425,50 @@ mod tests {
         crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.open", &json!({"id": "close"})).expect("a dialog method").unwrap();
         h.run_steps(4);
         assert!(crate::dialogs::top_dialog(&h.ctx).is_none(), "a presentation without changes needs no question");
+    }
+}
+
+#[cfg(test)]
+mod close_one_tests {
+    use super::tests::answer;
+    use super::*;
+    use crate::Services;
+    use crate::test_harness::harness;
+    use oryn_deck_engine::Session;
+
+    /// The bug this prevents: `docs/gaps.md` recorded that Quit asked about unsaved changes while
+    /// File › Close threw them away. Closing asks now; nothing held it to that.
+    #[test]
+    fn closing_an_edited_presentation_asks_before_discarding_it() {
+        let mut session = Session::new();
+        session.execute("file.new", &json!({})).unwrap();
+        session.execute("file.properties", &json!({"title": "Budget"})).unwrap();
+        let mut h = harness(session, Services::default());
+        assert_eq!(h.state().session.documents().len(), 1);
+
+        h.state_mut().close_presentation();
+        h.run_steps(4);
+        assert!(h.state().dialogs.closing.is_some(), "an edited presentation is asked about, not discarded");
+        assert_eq!(h.state().session.documents().len(), 1, "and it is still open while the question stands");
+
+        answer(&h, Some(CloseAnswer::DontSave));
+        h.run_steps(4);
+        assert!(h.state().session.documents().is_empty(), "answering Don't Save closes it");
+    }
+
+    /// The other half: a presentation with nothing to lose closes without a question in the way.
+    #[test]
+    fn closing_a_saved_presentation_asks_nothing() {
+        let mut session = Session::new();
+        session.execute("file.new", &json!({})).unwrap();
+        let uid = session.documents()[0].uid;
+        let doc = session.documents()[0].doc.clone();
+        oryn_deck_engine::cmd::file::mark_saved_snapshot(&mut session, uid, doc, None).unwrap();
+        let mut h = harness(session, Services::default());
+
+        h.state_mut().close_presentation();
+        h.run_steps(4);
+        assert!(h.state().dialogs.closing.is_none(), "there is nothing to ask about");
+        assert!(h.state().session.documents().is_empty(), "so it simply closes");
     }
 }

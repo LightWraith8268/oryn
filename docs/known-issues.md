@@ -657,3 +657,17 @@ crate has no access to it, and the interface shows what the engine hands it
 verbatim (`files.rs:560`). Fixing it means deciding where such messages are
 built, which is a design question rather than a cleanup, and it affects every
 message the opener produces, not only this one.
+
+## The close prompt was real but untested
+
+`docs/gaps.md` calls closing an edited presentation without asking "the worst
+kind of bug for a presentation app" and a beta blocker. The prompt exists —
+File › Close and Ctrl+W ask Save, Don't Save or Cancel, as Quit does — so the
+section is stale, fixed upstream after it was written.
+
+What was true is that nothing held it there. The suite tested Quit's prompt
+across several documents and recovery files, and never tested closing one.
+Two tests now cover it: an edited presentation is asked about and stays open
+while the question stands, then closes on Don't Save; a saved one closes with
+no question at all. Removing the one line that starts the prompt makes the
+first fail, which is the only way to know a test is doing anything.

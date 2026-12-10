@@ -9,6 +9,7 @@ not to this project.
 
 | Date | What changed |
 |---|---|
+| 2026-12-10 | The gap list's worst entry — closing an edited presentation without asking — was fixed before the fork, but nothing held it there: Quit's prompt was tested and Close's was not. Two tests now cover it, and removing the line that starts the prompt makes one fail. |
 | 2026-12-10 | Macro decks: the gap list said they could not be opened, which was wrong — the real fault was that saving dropped their macros without a word. Opening one now says so, through a new notice channel that reports something about a file without renaming it a repaired copy. |
 | 2026-12-10 | Wrote the outline print layout, the one thing the print row named and did not have: the deck's text, titles at the margin with body paragraphs indented beneath, running onto as many pages as it needs. Pagination is a pure function the print preview calls too, so the preview shows the lines the PDF will carry rather than guessing. |
 | 2026-12-10 | The fifteen rows marked Missing were checked the same way, and five of them do not describe the code: remove background and design ideas were present when the checklist was scored, handout masters and printing landed after it, and icons exist while 3-D models do not. The published figure is a floor, not a ceiling. No row was re-scored — two of the five need a judgement only the owner can make. |
