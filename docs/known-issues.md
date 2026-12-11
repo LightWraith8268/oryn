@@ -1116,3 +1116,23 @@ Wider, unfixed: no other member of the package is proven platform-independent
 — only these bytes, and only because one test compares them. Each forked app
 gets its own golden set; each should be blessed once and then compared on
 every target, not on whichever machine blessed it.
+
+### Interface tests needed a GPU the runner does not have
+
+Golden bytes fixed → next Linux-only failure surfaced. 5 `ui-egui` tests:
+
+    Failed to create render state: CustomNativeAdapterSelectionError("No adapter found")
+
+`egui_kittest` asks wgpu for an adapter and **prefers a CPU one** (its own
+comment names lavapipe). GitHub runner: no GPU, no Vulkan ICD → zero adapters.
+Missing test input, same class as `CRAFT_FONTS_DIR`, not a code fault — tests
+pass on a desktop. CI now installs `mesa-vulkan-drivers` (lavapipe) plus
+`libgl1-mesa-dri`/`libegl1` for a software GL path behind it.
+
+**Why it took two CI runs:** `cargo test` stops at the first failing test
+binary. The format golden failure hid these five for a full 10-minute cycle.
+`cargo xtask ci` now passes `--no-fail-fast`, so the gate says everything it
+already knows in one run.
+
+Both nights' lesson restated: a gate that stops early reports less than it
+knows, and a test that runs on one platform has been checked on one platform.

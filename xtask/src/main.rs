@@ -187,7 +187,12 @@ fn cmd_test() -> Result<(), String> {
         "test"
     };
     c.args(TEST_TARGETS);
-    run(c, &format!("cargo {tool} {}", TEST_TARGETS.join(" ")))
+    // Run every crate's tests even after one crate's fail. Cargo stops at the first failing
+    // test binary, which reports one crate's trouble and hides the rest: twice tonight a CI
+    // run cost ten minutes to show a single failure that was one of several. A gate should
+    // say everything it already knows.
+    c.arg("--no-fail-fast");
+    run(c, &format!("cargo {tool} {} --no-fail-fast", TEST_TARGETS.join(" ")))
 }
 
 /// nextest does not run doctests.

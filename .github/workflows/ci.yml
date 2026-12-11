@@ -48,10 +48,18 @@ jobs:
           components: rustfmt, clippy
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
+      # mesa-vulkan-drivers carries lavapipe, a Vulkan driver that runs on the CPU.
+      # The interface tests paint through egui_kittest, which asks wgpu for an
+      # adapter and prefers a CPU one; a GitHub runner has no GPU and, without
+      # this, no adapter at all, so five of them died on "No adapter found".
+      # That is a missing test input, like the fonts below, not a fault in the
+      # code: the same tests pass on a desktop. libgl1-mesa-dri and libegl1
+      # leave a software OpenGL path behind it.
       - name: System dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libasound2-dev libudev-dev pkg-config
+          sudo apt-get install -y libasound2-dev libudev-dev pkg-config \
+            mesa-vulkan-drivers libgl1-mesa-dri libegl1
       # Without this the build ships no embedded faces, and two tests fail for
       # want of a glyph rather than for any fault in the code: the interface
       # script sweep loses Hangul, and the soak run panics on a check mark.
