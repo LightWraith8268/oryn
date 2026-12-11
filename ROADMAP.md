@@ -52,3 +52,9 @@ not to this project.
 | 2026-12-09 | `tools/oryn-rebrand`: the import pipeline, with its gates — no upstream trademark may survive in product source, and the outbound licence layer must be intact. |
 | 2026-12-09 | orynapps.com: the site and the parity ledger, generated from the same data the repository uses. |
 | 2026-12-09 | Project started. GPL-3.0-or-later for applications and libraries, AGPL-3.0-or-later for Hub. |
+
+- Native package bytes depended on the OS that wrote them (ZIP "version made
+  by" system byte). Fixed in `oryn_deck_container::write`; the golden test
+  caught it only once Linux CI ran. Remaining: nothing else in the package is
+  proven platform-independent, and each new app needs its golden set compared
+  on every target rather than on the machine that blessed it.

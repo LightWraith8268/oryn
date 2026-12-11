@@ -272,3 +272,65 @@ fn what_we_save_carries_our_own_media_type() {
     let (manifest, _) = Package::open_manifest::<Deck>(&bytes, MAX_MANIFEST).unwrap();
     assert_eq!(manifest.format, FORMAT);
 }
+
+/// Where each central-directory entry records the system that wrote it: the high byte of
+/// "version made by", found by walking the directory the end record points at.
+fn operating_systems(bytes: &[u8]) -> Vec<u8> {
+    let end = bytes.windows(4).rposition(|w| w == [0x50, 0x4b, 0x05, 0x06]).expect("end record");
+    let at_u16 = |at: usize| usize::from(u16::from_le_bytes([bytes[at], bytes[at + 1]]));
+    let at_u32 = |at: usize| u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]) as usize;
+    let mut at = at_u32(end + 16);
+    let directory_end = at + at_u32(end + 12);
+    let mut found = vec![];
+    while at < directory_end {
+        assert_eq!(&bytes[at..at + 4], [0x50, 0x4b, 0x01, 0x02], "directory entry at {at}");
+        found.push(bytes[at + 5]);
+        at += 46 + at_u16(at + 28) + at_u16(at + 30) + at_u16(at + 32);
+    }
+    assert_eq!(at, directory_end, "the directory ends where the end record says");
+    found
+}
+
+#[test]
+fn a_saved_package_names_no_operating_system() {
+    let bytes = package(&[Member { name: &media_entry(1), content_type: "image/png", bytes: &[0x89, b'P', b'N', b'G'] }]);
+    let found = operating_systems(&bytes);
+    assert_eq!(found.len(), 3, "mimetype, manifest and the one member: {found:?}");
+    assert!(found.iter().all(|system| *system == NO_OPERATING_SYSTEM), "a saved deck names the machine that wrote it: {found:?}");
+}
+
+#[test]
+fn an_operating_system_stamped_into_a_package_is_taken_out() {
+    let ours = package(&[Member { name: &media_entry(1), content_type: "image/svg+xml", bytes: &b"<svg/>".repeat(20) }]);
+    // What the same save produces on a Unix host: every entry stamped 3 instead of 0.
+    let mut from_another_machine = ours.clone();
+    let end = from_another_machine.windows(4).rposition(|w| w == [0x50, 0x4b, 0x05, 0x06]).expect("end record");
+    let at_u32 = |at: usize| {
+        u32::from_le_bytes([from_another_machine[at], from_another_machine[at + 1], from_another_machine[at + 2], from_another_machine[at + 3]])
+            as usize
+    };
+    let (start, size) = (at_u32(end + 16), at_u32(end + 12));
+    let mut at = start;
+    while at < start + size {
+        from_another_machine[at + 5] = 3;
+        let length = 46
+            + usize::from(u16::from_le_bytes([from_another_machine[at + 28], from_another_machine[at + 29]]))
+            + usize::from(u16::from_le_bytes([from_another_machine[at + 30], from_another_machine[at + 31]]))
+            + usize::from(u16::from_le_bytes([from_another_machine[at + 32], from_another_machine[at + 33]]));
+        at += length;
+    }
+    assert_ne!(from_another_machine, ours, "the fixture has to differ, or it proves nothing");
+    assert_eq!(operating_systems(&from_another_machine), [3, 3, 3]);
+
+    forget_the_operating_system(&mut from_another_machine).unwrap();
+    assert_eq!(operating_systems(&from_another_machine), [NO_OPERATING_SYSTEM; 3]);
+    assert_eq!(from_another_machine, ours, "two machines saving the same deck give the same bytes");
+}
+
+#[test]
+fn a_package_that_is_not_one_is_refused_rather_than_stamped() {
+    let mut not_a_package = b"PK\x05\x06 and nothing that follows it is an end record".to_vec();
+    assert!(matches!(forget_the_operating_system(&mut not_a_package), Err(FormatError::Write(_))));
+    let mut empty = vec![];
+    assert!(matches!(forget_the_operating_system(&mut empty), Err(FormatError::Write(_))));
+}

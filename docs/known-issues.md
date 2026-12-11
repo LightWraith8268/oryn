@@ -1083,3 +1083,36 @@ test, and so does writing one of the eight without striking it off. That
 records the gap; it does not approve it. Releases still cannot be built by CI,
 and when they can, `CRAFT_FONTS_DIR` and `CRAFT_FONTS_REQUIRED` must both be
 set or they ship with no fonts.
+
+### Saved deck carried the OS that saved it
+
+First real cross-platform CI run since 04:08 → one job red: `xtask ci` on
+Linux. `format::golden_tests::a_save_writes_the_golden_package_bytes`:
+
+    deck.oryndeck changed (6334 bytes, golden has 6334)
+
+Same length, different bytes. Cause: ZIP central dir records "version made
+by", high byte = system. `zip` crate fills from `cfg!(windows)` → 0 (MS-DOS) on
+Windows, 3 (Unix) elsewhere. 7 entries → 7 bytes differ, length identical.
+Golden was written on Windows, so it passed here and nowhere else.
+
+Not a test fault. Real defect: same deck, two machines, two files. Nothing
+downstream can compare, sign, cache or de-dup bytes that move with the
+writer's OS, and the field says nothing true either — the unix permissions
+beside it are written the same on every platform. `craft-zip`'s own doc
+comment claims "the output is deterministic".
+
+`craft-zip` is a pinned upstream dep, protected, so the fix is ours:
+`oryn_deck_container::write` now walks the directory it just wrote and stamps
+every "version made by" system byte 0, incl. the ZIP64 end record's copy.
+Golden bytes unchanged — 0 is what Windows already wrote.
+
+**The shape again, in a new place:** test existed, asserted the right thing,
+and had never run where it could fail. Nine instances tonight were a check
+that passes without checking. This one is a check that only ever ran on the
+platform it agreed with. Platform coverage is part of whether a check ran.
+
+Wider, unfixed: no other member of the package is proven platform-independent
+— only these bytes, and only because one test compares them. Each forked app
+gets its own golden set; each should be blessed once and then compared on
+every target, not on whichever machine blessed it.

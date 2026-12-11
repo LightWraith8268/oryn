@@ -156,7 +156,88 @@ pub fn write<T: serde::Serialize>(presentation: &T, generator: &str, members: &[
         let compression = if is_compressed(member.content_type) { Stored } else { Deflated };
         z.add(member.name, member.bytes, compression).map_err(w)?;
     }
-    z.finish().map_err(w)
+    let mut bytes = z.finish().map_err(w)?;
+    forget_the_operating_system(&mut bytes)?;
+    Ok(bytes)
+}
+
+/// The value stamped into every entry's "version made by" in place of an operating system.
+/// Zero is MS-DOS, the one value that claims no system-specific attributes.
+const NO_OPERATING_SYSTEM: u8 = 0;
+
+/// Take the writing machine's operating system out of the package.
+///
+/// A ZIP central-directory entry records which system wrote it, and the `zip` crate fills
+/// that in from the platform it was compiled for: 0 on Windows, 3 on everything else. So the
+/// same deck saved on two machines gave two different files, differing in one byte per entry.
+/// Nothing downstream can compare, sign, cache or de-duplicate bytes that move with the
+/// writer's operating system, and the file says nothing true by carrying it: the permissions
+/// beside it are written the same way on every platform. Every entry gets
+/// [`NO_OPERATING_SYSTEM`] instead.
+///
+/// The low byte of the same field is the ZIP version an extractor needs, which is about the
+/// entry and not the machine, so it is left alone.
+fn forget_the_operating_system(bytes: &mut [u8]) -> Result<()> {
+    const END: u32 = 0x0605_4b50;
+    const END_64: u32 = 0x0606_4b50;
+    const LOCATOR_64: u32 = 0x0706_4b50;
+    const CENTRAL: u32 = 0x0201_4b50;
+    /// Either end record says the directory is elsewhere by storing all-ones here.
+    const ELSEWHERE: u64 = u32::MAX as u64;
+    let short = || FormatError::Write("the package we just wrote has no readable end record".into());
+    let at_u16 = |at: usize| -> Option<u64> { bytes.get(at..at + 2).map(|b| u64::from(u16::from_le_bytes([b[0], b[1]]))) };
+    let at_u32 = |at: usize| -> Option<u64> { bytes.get(at..at + 4).map(|b| u64::from(u32::from_le_bytes([b[0], b[1], b[2], b[3]]))) };
+    let at_u64 = |at: usize| -> Option<u64> { bytes.get(at..at + 8).and_then(|b| <[u8; 8]>::try_from(b).ok()).map(u64::from_le_bytes) };
+    let signature_at = |at: usize| at_u32(at).map(|value| value as u32);
+
+    let end = bytes.windows(4).rposition(|window| u32::from_le_bytes([window[0], window[1], window[2], window[3]]) == END).ok_or_else(short)?;
+    // A ZIP64 package stores the real size and offset in its own end record, found through the
+    // locator that sits just before the ordinary one, and leaves all-ones behind here.
+    let mut size = at_u32(end + 12).ok_or_else(short)?;
+    let mut start = at_u32(end + 16).ok_or_else(short)?;
+    // The ordinary end record carries no "version made by"; the ZIP64 one does.
+    let mut version_made_by = vec![];
+    if (size == ELSEWHERE || start == ELSEWHERE) && end >= 20 {
+        let locator = end - 20;
+        if signature_at(locator) != Some(LOCATOR_64) {
+            return Err(FormatError::Write("the package we just wrote has no ZIP64 locator".into()));
+        }
+        let end_64 = usize::try_from(at_u64(locator + 8).ok_or_else(short)?)
+            .map_err(|_| FormatError::Write("the package we just wrote puts its end record out of reach".into()))?;
+        if signature_at(end_64) != Some(END_64) {
+            return Err(FormatError::Write("the package we just wrote has no ZIP64 end record".into()));
+        }
+        size = at_u64(end_64 + 40).ok_or_else(short)?;
+        start = at_u64(end_64 + 48).ok_or_else(short)?;
+        version_made_by.push(end_64 + 12);
+    }
+    let out_of_reach = || FormatError::Write("the package we just wrote puts its directory out of reach".into());
+    let start = usize::try_from(start).map_err(|_| out_of_reach())?;
+    let size = usize::try_from(size).map_err(|_| out_of_reach())?;
+    let directory_end = start.checked_add(size).filter(|e| *e <= bytes.len()).ok_or_else(out_of_reach)?;
+
+    let mut at = start;
+    while at < directory_end {
+        if signature_at(at) != Some(CENTRAL) {
+            return Err(FormatError::Write("the package we just wrote has an unreadable directory entry".into()));
+        }
+        let name = at_u16(at + 28).ok_or_else(short)?;
+        let extra = at_u16(at + 30).ok_or_else(short)?;
+        let comment = at_u16(at + 32).ok_or_else(short)?;
+        let length = usize::try_from(46 + name + extra + comment).map_err(|_| out_of_reach())?;
+        let next = at.checked_add(length).filter(|next| *next <= directory_end).ok_or_else(out_of_reach)?;
+        version_made_by.push(at + 4);
+        at = next;
+    }
+    if at != directory_end {
+        return Err(FormatError::Write("the package we just wrote has a directory of the wrong size".into()));
+    }
+    // The system is the high byte of the field whose low byte is the version.
+    for field in version_made_by {
+        let Some(system) = bytes.get_mut(field + 1) else { return Err(short()) };
+        *system = NO_OPERATING_SYSTEM;
+    }
+    Ok(())
 }
 
 /// A package open for reading. Nothing is inflated until a member is read.
